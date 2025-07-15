@@ -68,14 +68,13 @@ export default function AdmissionFroms() {
                 <h2 className={styles.sectionTitle}>Student Information ({formType})</h2>
                 <div className={styles.formGrid}>
                     <input type="text" placeholder="GR Number" className={styles.InputField} />
-                    <label className={styles.Label}>
-                        Date of Admission
+                 
                         <input
                             type="date"
                             placeholder="Date Of Admission"
                             className={styles.InputField}
                         />
-                    </label>
+                  
                     <input type="text" placeholder="Name" className={styles.InputField} />
                     <input type="text" placeholder="Father Name" className={styles.InputField} />
                     <input type="text" placeholder="B Form" className={styles.InputField} />
