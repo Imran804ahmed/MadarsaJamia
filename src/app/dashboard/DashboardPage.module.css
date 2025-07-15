@@ -1,0 +1,155 @@
+/* Container for the entire layout */
+.container {
+  display: flex;
+  height: '100%';
+  background: #f7f7f7;
+}
+
+/* Sidebar Styling */
+.sidebar {
+  width: 250px;
+  background-color: #1d1f26;
+  color: white;
+  padding: 30px 20px;
+  box-shadow: 4px 0 8px rgba(0, 0, 0, 0.1);
+}
+
+.sidebarTitle {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 40px;
+  color: #f5f5f5;
+}
+
+.sidebar ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.sidebar ul li {
+  margin: 15px 0;
+}
+
+.sidebarLink {
+  text-decoration: none;
+  color: #f0f0f0;
+  font-size: 1.1rem;
+  font-weight: 500;
+  display: block;
+  padding: 10px;
+  border-radius: 5px;
+  transition: background 0.3s ease;
+}
+
+.sidebarLink:hover {
+  background-color: #3498db;
+  color: white;
+}
+
+/* Dashboard styling */
+.dashboard {
+  flex-grow: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pageTitle {
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.cardsContainerTop {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* Three columns */
+  gap: 30px;
+  width: 90%;
+  max-width: 1200px;
+  margin: 20px auto;
+}
+
+.cardTop {
+  border-radius: 10px;
+  overflow: hidden;
+  text-align: center;
+  color: white;
+  font-family: Arial, sans-serif;
+  box-shadow: 0px 6px 20px rgba(0, 0, 0, 0.1);
+  flex-direction: row-reverse;
+}
+
+.cardImageTop {
+  height: 50px;
+  background-size: 60px;
+  background-repeat: no-repeat;
+  background-position: center;
+  margin-top: 20px;
+}
+
+.cardContentTop {
+  /* padding: 10px; */
+  width: 200;
+}
+
+.cardContentTop h3 {
+  font-size: 1.2rem;
+  margin: 10px 0 5px;
+}
+
+.cardContentTop p {
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+.cardsContainer {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* Changed from 2 to 3 */
+  gap: 30px;
+  width: 90%;
+  max-width: 1200px;
+  margin-top: 20px;
+}
+/* Card Styling */
+.card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0px 6px 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+}
+
+.card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.cardImage {
+  height: 200px;
+  background-size: cover;
+  background-position: center;
+  border-bottom: 4px solid #3498db;
+}
+
+.cardTitle {
+  text-align: center;
+  padding: 20px;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #333;
+}
+
+
+@media (max-width: 768px) {
+  .cardsContainer {
+    grid-template-columns: repeat(1, 1fr);
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .cardsContainer {
+    grid-template-columns: repeat(1, 1fr);
+  }
+}

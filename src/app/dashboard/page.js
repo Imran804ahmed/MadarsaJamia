@@ -1,0 +1,214 @@
+'use client';
+import styles from './DashboardPage.module.css';
+import { useRouter } from 'next/navigation';
+
+export default function DashboardPage() {
+
+    const router = useRouter();
+
+    const GotoAdmissionForms = (e) => {
+        e.preventDefault();
+        router.push('/AdmissionForms');
+    };
+    const GotoNazraStudents = (e) => {
+        e.preventDefault();
+        router.push('/NazraStudents');
+    };
+
+    return (
+        <main className={styles.container}>
+            <div className={styles.sidebar}>
+                <h2 className={styles.sidebarTitle}>Dashboard</h2>
+                <ul>
+                    <li><a href="#Nazara" className={styles.sidebarLink}>Nazara Student</a></li>
+                    <li><a href="#Hifz" className={styles.sidebarLink}>Hifz Student</a></li>
+                    <li><a href="#MorningStd" className={styles.sidebarLink}>Morning Student</a></li>
+                    <li><a href="#EveningStd" className={styles.sidebarLink}>Evening Student</a></li>
+                    <li><a href="#MorningTech" className={styles.sidebarLink}>Morning Teacher</a></li>
+                    <li><a href="#EveningTech" className={styles.sidebarLink}>Evening Teacher</a></li>
+                </ul>
+            </div>
+
+            <div className={styles.dashboard}>
+                {/* <h1 className={styles.pageTitle}>Welcome to Your Dashboard</h1> */}
+
+                <div className={styles.cardsContainerTop}>
+                    <div
+                        className={styles.cardTop}
+                        style={{
+                            // backgroundColor: 'green',
+                            backgroundColor: '#c0392b',
+                            display: 'flex',          // Enables flex layout
+                            justifyContent: 'space-around', // Optional: space between text and image
+                            alignItems: 'center',     // Optional: vertically center items
+                            padding: '20px'           // Optional: spacing
+                        }}
+                    >
+                        <div
+                            className={styles.cardImageTop}
+                            style={{
+                                // backgroundColor: 'red',
+                                backgroundImage: "url('https://cdn-icons-png.flaticon.com/512/3135/3135755.png')",
+                                backgroundSize: 'contain',
+                                backgroundRepeat: 'no-repeat',
+                                backgroundPosition: 'center',
+                                width: '50%', // adjust as needed
+                                height: '100%' // adjust as needed
+                            }}
+                        ></div>
+                        <div
+                            className={styles.cardContentTop}
+                            style={{ color: 'white', padding: '0px' }}
+                        >
+                            <h3>Total Students</h3>
+                            <p>350+</p>
+
+                        </div>
+                    </div>
+
+                    {/* Second Card */}
+                    <div
+                        className={styles.cardTop}
+                        style={{
+                            // backgroundColor: 'green',
+                            backgroundColor: '#f5b041',
+                            display: 'flex',          // Enables flex layout
+                            justifyContent: 'space-around', // Optional: space between text and image
+                            alignItems: 'center',     // Optional: vertically center items
+                            padding: '20px'           // Optional: spacing
+                        }}
+                    >
+                        <div
+                            className={styles.cardImageTop}
+                            style={{
+                                // backgroundColor: 'red',
+                                backgroundImage: "url('https://cdn-icons-png.flaticon.com/512/1995/1995574.png')",
+                                backgroundSize: 'contain',
+                                backgroundRepeat: 'no-repeat',
+                                backgroundPosition: 'center',
+                                width: '50%', // adjust as needed
+                                height: '100%' // adjust as needed
+                            }}
+                        ></div>
+                        <div
+                            className={styles.cardContentTop}
+                            style={{ color: 'white', padding: '0px' }}
+                        >
+                            <h3>Total Teachers</h3>
+                            <p>25+</p>
+
+                        </div>
+                    </div>
+
+                    {/* Third Card */}
+                    <div
+                        className={styles.cardTop}
+                        style={{
+                            // backgroundColor: 'green',
+                            backgroundColor: '#2e86c1',
+                            display: 'flex',          // Enables flex layout
+                            justifyContent: 'space-around', // Optional: space between text and image
+                            alignItems: 'center',     // Optional: vertically center items
+                            padding: '20px'           // Optional: spacing
+                        }}
+                    >
+                        <div
+                            className={styles.cardImageTop}
+                            style={{
+                                // backgroundColor: 'red',
+                                backgroundImage: "url('https://www.pngmart.com/files/23/Gift-Icon-PNG-Isolated-HD.png')",
+                                backgroundSize: 'contain',
+                                backgroundRepeat: 'no-repeat',
+                                backgroundPosition: 'center',
+                                width: '50%', // adjust as needed
+                                height: '100%' // adjust as needed
+                            }}
+                        ></div>
+                        <div
+                            className={styles.cardContentTop}
+                            style={{ color: 'white', padding: '0px' }}
+                        >
+                            <h3>Total Donors</h3>
+                            <p>12+</p>
+
+                        </div>
+                    </div>
+
+                </div>
+
+
+
+
+                <div className={styles.cardsContainer}>
+
+                    <div className={styles.card} onClick={GotoAdmissionForms} style={{ cursor: 'pointer' }}>
+                        <div className={styles.cardImage} style={{
+                            backgroundImage: "url(https://icons.veryicon.com/png/o/education-technology/education-5/admission-4.png)",
+                            backgroundSize: "60%",
+                            backgroundRepeat: 'no-repeat',
+                            borderBottom: "5px solid #f5b041",
+                        }}></div>
+                        <p className={styles.cardTitle} style={{ color: '#f5b041' }}>Admission Form</p>
+                    </div>
+
+                    <div className={styles.card} onClick={GotoNazraStudents}>
+                        <div className={styles.cardImage} style={{
+                            backgroundImage: "url(https://anwar-ul-quran.com/wp-content/uploads/2024/07/nazra-1.png)",
+                            backgroundSize: "45%",
+                            backgroundRepeat: 'no-repeat',
+                            borderBottom: "5px solid #34495e",
+                        }}></div>
+                        <p className={styles.cardTitle} style={{ color: '#34495e' }}>Nazrah Students</p>
+                    </div>
+
+                    <div className={styles.card}>
+                        <div className={styles.cardImage} style={{
+                            backgroundImage: "url(https://static.vecteezy.com/system/resources/previews/022/786/969/non_2x/3d-render-of-holy-quran-on-podium-display-suitable-for-ramadan-mubarak-or-islamic-illustration-free-png.png)",
+                            backgroundSize: "60%",
+                            backgroundRepeat: 'no-repeat',
+                            borderBottom: "5px solid #196f3d",
+                        }}></div>
+                        <p className={styles.cardTitle} style={{ color: '#196f3d' }}>Hifz Students</p>
+                    </div>
+
+                    <div className={styles.card}>
+                        <div className={styles.cardImage} style={{
+                            backgroundImage: "url(https://bedaya.academy/storage/courses/January2023/JEKyQwiub1GvDRFWwNhl.png)",
+                            backgroundSize: "50%",
+                            backgroundRepeat: 'no-repeat',
+                            borderBottom: "5px solid rgb(166, 120, 5)",
+                        }}></div>
+                        <p className={styles.cardTitle} style={{ color: 'rgb(166, 120, 5)' }}>Morning Students</p>
+                    </div>
+
+                    <div className={styles.card}>
+                        <div className={styles.cardImage} style={{
+                            backgroundImage: "url(https://png.pngtree.com/png-clipart/20250101/original/pngtree-the-day-the-students-sat-reading-the-koran-vector-png-image_18543057.png)",
+                            backgroundSize: "65%",
+                            backgroundRepeat: 'no-repeat',
+                            borderBottom: "5px solid rgb(4, 71, 21)",
+                        }}></div>
+                        <p className={styles.cardTitle} style={{ color: 'rgb(4, 71, 21)' }}>Evening Students</p>
+                    </div>
+
+                    <div className={styles.card}>
+                        <div className={styles.cardImage} style={{
+                            backgroundImage: "url(https://png.pngtree.com/png-vector/20231111/ourmid/pngtree-muslim-islamic-teacher-teaching-student-png-image_10559403.png)",
+                            backgroundSize: "50%",
+                            backgroundRepeat: 'no-repeat',
+                            borderBottom: "5px solid rgba(240, 131, 41, 0.94)",
+                        }}></div>
+                        <p className={styles.cardTitle} style={{ color: 'rgba(240, 131, 41, 0.94)' }}>Teachers</p>
+                    </div>
+
+
+
+
+
+
+
+                </div>
+            </div>
+        </main>
+    );
+}
