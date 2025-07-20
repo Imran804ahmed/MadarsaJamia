@@ -1,7 +1,34 @@
+/* Enforce light color scheme globally */
+:root {
+  color-scheme: light;
+}
+
+/* Override dark mode if user's system is dark */
+@media (prefers-color-scheme: dark) {
+  html, body, .container, .dashboard, .sidebar, .card {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .sidebar {
+    background-color: #1d1f26 !important;
+    color: #ffffff !important;
+  }
+
+  .sidebarLink {
+    color: #f0f0f0 !important;
+  }
+
+  .cardTitle {
+    color: #333 !important;
+  }
+}
+
 /* Container for the entire layout */
 .container {
   display: flex;
-  height: '100%';
+  /* height: '100%'; */
+  height: 100vh;
   background: #f7f7f7;
 }
 
@@ -153,3 +180,31 @@
     grid-template-columns: repeat(1, 1fr);
   }
 }
+
+
+/* Enforce light color scheme globally */
+:root {
+  color-scheme: light;
+}
+
+/* Override dark mode if user's system is dark */
+@media (prefers-color-scheme: dark) {
+  html, body, .container, .dashboard, .sidebar, .card {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .sidebar {
+    background-color: #1d1f26 !important;
+    color: #ffffff !important;
+  }
+
+  .sidebarLink {
+    color: #f0f0f0 !important;
+  }
+
+  .cardTitle {
+    color: #333 !important;
+  }
+}
+

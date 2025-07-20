@@ -40,3 +40,64 @@ a {
     color-scheme: dark;
   }
 }
+/* === Global Reset and Light Mode Enforcement === */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  color-scheme: light; /* Prevent system dark mode */
+  background-color: #ffffff;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.6;
+}
+
+/* Ensure links and components are not affected by dark mode */
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Optional: Override system-level dark mode styles */
+@media (prefers-color-scheme: dark) {
+  html, body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  a {
+    color: inherit !important;
+  }
+
+  .container,
+  .sidebar,
+  .dashboard,
+  .card,
+  .cardTitle,
+  .sidebarLink {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .sidebar {
+    background-color: #1d1f26 !important;
+    color: #ffffff !important;
+  }
+
+  .sidebarLink {
+    color: #f0f0f0 !important;
+  }
+
+  .cardTitle {
+    color: #333 !important;
+  }
+}

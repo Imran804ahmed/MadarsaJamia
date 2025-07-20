@@ -153,7 +153,7 @@ export default function DashboardPage() {
 
                     <div className={styles.card} onClick={GotoNazraStudents}>
                         <div className={styles.cardImage} style={{
-                            backgroundImage: "url(https://anwar-ul-quran.com/wp-content/uploads/2024/07/nazra-1.png)",
+                            backgroundImage: "url(https://www.freeiconspng.com/uploads/quran-icon-png-7.png)",
                             backgroundSize: "45%",
                             backgroundRepeat: 'no-repeat',
                             borderBottom: "5px solid #34495e",

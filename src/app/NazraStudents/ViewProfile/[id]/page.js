@@ -7,41 +7,14 @@ export default function ViewProfile() {
   const [student, setStudent] = useState(null);
 
   useEffect(() => {
-    const dummyData = Array.from({ length: 20 }, (_, i) => ({
-      id: (i + 1).toString(),
-      name: `Sameer Khan S/o Khayal Khan`,
-      fatherName: `Khayal Khan`,
-      class: 'Nazrah',
-      rollNumber: 1000 + i,
-      status: i % 2 === 0 ? 'Active' : 'Inactive',
-      picture: `https://randomuser.me/api/portraits/lego/${i % 10}.jpg`,
-      age: 16,
-      tutor: 'Molana Nasir Ali',
-      sponsor: 'Mr. Saadat C.o (Jouhar)',
-      education: {
-        firstSurah: 'Al Anfaal',
-        firstJuz: '09',
-        firstVerse: '22',
-        lastSurah: 'Al Anaam',
-        lastJuz: '08',
-        lastVerse: '130',
-        daysPresent: 26,
-        daysLeave: 0,
-        daysAbsent: '--',
-        lessonAbsent: 3,
-      },
-      performance: {
-        punctuality: 'Better',
-        outfit: 'Appropriate',
-      },
-      feedback: {
-        tutor: 'The performance is Good.',
-        supervisor: 'The overall condition is satisfactory',
+    const stored = sessionStorage.getItem('viewStudent');
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (parsed.id == id) {
+        setStudent(parsed);
+        console.log("parsed--->", parsed)
       }
-    }));
-
-    const found = dummyData.find((s) => s.id === id);
-    setStudent(found);
+    }
   }, [id]);
 
   const handleSavePDF = async () => {
@@ -78,10 +51,7 @@ export default function ViewProfile() {
 
   return (
     <>
-      
-
       <div id="marksheet" style={containerStyle}>
-        {/* Header image (use img tag not next/image for PDF) */}
         <img
           src="/FormTopImg.svg"
           alt="Form Top"
@@ -92,7 +62,7 @@ export default function ViewProfile() {
 
         <div style={{ display: 'flex' }}>
           <div style={{ textAlign: 'center', width: '80%', paddingRight: 1, borderRight: 1, borderColor: 'white' }}>
-            <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>Monthly Report of Students</h2>
+            <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>Monthly Report of Students {id}</h2>
           </div>
           <div style={{ textAlign: 'center', width: '20%' }}>
             <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>JUN 2025</h2>
@@ -102,11 +72,21 @@ export default function ViewProfile() {
         <div style={{ borderBottom: "5px solid #2980b9", marginTop: 2 }}></div>
 
         <h3 style={sectionHeader}>Student Details</h3>
-        <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start', }}>
-          <img src={student.picture} alt="student" style={imageStyle} />
+        <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}>
+          {/* <img src={student.picture} alt="student" style={imageStyle} /> */}
+          <img
+            src={student.picture || 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}
+            alt="student"
+            style={imageStyle}
+            onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU';
+            }}
+          />
           <table style={fancyTableStyle}>
             <tbody>
-              {[['Student full name:', student.name], ['Age:', `${student.age} Years`], ['Name of Tutor:', student.tutor], ['Name of Sponsor:', student.sponsor]].map((row, i) => (
+              {[['Student full name:', student.std_name + ' ' + student.std_fname], ['Age:', `${student.std_age} Years`], ['Name of Tutor:', student.std_tutorname], ['Name of Sponsor:', student.std_sponser
+              ]].map((row, i) => (
                 <tr key={i} style={getRowStyle(i)}>
                   <td style={cellLeftStyle}>{row[0]}</td>
                   <td style={cellRightStyle}>{row[1]}</td>
@@ -119,16 +99,16 @@ export default function ViewProfile() {
         <h3 style={sectionHeader}>Educational Details</h3>
         <table style={fancyTableStyle}>
           <tbody>
-            {[['First Lesson of Month (Surah):', student.education.firstSurah],
-              ['Juz #:', student.education.firstJuz],
-              ['Verse #:', student.education.firstVerse],
-              ['Last Lesson of Month (Surah):', student.education.lastSurah],
-              ['Juz #:', student.education.lastJuz],
-              ['Verse #:', student.education.lastVerse],
-              ['Total days of Education:', student.education.daysPresent],
-              ['Total days of Leave:', student.education.daysLeave],
-              ['Total days of Absent:', student.education.daysAbsent],
-              ['Absence of Lesson:', student.education.lessonAbsent]
+            {[['First Lesson of Month (Surah):', student.std_flom],
+            ['Juz #:', student.std_floj],
+            ['Verse #:', student.std_flov],
+            ['Last Lesson of Month (Surah):', student.std_llom],
+            ['Juz #:', student.std_lloj],
+            ['Verse #:', student.std_llov],
+            ['Total days of Education:', student.std_daysofeducation],
+            ['Total days of Leave:', student.std_daysofleave],
+            ['Total days of Absent:', student.std_dayofabsence],
+            ['Absence of Lesson:', student.std_absenceoflesson]
             ].map((row, i) => (
               <tr key={i} style={getRowStyle(i)}>
                 <td style={cellLeftStyle}>{row[0]}</td>
@@ -141,7 +121,7 @@ export default function ViewProfile() {
         <h3 style={sectionHeader}>Performance and Appearance</h3>
         <table style={fancyTableStyle}>
           <tbody>
-            {[['Punctuality Status:', student.performance.punctuality], ['Condition of Outfit:', student.performance.outfit]].map((row, i) => (
+            {[['Punctuality Status:', student.std_puntualstatus], ['Condition of Outfit:', student.std_condofoutfit]].map((row, i) => (
               <tr key={i} style={getRowStyle(i)}>
                 <td style={cellLeftStyle}>{row[0]}</td>
                 <td style={cellRightStyle}>{row[1]}</td>
@@ -153,7 +133,7 @@ export default function ViewProfile() {
         <h3 style={sectionHeader}>Teaching Feedback</h3>
         <table style={fancyTableStyle}>
           <tbody>
-            {[['Tutor Feedback:', student.feedback.tutor], ['Supervisor Feedback:', student.feedback.supervisor]].map((row, i) => (
+            {[['Tutor Feedback:', student.std_tutorfeedback], ['Supervisor Feedback:', student.std_supervisorfeedback]].map((row, i) => (
               <tr key={i} style={getRowStyle(i)}>
                 <td style={cellLeftStyle}>{row[0]}</td>
                 <td style={cellRightStyle}>{row[1]}</td>
@@ -175,25 +155,28 @@ export default function ViewProfile() {
   );
 }
 
+// [Style definitions remain unchanged...]
+
+
 // Styles
 const containerStyle = {
   width: '210mm',
   minHeight: '297mm',
-  padding: '5mm 8mm ',
+  padding: '2mm 5mm',
   backgroundColor: 'white',
-  margin: 'auto',
-  boxShadow: '0 0 10px rgba(0,0,0,0.15)',
+  margin: '40px auto',
+  boxShadow: '0 10px 25px rgba(0,0,0,0.2), 0 10px 10px rgba(0,0,0,0.1)',
+  borderRadius: '6px',
   fontFamily: 'Segoe UI, sans-serif',
   fontSize: '14px',
   boxSizing: 'border-box',
-  marginBottom:20
 };
 
 const sectionHeader = {
   backgroundColor: '#2980b9',
   color: 'white',
   padding: '8px 16px',
-  margin: '20px 0 10px',
+  margin: '10px 0 10px',
   fontWeight: 'bold',
   borderRadius: '6px',
   boxShadow: '0 2px 6px rgba(0,0,0,0.2)'
