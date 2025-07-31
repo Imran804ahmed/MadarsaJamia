@@ -1,43 +1,71 @@
 'use client';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import styles from './LoginPage.module.css';
 
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
+export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-export default function HomePage() {
-  const [posts, setPosts] = useState([])
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const data = await fetch('api/users')
-        const response = await data.json()
-        setPosts(response.data)
-        console.log("response--->", response)
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
 
-      } catch (error) {
-        console.log(error)
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        setError(data.message || 'Login failed');
+        setLoading(false);
+        return;
       }
+
+      // Login success — you can store tokens or session here if needed
+      router.push('/dashboard');
+    } catch (err) {
+      setError('An unexpected error occurred.');
+      setLoading(false);
     }
+  };
 
-    fetchData()
-
-  }, [])
   return (
-    <main style={{ textAlign: 'center', padding: '50px' }}>
-      <h1>Welcome to Jamia Ali</h1>
-      <p>This is the Home Page</p>
-
-      <Link href="/login">
-        <button style={{ marginTop: '20px', padding: '10px 20px', fontSize: '16px' }}>
-          Go to Login Page
-        </button>
-      </Link>
-
-      {/* {posts.map(post => (
-        <>
-          <div key={post.id}>{post.std_name}</div>
-          <div key={post.id}>{post.std_phone}</div>
-        </>
-      ))} */}
+    <main className={styles.pageWrapper}>
+      <div className={styles.card}>
+        <h1 className={styles.heading}>Login Your Account</h1>
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <input
+            type="email"
+            placeholder="Email address"
+            required
+            className={styles.input}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            disabled={loading}
+          />
+          <input
+            type="password"
+            placeholder="Password"
+            required
+            className={styles.input}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            disabled={loading}
+          />
+          <button type="submit" className={styles.button} disabled={loading}>
+            {loading ? 'Logging in...' : 'Login Account'}
+          </button>
+        </form>
+        {error && <p style={{ color: 'red', marginTop: '1rem' }}>{error}</p>}
+      </div>
     </main>
   );
 }

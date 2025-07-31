@@ -14,6 +14,10 @@ export default function DashboardPage() {
         e.preventDefault();
         router.push('/NazraStudents');
     };
+    const GotoHifzStudents = (e) => {
+        e.preventDefault();
+        router.push('/HifzStudents');
+    };
 
     return (
         <main className={styles.container}>
@@ -161,7 +165,7 @@ export default function DashboardPage() {
                         <p className={styles.cardTitle} style={{ color: '#34495e' }}>Nazrah Students</p>
                     </div>
 
-                    <div className={styles.card}>
+                     <div className={styles.card} onClick={GotoHifzStudents}>
                         <div className={styles.cardImage} style={{
                             backgroundImage: "url(https://static.vecteezy.com/system/resources/previews/022/786/969/non_2x/3d-render-of-holy-quran-on-podium-display-suitable-for-ramadan-mubarak-or-islamic-illustration-free-png.png)",
                             backgroundSize: "60%",

@@ -1,0 +1,194 @@
+'use client';
+import { useState, useEffect } from 'react';
+import styles from './NazraStudents.module.css';
+import { useRouter } from 'next/navigation';
+
+export default function NazraStudents() {
+    const router = useRouter();
+
+    const [students, setStudents] = useState([])
+    const [popupVisible, setPopupVisible] = useState(false);
+    const [popupMessage, setPopupMessage] = useState('');
+    const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const data = await fetch('api/users')
+                const response = await data.json()
+                setStudents(response.data)
+                console.log("response--->", response)
+
+            } catch (error) {
+                console.log(error)
+            }
+        }
+
+        fetchData()
+
+    }, [])
+
+
+    const handleDelete = async (student) => {
+        if (!confirm(`Are you sure you want to delete student ID: ${student.roll_number}?`)) {
+            return; // user cancelled
+        }
+
+        try {
+            const response = await fetch('api/users', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ roll_number: student.roll_number }),
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
+            }
+
+            const result = await response.json();
+
+            if (result.success) {
+                // alert(`Deleted student ID: ${student.roll_number}`);
+                setPopupMessage(`Successfully Deleted student ID ${student.roll_number}`);
+                setPopupType('success');
+                setPopupVisible(true);
+
+                setTimeout(() => {
+                    setPopupVisible(false);
+                    // router.back();
+                    window.location.reload();  // Reload page after successful deletion
+                }, 2000);
+
+            } else {
+                alert(`Failed to delete student: ${result.error}`);
+            }
+        } catch (error) {
+            console.error('Delete error:', error);
+            console.error('Delete error message:', error.message);
+            setPopupMessage(error.message);
+            setPopupType('error');
+            setPopupVisible(true);
+
+            setTimeout(() => {
+                setPopupVisible(false);
+            }, 3000);
+            // alert('An error occurred while deleting the student.');
+        }
+    };
+
+
+
+
+    // const students = [
+    //     { id: 1, name: 'Ahmed Khan', fatherName: 'Tariq Khan', class: 'Nazrah', rollNumber: 1001, status: 'Active' },
+    //     { id: 2, name: 'Zain Ali', fatherName: 'Imran Ali', class: 'Nazrah', rollNumber: 1002, status: 'Inactive' },
+    //     { id: 3, name: 'Hassan Raza', fatherName: 'Raza Hussain', class: 'Nazrah', rollNumber: 1003, status: 'Active' },
+    //     // other students...
+    // ];
+
+    const handleView = (student) => {
+        sessionStorage.setItem('viewStudent', JSON.stringify(student));
+        router.push(`/HifzStudents/ViewProfile/${student.id}`);
+    };
+
+    const handleEdit = (student) => {
+        // router.push(`/HifzStudents/EditProfile/${id}`);
+        router.push(`/HifzStudents/EditProfile/${student.roll_number}`);
+    };
+
+    // const handleDelete = (student) => {
+    //     if (confirm(`Are you sure you want to delete student ID: ${student.roll_number}?`)) {
+    //         alert(`Deleted student ID: ${student.roll_number}`);
+    //     }
+
+    // };
+
+    const handleAddNewStudent = () => {
+        console.log("Add New Student button clicked");
+        router.push(`/HifzStudents/AddNewStdForm/${'Newstd'}`);
+    };
+
+    return (
+        <>
+            {/* Custom Popup */}
+            {popupVisible && (
+                <div className={styles.popupOverlay}>
+                    <div className={`${styles.popupBox} ${popupType === 'error' ? styles.errorBox : styles.successBox}`}>
+                        {popupType === 'success' && <div className={styles.icon}>✅</div>}
+                        {popupType === 'error' && <div className={styles.icon}>❌</div>}
+                        <p>{popupMessage}</p>
+                    </div>
+                </div>
+            )}
+
+            <div className={styles.container}>
+                <button
+                    onClick={handleAddNewStudent}
+                    className={styles.addButton}
+                >
+                    Add New Student
+                </button>
+                <h1 className={styles.heading}>Hifz Students</h1>
+                <table className={styles.table}>
+                    <thead>
+                        <tr>
+                            {/* <th>#</th> */}
+                            <th>Roll No.</th>
+                            <th>Name</th>
+                            <th>Father Name</th>
+                            <th>Class</th>
+                            <th>Phone Numer</th>
+                            <th>Age</th>
+                            <th>Status</th>
+                            <th>View</th>
+                            <th>Edit</th>
+                            <th>Delete</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {students.map((student) => (
+                            <tr key={student.id}>
+                                {/* <td>{student.id}</td> */}
+                                <td>{student.roll_number}</td>
+                                <td>{student.std_name}</td>
+                                <td>{student.std_fname}</td>
+                                <td>{student.std_class}</td>
+                                <td>{student.std_fphone}</td>
+                                <td>{student.std_age}</td>
+                                <td>{student.std_status == 1 ? 'Active' : 'Inactive'}</td>
+                                <td>
+                                    <button
+                                        onClick={() => handleView(student)}
+                                        title="View"
+                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                    >
+                                        💼
+                                    </button>
+                                </td>
+                                <td>
+                                    <button
+                                        onClick={() => handleEdit(student)}
+                                        title="Edit"
+                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                    >
+                                        ✏️
+                                    </button>
+                                </td>
+                                <td>
+                                    <button
+                                        onClick={() => handleDelete(student)}
+                                        title="Delete"
+                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                    >
+                                        🗑️
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </>
+    );
+}

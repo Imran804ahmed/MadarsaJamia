@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import styles from './NazraStudents.module.css';
 import { useRouter } from 'next/navigation';
 
-export default function NazraStudents() {
+export default function  HifzStudents() {
     const router = useRouter();
 
     const [students, setStudents] = useState([])
@@ -84,7 +84,7 @@ export default function NazraStudents() {
                             <td>{student.std_name}</td>
                             <td>{student.std_fname}</td>
                             <td>{student.std_class}</td>
-                            <td>{student.std_phone}</td>
+                            <td>{student.std_fphone}</td>
                             <td>{student.std_age}</td>
                             <td>{student.std_status == 1 ? 'Active' : 'Inactive'}</td>
                             <td>

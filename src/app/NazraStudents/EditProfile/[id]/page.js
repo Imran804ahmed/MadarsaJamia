@@ -16,7 +16,7 @@ export default function EditProfile() {
   const [formData, setFormData] = useState({
     std_name: "",
     std_fname: "",
-    std_phone: '',
+    std_fphone: '',
     std_class: "",
     std_status: 1,
     std_age: '',
@@ -118,8 +118,8 @@ export default function EditProfile() {
             type="number"
             className={styles.InputField}
             placeholder="Phone Number"
-            name="std_phone"
-            value={formData.std_phone}
+            name="std_fphone"
+            value={formData.std_fphone}
             onChange={handleChange}
           />
           <input

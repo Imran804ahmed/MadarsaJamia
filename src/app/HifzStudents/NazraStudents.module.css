@@ -1,0 +1,121 @@
+.container {
+  padding: 40px 80px;
+  background-color: #f9f9f9;
+  min-height: 100vh;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.heading {
+  text-align: center;
+  font-size: 36px;
+  font-weight: bold;
+  color: #2c3e50;
+  margin-bottom: 40px;
+  border-bottom: 2px solid #ddd;
+  padding-bottom: 10px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.table th,
+.table td {
+  padding: 14px 18px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+.table th {
+  background-color: #34495e;
+  color: white;
+  font-size: 16px;
+}
+
+.table td {
+  font-size: 15px;
+  color: #333;
+}
+
+/* .table tr:hover {
+  background-color: #f1f1f1;
+} */
+
+.actionButton {
+  padding: 6px 10px;
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.actionButton:hover {
+  opacity: 0.7;
+}
+
+.table tr:nth-child(even) {
+  background-color: #f2f2f2;
+}
+
+/* New button for adding a student on the right */
+.addButton {
+  position: absolute;
+  top: 30px;
+  right: 100px;
+  padding: 10px 20px;
+  background-color: #41709f;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.addButton:hover {
+  background-color: #34495e;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.popupOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 100vw;
+  background-color: rgba(0, 0, 0, 0.3);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popupBox {
+  background-color: #fff;
+  padding: 30px 40px;
+  border-radius: 10px;
+  text-align: center;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  animation: fadeInUp 0.3s ease;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.successBox {
+  border-top: 6px solid #28a745;
+}
+
+.errorBox {
+  border-top: 6px solid #dc3545;
+}
+
+.icon {
+  font-size: 40px;
+  margin-bottom: 10px;
+}
