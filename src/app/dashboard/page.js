@@ -18,6 +18,10 @@ export default function DashboardPage() {
         e.preventDefault();
         router.push('/HifzStudents');
     };
+    const GotoMorningStudents = (e) => {
+        e.preventDefault();
+        router.push('/MorningStudents');
+    };
 
     return (
         <main className={styles.container}>
@@ -165,7 +169,7 @@ export default function DashboardPage() {
                         <p className={styles.cardTitle} style={{ color: '#34495e' }}>Nazrah Students</p>
                     </div>
 
-                     <div className={styles.card} onClick={GotoHifzStudents}>
+                    <div className={styles.card} onClick={GotoHifzStudents}>
                         <div className={styles.cardImage} style={{
                             backgroundImage: "url(https://static.vecteezy.com/system/resources/previews/022/786/969/non_2x/3d-render-of-holy-quran-on-podium-display-suitable-for-ramadan-mubarak-or-islamic-illustration-free-png.png)",
                             backgroundSize: "60%",
@@ -175,7 +179,7 @@ export default function DashboardPage() {
                         <p className={styles.cardTitle} style={{ color: '#196f3d' }}>Hifz Students</p>
                     </div>
 
-                    <div className={styles.card}>
+                    <div className={styles.card} onClick={GotoMorningStudents}>
                         <div className={styles.cardImage} style={{
                             backgroundImage: "url(https://bedaya.academy/storage/courses/January2023/JEKyQwiub1GvDRFWwNhl.png)",
                             backgroundSize: "50%",

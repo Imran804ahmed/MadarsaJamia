@@ -1,10 +1,10 @@
 /* Enforce light color scheme globally */
-:root {
+/* :root {
   color-scheme: light;
-}
+} */
 
 /* Override dark mode if user's system is dark */
-@media (prefers-color-scheme: dark) {
+/* @media (prefers-color-scheme: dark) {
   html, body, .container, .dashboard, .sidebar, .card {
     background-color: #ffffff !important;
     color: #000000 !important;
@@ -22,7 +22,7 @@
   .cardTitle {
     color: #333 !important;
   }
-}
+} */
 
 /* Container for the entire layout */
 .container {
@@ -183,12 +183,12 @@
 
 
 /* Enforce light color scheme globally */
-:root {
+/* :root {
   color-scheme: light;
-}
+} */
 
 /* Override dark mode if user's system is dark */
-@media (prefers-color-scheme: dark) {
+/* @media (prefers-color-scheme: dark) {
   html, body, .container, .dashboard, .sidebar, .card {
     background-color: #ffffff !important;
     color: #000000 !important;
@@ -206,5 +206,5 @@
   .cardTitle {
     color: #333 !important;
   }
-}
+} */
 

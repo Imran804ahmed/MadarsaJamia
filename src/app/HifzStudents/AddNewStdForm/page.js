@@ -1,12 +1,16 @@
 'use client';
-import styles from '../AddNewStdForm.module.css';
-import { useState } from 'react';
-import { useParams } from 'next/navigation';
-import { useRouter } from 'next/navigation';
 
-export default function EditProfile() {
+import styles from './AddNewStdForm.module.css'
+import { useState } from 'react';
+// import { useParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
+import imageCompression from 'browser-image-compression'; // Import the library
+
+export default function EditProfile({ params }) {
   const router = useRouter();
-  const { id } = useParams();
+  // const { id } = useParams();
+  // const { id } = params;
+  // console.log("id--232--->", id)
 
   const [popupVisible, setPopupVisible] = useState(false);
   const [popupMessage, setPopupMessage] = useState('');
@@ -18,7 +22,7 @@ export default function EditProfile() {
     std_Adm_date: '',
     std_name: '',
     std_age: '',
-    std_resident:'',
+    std_resident: '',
     file: null,
 
     // without Input fields
@@ -29,9 +33,9 @@ export default function EditProfile() {
     std_fname: '',
     std_fcnic: '',
     std_fphone: '',
-    std_em_phone:'',
-    std_foccupation:'',
-    std_fcurrentaddress:'',
+    std_em_phone: '',
+    std_foccupation: '',
+    std_fcurrentaddress: '',
 
     // Guardian Details
     std_gd_name: '',
@@ -41,7 +45,7 @@ export default function EditProfile() {
     std_gd_occupation: '',
     std_gd_currentaddress: '',
 
-    
+
     std_tutorname: '',
     std_sponser: '',
     std_flom: '',
@@ -73,25 +77,105 @@ export default function EditProfile() {
     setFormData({ ...formData, [name]: formatted });
   };
 
-  const handleChange = (e) => {
+  const handleMobileNumber = (e) => {
+    const { name, value } = e.target;
+
+    // Remove any non-digit characters
+    let formattedValue = value.replace(/\D/g, '');
+
+    // Ensure the value starts with '03' and has no more than 11 digits
+    if (formattedValue.length <= 11 && /^03/.test(formattedValue)) {
+      setFormData({ ...formData, [name]: formattedValue });
+    } else if (formattedValue.length <= 11) {
+      // Allow entering digits, but ensure they follow the pattern
+      setFormData({ ...formData, [name]: formattedValue });
+    }
+  };
+
+  // const handleChange = (e) => {
+  //   const { name, value, type, files } = e.target;
+  //   if (type === 'file') {
+  //     setFormData({ ...formData, [name]: files[0] });
+  //   } else {
+  //     setFormData({ ...formData, [name]: value });
+  //   }
+  // };
+
+
+  const handleChange = async (e) => {
     const { name, value, type, files } = e.target;
     if (type === 'file') {
-      setFormData({ ...formData, [name]: files[0] });
+      const file = files[0];
+
+      // Log the original file size and type
+      console.log('Original file size:', file.size / 1024 / 1024, 'MB');
+      console.log('Original file type:', file.type);
+
+      // Get the original file extension (e.g., jpg, jpeg, png)
+      const fileExtension = file.type.split('/')[1]; // Extracts the extension from the MIME type (e.g., "image/jpeg" -> "jpeg")
+
+      // Compress the image before setting it in formData
+      try {
+        const options = {
+          maxSizeMB: 1, // Set the max file size
+          maxWidthOrHeight: 1024, // Set the max width or height
+          useWebWorker: true, // Use web worker for compression
+        };
+        const compressedFile = await imageCompression(file, options);
+
+        // Log the compressed file size and type
+        console.log('Compressed file size:', compressedFile.size / 1024 / 1024, 'MB');
+
+        // Create a new Blob with the same type as the original image and add the filename
+        const compressedFileWithOriginalType = new Blob([compressedFile], { type: file.type });
+
+        // Create a file object with the same name and extension as the original file
+        const fileName = `${Date.now()}.${fileExtension}`; // Use a timestamp to generate a unique name
+        const finalFile = new File([compressedFileWithOriginalType], fileName, { type: file.type });
+
+        // Display the image preview (for user to view before submission)
+        const imageURL = URL.createObjectURL(finalFile);
+        // console.log('Image URL:', imageURL); // You can use this URL to display the image in an <img> tag
+
+        // Set the compressed file with original type and name in formData
+        setFormData({ ...formData, [name]: finalFile });
+
+        // You can preview the image using the imageURL like so:
+        // document.getElementById('image-preview').src = imageURL;
+
+      } catch (error) {
+        console.error('Error while compressing image:', error);
+      }
     } else {
       setFormData({ ...formData, [name]: value });
     }
   };
 
+
+
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    console.log("formData---->", JSON.stringify(formData))
+    const form = new FormData();
+    for (const key in formData) {
+      if (formData[key] !== null && formData[key] !== undefined) {
+        form.append(key, formData[key]);
+      }
+    }
 
+    // Log FormData contents (for debugging)
+    for (let pair of form.entries()) {
+      console.log(`${pair[0]}:`, pair[1]);
+    }
+
+    // console.log("form-->", form)
+
+    // Send FormData instead of JSON
     try {
-      const response = await fetch('/api/users', {
+      const response = await fetch('/portal/api/users', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: form, // Automatically sets content-type to multipart/form-data
       });
 
       if (!response.ok) {
@@ -99,6 +183,7 @@ export default function EditProfile() {
       }
 
       const result = await response.json();
+      console.log("result--->", result)
       setPopupMessage('Form submitted successfully!');
       setPopupType('success');
       setPopupVisible(true);
@@ -108,6 +193,7 @@ export default function EditProfile() {
         router.back();
       }, 2000);
     } catch (error) {
+      console.log("error-1-->", error)
       setPopupMessage(error.message);
       setPopupType('error');
       setPopupVisible(true);
@@ -117,6 +203,43 @@ export default function EditProfile() {
       }, 3000);
     }
   };
+
+
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+
+  //   console.log("formData---->", JSON.stringify(formData))
+
+  //   // try {
+  //   //   const response = await fetch('/api/users', {
+  //   //     method: 'POST',
+  //   //     headers: { 'Content-Type': 'application/json' },
+  //   //     body: JSON.stringify(formData),
+  //   //   });
+
+  //   //   if (!response.ok) {
+  //   //     throw new Error('Failed to submit form');
+  //   //   }
+
+  //   //   const result = await response.json();
+  //   //   setPopupMessage('Form submitted successfully!');
+  //   //   setPopupType('success');
+  //   //   setPopupVisible(true);
+
+  //   //   setTimeout(() => {
+  //   //     setPopupVisible(false);
+  //   //     router.back();
+  //   //   }, 2000);
+  //   // } catch (error) {
+  //   //   setPopupMessage(error.message);
+  //   //   setPopupType('error');
+  //   //   setPopupVisible(true);
+
+  //   //   setTimeout(() => {
+  //   //     setPopupVisible(false);
+  //   //   }, 3000);
+  //   // }
+  // };
 
   return (
     <>
@@ -131,7 +254,7 @@ export default function EditProfile() {
         </div>
       )}
 
-      <h1 className={styles.heading}>{id === 'Newstd' ? 'Add New Student Profile' : 'Edit Student Profile'}</h1>
+      {/* <h1 className={styles.heading}>{id === 'Newstd' ? 'Add New Student Profile' : 'Edit Student Profile'}</h1> */}
       <form className={styles.container} onSubmit={handleSubmit}>
         <h2 className={styles.sectionTitle}>Student Details</h2>
         <div className={styles.formGrid}>
@@ -173,8 +296,8 @@ export default function EditProfile() {
             <option value="nonresident">Non-Resident</option>
           </select>
 
-          
-          <input type="file" className={styles.InputField} name="file" onChange={handleChange} />
+
+          <input type="file" className={styles.InputField} name="std_picture" onChange={handleChange} />
         </div>
 
         <h2 className={styles.sectionTitle}>Father Information</h2>
@@ -198,13 +321,14 @@ export default function EditProfile() {
           />
 
           <input
-            type="number"
+            type="text" // Keep type text to allow full control
             className={styles.InputField}
             placeholder="Father's Phone Number"
             name="std_fphone"
             value={formData.std_fphone}
-            onChange={handleChange}
+            onChange={handleMobileNumber}
           />
+
 
           <input
             type="text"
@@ -212,7 +336,7 @@ export default function EditProfile() {
             className={styles.InputField}
             name="std_em_phone"
             value={formData.std_em_phone}
-            onChange={handleChange}
+            onChange={handleMobileNumber}
           />
 
           <input
@@ -256,11 +380,11 @@ export default function EditProfile() {
 
           <input
             type="text"
-            placeholder="Guardian Mobile"
+            placeholder="Guardian's Mobile"
             className={styles.InputField}
             name="std_gd_phone"
             value={formData.std_gd_phone}
-            onChange={handleChange}
+            onChange={handleMobileNumber}
           />
 
           <input
@@ -269,7 +393,7 @@ export default function EditProfile() {
             className={styles.InputField}
             name="std_gd_emphone"
             value={formData.std_gd_emphone}
-            onChange={handleChange}
+            onChange={handleMobileNumber}
           />
 
           <input

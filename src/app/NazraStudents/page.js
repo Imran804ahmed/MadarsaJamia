@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import styles from './NazraStudents.module.css';
 import { useRouter } from 'next/navigation';
 
-export default function  HifzStudents() {
+export default function HifzStudents() {
     const router = useRouter();
 
     const [students, setStudents] = useState([])
@@ -31,13 +31,25 @@ export default function  HifzStudents() {
     //     // other students...
     // ];
 
+    // const handleView = (student) => {
+    //     sessionStorage.setItem('viewStudent', JSON.stringify(student));
+    //     router.push(`/NazraStudents/ViewProfile/${student.id}`);
+    // };
+
     const handleView = (student) => {
         sessionStorage.setItem('viewStudent', JSON.stringify(student));
-        router.push(`/NazraStudents/ViewProfile/${student.id}`);
+        const userData = { id: student.id };
+        const queryParams = new URLSearchParams(userData).toString(); // Convert object to query string
+        router.push(`/NazraStudents/ViewProfile?${queryParams}`);
     };
 
-    const handleEdit = (id) => {
-        router.push(`/NazraStudents/EditProfile/${id}`);
+    // const handleEdit = (id) => {
+    //     router.push(`/NazraStudents/EditProfile/${id}`);
+    // };
+    const handleEdit = (student) => {
+        const userData = { id: student.roll_number };
+        const queryParams = new URLSearchParams(userData).toString(); // Convert object to query string
+        router.push(`/NazraStudents/EditProfile?${queryParams}`);
     };
 
     const handleDelete = (id) => {
@@ -98,7 +110,7 @@ export default function  HifzStudents() {
                             </td>
                             <td>
                                 <button
-                                    onClick={() => handleEdit(student.id)}
+                                    onClick={() => handleEdit(student)}
                                     title="Edit"
                                     style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
                                 >

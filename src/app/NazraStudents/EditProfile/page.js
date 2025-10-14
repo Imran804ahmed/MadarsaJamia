@@ -1,12 +1,23 @@
 'use client';
-import styles from '../EditFroms.module.css';
-import { useState } from 'react';
-import { useParams } from 'next/navigation';
+import styles from './EditFroms.module.css';
+import { useState,Suspense } from 'react';
+// import { useParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
-export default function EditProfile() {
+export default function EditProfileLayout() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <EditProfile />
+    </Suspense>
+  );
+}
+
+ function EditProfile() {
   const router = useRouter();
-  const { id } = useParams();
+  const searchParams = useSearchParams();
+  const id = searchParams.get('id');
+  console.log("id---->", id);
 
   const [popupVisible, setPopupVisible] = useState(false);
   const [popupMessage, setPopupMessage] = useState('');
@@ -14,7 +25,6 @@ export default function EditProfile() {
 
   const [formType, setFormType] = useState('Nazra'); // Default form type
   const [formData, setFormData] = useState({
-    roll_number: '',
     std_name: "",
     std_fname: "",
     std_fphone: '',
@@ -99,14 +109,6 @@ export default function EditProfile() {
       <form className={styles.container} onSubmit={handleSubmit}>
         <h2 className={styles.sectionTitle}>Student Details</h2>
         <div className={styles.formGrid}>
-          <input
-            type="text"
-            className={styles.InputField}
-            placeholder="GR Number"
-            name="roll_number"
-            value={formData.roll_number}
-            onChange={handleChange}
-          />
           <input
             type="text"
             className={styles.InputField}

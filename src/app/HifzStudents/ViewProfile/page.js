@@ -1,10 +1,22 @@
 'use client';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 
-export default function ViewProfile() {
-  const { id } = useParams();
+export default function ViewProfileLayout() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <ViewProfile />
+    </Suspense>
+  );
+}
+
+function ViewProfile() {
   const [student, setStudent] = useState(null);
+  const searchParams = useSearchParams();
+  const std_Id = searchParams.get('id');
+  const id = std_Id;
+  console.log("id--->", id);
 
   useEffect(() => {
     const stored = sessionStorage.getItem('viewStudent');
@@ -12,7 +24,9 @@ export default function ViewProfile() {
       const parsed = JSON.parse(stored);
       if (parsed.id == id) {
         setStudent(parsed);
-        console.log("parsed--->", parsed)
+        console.log("parsed--->", parsed);
+        console.log("parsed.id--->", parsed.id);
+        console.log("id--->", id);
       }
     }
   }, [id]);
@@ -24,12 +38,15 @@ export default function ViewProfile() {
     const jsPDF = (await import('jspdf')).jsPDF;
 
     const element = document.getElementById('marksheet');
+
     const canvas = await html2canvas(element, {
-      scale: 4,
+      scale: 2,
       useCORS: true,
     });
 
-    const imgData = canvas.toDataURL('image/png');
+    const imgData = canvas.toDataURL('image/jpeg');
+    console.log(imgData);
+
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'mm',
@@ -37,9 +54,11 @@ export default function ViewProfile() {
     });
 
     const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+
     const imgHeight = (canvas.height * pageWidth) / canvas.width;
 
-    pdf.addImage(imgData, 'PNG', 0, 0, pageWidth, imgHeight);
+    pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, imgHeight);
     pdf.save(`monthly_report_${student.name}.pdf`);
   };
 
@@ -49,11 +68,15 @@ export default function ViewProfile() {
 
   if (!student) return <p>Loading...</p>;
 
+  const date = new Date();
+  const options = { year: 'numeric', month: 'short' };
+  const currentMonthYear = date.toLocaleDateString('en-US', options).toUpperCase();
+
   return (
-    <>
+    <Suspense>
       <div id="marksheet" style={containerStyle}>
         <img
-          src="/FormTopImg.svg"
+          src="/portal/FormTopImg-01.jpg"
           alt="Form Top"
           style={{ width: '100%', height: 'auto' }}
         />
@@ -62,10 +85,10 @@ export default function ViewProfile() {
 
         <div style={{ display: 'flex' }}>
           <div style={{ textAlign: 'center', width: '80%', paddingRight: 1, borderRight: 1, borderColor: 'white' }}>
-            <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>Monthly Report of Students {id}</h2>
+            <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>Monthly Report of Students </h2>
           </div>
           <div style={{ textAlign: 'center', width: '20%' }}>
-            <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>JUN 2025</h2>
+            <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>{currentMonthYear}</h2>
           </div>
         </div>
 
@@ -73,19 +96,18 @@ export default function ViewProfile() {
 
         <h3 style={sectionHeader}>Student Details</h3>
         <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}>
-          {/* <img src={student.picture} alt="student" style={imageStyle} /> */}
           <img
-            src={student.picture || 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}
+            src={
+              student.std_picture
+                ? `/portal${student.std_picture}`
+                : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
+            }
             alt="student"
             style={imageStyle}
-            onError={(e) => {
-              e.target.onerror = null;
-              e.target.src = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU';
-            }}
           />
           <table style={fancyTableStyle}>
             <tbody>
-              {[['Student full name:', student.std_name + ' ' + student.std_fname], ['Age:', `${student.std_age} Years`], ['Name of Tutor:', student.std_tutorname], ['Name of Sponsor:', student.std_sponser
+              {[['Student full name:', student.std_name + ' ' + `s/o` + ' ' + student.std_fname], ['Age:', `${student.std_age} Years`], ['Name of Tutor:', student.std_tutorname], ['Name of Sponsor:', student.std_sponser
               ]].map((row, i) => (
                 <tr key={i} style={getRowStyle(i)}>
                   <td style={cellLeftStyle}>{row[0]}</td>
@@ -151,9 +173,10 @@ export default function ViewProfile() {
         <button onClick={handleSavePDF} style={btnStyle}>💾 Save as PDF</button>
         <button onClick={() => window.print()} style={{ ...btnStyle, backgroundColor: '#16a085' }}>🖨️ Print</button>
       </div>
-    </>
+    </Suspense>
   );
 }
+
 
 // [Style definitions remain unchanged...]
 
@@ -164,7 +187,7 @@ const containerStyle = {
   minHeight: '297mm',
   padding: '2mm 5mm',
   backgroundColor: 'white',
-  margin: '40px auto',
+  margin: 'auto',
   boxShadow: '0 10px 25px rgba(0,0,0,0.2), 0 10px 10px rgba(0,0,0,0.1)',
   borderRadius: '6px',
   fontFamily: 'Segoe UI, sans-serif',
@@ -175,7 +198,7 @@ const containerStyle = {
 const sectionHeader = {
   backgroundColor: '#2980b9',
   color: 'white',
-  padding: '8px 16px',
+  padding: '5px 10px',
   margin: '10px 0 10px',
   fontWeight: 'bold',
   borderRadius: '6px',
@@ -204,17 +227,17 @@ const btnStyle = {
 const fancyTableStyle = {
   width: '100%',
   borderCollapse: 'collapse',
-  fontSize: '15px',
+  fontSize: '14px',
   textAlign: 'left',
 };
 
 const cellLeftStyle = {
-  padding: '8px',
+  padding: '5px',
   width: '50%',
   fontWeight: 'bold',
 };
 
 const cellRightStyle = {
-  padding: '8px',
+  padding: '6px',
   width: '50%',
 };

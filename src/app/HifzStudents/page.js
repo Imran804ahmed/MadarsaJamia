@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import styles from './NazraStudents.module.css';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link'
 
 export default function NazraStudents() {
     const router = useRouter();
@@ -87,15 +88,40 @@ export default function NazraStudents() {
     //     // other students...
     // ];
 
+    // const handleView = (student) => {
+    //     sessionStorage.setItem('viewStudent', JSON.stringify(student));
+    //     router.push(`/HifzStudents/ViewProfile/${student.id}`);
+    // };
+
     const handleView = (student) => {
+        // const userData = { name: 'John Doe', email: 'john@example.com' };
         sessionStorage.setItem('viewStudent', JSON.stringify(student));
-        router.push(`/HifzStudents/ViewProfile/${student.id}`);
+        // router.push(`/HifzStudents/ViewProfile/${student.id}`);
+        const userData = { id: student.id };
+        const queryParams = new URLSearchParams(userData).toString(); // Convert object to query string
+        router.push(`/HifzStudents/ViewProfile?${queryParams}`);
     };
 
     const handleEdit = (student) => {
-        // router.push(`/HifzStudents/EditProfile/${id}`);
-        router.push(`/HifzStudents/EditProfile/${student.roll_number}`);
+        // const userData = { name: 'John Doe', email: 'john@example.com' };
+        const userData = { id: student.roll_number };
+        const queryParams = new URLSearchParams(userData).toString(); // Convert object to query string
+        router.push(`/HifzStudents/EditProfile?${queryParams}`);
     };
+
+    // const handleEdit = (student) => {
+
+    //     const userData = { name: 'John Doe', email: 'john@example.com' };
+    //     router.push({
+    //         pathname: '/HifzStudents/EditProfile',
+    //         query: { name: userData.name, email: userData.email }
+    //     });
+    //     // router.push(`/HifzStudents/EditProfile/${id}`);
+    //     // router.push(`/HifzStudents/EditProfile/${student.roll_number}`);
+    //     // router.push(`/HifzStudents/EditProfile`);
+    //     //  router.push(`/HifzStudents/EditProfile?id=${student.roll_number}`);
+    //     // router.push(`/HifzStudents/EditProfile/${student.roll_number}`);
+    // };
 
     // const handleDelete = (student) => {
     //     if (confirm(`Are you sure you want to delete student ID: ${student.roll_number}?`)) {
@@ -106,7 +132,8 @@ export default function NazraStudents() {
 
     const handleAddNewStudent = () => {
         console.log("Add New Student button clicked");
-        router.push(`/HifzStudents/AddNewStdForm/${'Newstd'}`);
+        router.push(`/HifzStudents/AddNewStdForm/`);
+        // router.push(`/HifzStudents/AddNewStdForm/${'Newstd'}`);
     };
 
     return (
@@ -174,6 +201,7 @@ export default function NazraStudents() {
                                     >
                                         ✏️
                                     </button>
+
                                 </td>
                                 <td>
                                     <button

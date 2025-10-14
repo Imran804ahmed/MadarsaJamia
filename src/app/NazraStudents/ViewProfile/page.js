@@ -1,9 +1,20 @@
 'use client';
-import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+// import { useParams } from 'next/navigation';
+import { useEffect, useState,Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 
-export default function ViewProfile() {
-  const { id } = useParams();
+export default function ViewProfileLayout() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <ViewProfile />
+    </Suspense>
+  );
+}
+
+function ViewProfile() {
+  const searchParams = useSearchParams();
+  const id = searchParams.get('id');
+  console.log("id---->", id);
   const [student, setStudent] = useState(null);
 
   useEffect(() => {
