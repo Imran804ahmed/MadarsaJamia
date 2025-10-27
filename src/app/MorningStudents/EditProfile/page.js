@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import imageCompression from 'browser-image-compression'; // Import the library
 
 
 export default function EditProfileLayout() {
@@ -36,6 +37,7 @@ function EditProfile() {
     std_age: '',
     std_tutorname: "",
     std_sponser: "",
+    file: null,
     std_subj1: "",
     std_subj2: '',
     std_subj3: '',
@@ -137,10 +139,41 @@ function EditProfile() {
 
   const subjects = classSubjects[student.std_class] || [];
 
-  const handleChange = (e) => {
+
+ const handleChange = async (e) => {
     const { name, value, type, files } = e.target;
     if (type === 'file') {
-      setFormData({ ...formData, [name]: files[0] });
+      const file = files[0];
+
+      // Check if file is selected
+      if (file) {
+        // Log the original file size and type
+        console.log('Original file size:', file.size / 1024 / 1024, 'MB');
+        console.log('Original file type:', file.type);
+        console.log('file--->:', file);
+
+        // Compress the image before setting it in formData
+        try {
+          const options = {
+            maxSizeMB: 1, // Set the max file size
+            maxWidthOrHeight: 1024, // Set the max width or height
+            useWebWorker: true, // Use web worker for compression
+          };
+          const compressedFile = await imageCompression(file, options);
+
+          // Log the compressed file size and type
+          console.log('Compressed file size:', compressedFile.size / 1024 / 1024, 'MB');
+
+          // Create a new File with the original name and MIME type
+          const fileName = `${Date.now()}.${file.name.split('.').pop()}`; // Generate unique file name
+          const finalFile = new File([compressedFile], fileName, { type: compressedFile.type });
+
+          // Set the compressed file in the formData
+          setFormData({ ...formData, [name]: finalFile });
+        } catch (error) {
+          console.error('Error while compressing image:', error);
+        }
+      }
     } else {
       setFormData({ ...formData, [name]: value });
     }
@@ -148,36 +181,50 @@ function EditProfile() {
 
   const handleStudentDetailsSubmit = async (e) => {
     e.preventDefault();
-    console.log("Submitting data:", formData);
 
+    // Log the entire formData to check if 'std_picture' is included
+    console.log("Form Data Before Submit:", formData);
+
+    const formDataToSend = new FormData();
+    // Append other form fields
+    Object.entries(formData).forEach(([key, value]) => {
+      if (value !== null) {
+        formDataToSend.append(key, value);
+      }
+    });
+
+    // Log the formDataToSend to ensure it's correct
+    console.log("FormData to Send:", formDataToSend);
+
+    // Send FormData including the file
     try {
       const response = await fetch('/portal/api/morn_stds', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: formDataToSend
       });
 
-      if (response.ok) {
-        const result = await response.json();
-        setPopupMessage('Form submitted successfully!');
-        setPopupType('success');
-        setPopupVisible(true);
-        setTimeout(() => {
-          setPopupVisible(false);
-          router.back();
-        }, 2000);
-      } else {
-        throw new Error('Failed to submit form');
-      }
-    } catch (error) {
-      setPopupMessage(error.message);
-      setPopupType('error');
+    if (response.ok) {
+      const result = await response.json();
+      setPopupMessage('Form submitted successfully!');
+      setPopupType('success');
       setPopupVisible(true);
       setTimeout(() => {
         setPopupVisible(false);
-      }, 3000);
+        router.back();
+      }, 2000);
+    } else {
+      throw new Error('Failed to submit form');
     }
+  } catch (error) {
+    setPopupMessage(error.message);
+    setPopupType('error');
+    setPopupVisible(true);
+    setTimeout(() => {
+      setPopupVisible(false);
+    }, 3000);
+  }
   };
+
 
   return (
     <Suspense >
@@ -260,7 +307,7 @@ function EditProfile() {
           <input
             type="file"
             className={styles.InputField}
-            name="file"
+            name="std_picture"  // Ensure this matches the key in formData
             onChange={handleChange}
           />
         </div>

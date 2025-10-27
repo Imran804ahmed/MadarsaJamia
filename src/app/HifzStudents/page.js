@@ -101,6 +101,14 @@ export default function NazraStudents() {
         const queryParams = new URLSearchParams(userData).toString(); // Convert object to query string
         router.push(`/HifzStudents/ViewProfile?${queryParams}`);
     };
+    const handleGenerateCard = (student) => {
+        // const userData = { name: 'John Doe', email: 'john@example.com' };
+        sessionStorage.setItem('viewStudent', JSON.stringify(student));
+        // router.push(`/HifzStudents/ViewProfile/${student.id}`);
+        const userData = { id: student.id };
+        const queryParams = new URLSearchParams(userData).toString(); // Convert object to query string
+        router.push(`/HifzStudents/GenerateCard?${queryParams}`);
+    };
 
     const handleEdit = (student) => {
         // const userData = { name: 'John Doe', email: 'john@example.com' };
@@ -170,50 +178,61 @@ export default function NazraStudents() {
                             <th>Status</th>
                             <th>View</th>
                             <th>Edit</th>
+                            <th>ID Card</th>
                             <th>Delete</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {students.map((student) => (
-                            <tr key={student.id}>
-                                {/* <td>{student.id}</td> */}
-                                <td>{student.roll_number}</td>
-                                <td>{student.std_name}</td>
-                                <td>{student.std_fname}</td>
-                                <td>{student.std_class}</td>
-                                <td>{student.std_fphone}</td>
-                                <td>{student.std_age}</td>
-                                <td>{student.std_status == 1 ? 'Active' : 'Inactive'}</td>
-                                <td>
-                                    <button
-                                        onClick={() => handleView(student)}
-                                        title="View"
-                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                    >
-                                        💼
-                                    </button>
-                                </td>
-                                <td>
-                                    <button
-                                        onClick={() => handleEdit(student)}
-                                        title="Edit"
-                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                    >
-                                        ✏️
-                                    </button>
+                        {[...students]  // Create a shallow copy of the students array
+                            .reverse()    // Reverse the copy of the array
+                            .map((student) => (
+                                <tr key={student.id}>
+                                    <td>{student.roll_number}</td>
+                                    <td>{student.std_name}</td>
+                                    <td>{student.std_fname}</td>
+                                    <td>{student.std_class}</td>
+                                    <td>{student.std_fphone}</td>
+                                    <td>{student.std_age}</td>
+                                    <td>{student.std_status == 1 ? 'Active' : 'Inactive'}</td>
+                                    <td>
+                                        <button
+                                            onClick={() => handleView(student)}
+                                            title="View"
+                                            style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                        >
+                                            💼
+                                        </button>
+                                    </td>
+                                    <td>
+                                        <button
+                                            onClick={() => handleEdit(student)}
+                                            title="Edit"
+                                            style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                        >
+                                            ✏️
+                                        </button>
+                                    </td>
+                                    <td>
+                                        <button
+                                            onClick={() => handleGenerateCard(student)}
+                                            title="Delete"
+                                            style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                        >
+                                            🆔
+                                        </button>
+                                    </td>
+                                    <td>
+                                        <button
+                                            onClick={() => handleDelete(student)}
+                                            title="Delete"
+                                            style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                        >
+                                            🗑️
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
 
-                                </td>
-                                <td>
-                                    <button
-                                        onClick={() => handleDelete(student)}
-                                        title="Delete"
-                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                    >
-                                        🗑️
-                                    </button>
-                                </td>
-                            </tr>
-                        ))}
                     </tbody>
                 </table>
             </div>

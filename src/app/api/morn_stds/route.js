@@ -3,6 +3,7 @@ import { NextResponse } from "next/server"
 import { writeFile } from 'fs/promises';
 import path from 'path';
 import { randomUUID } from 'crypto';
+const fs = require('fs');
 // export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
@@ -169,111 +170,125 @@ export async function DELETE(request) {
 export async function PUT(request) {
   try {
     const db = await createConnection();
-    const body = await request.json();
+    const contentType = request.headers.get('content-type') || '';
+    let payload = {};
+    let incomingFile = null;
 
-    const {
-      roll_number, // Required for identifying which record to update
-      // std_Adm_date,
-      std_name,
-      std_fname,
-      std_fphone,
-      // std_em_phone,
-      // std_foccupation,
-      // std_fcurrentaddress,
-      // std_gd_name,
-      // std_gd_cnic,
-      // std_gd_phone,
-      // std_gd_emphone,
-      // std_gd_occupation,
-      // std_gd_currentaddress,
-      std_class,
-      // std_status,
-      std_age,
-      // std_resident,
-      std_tutorname,
-      std_sponser
-      // std_flom,
-      // std_floj,
-      // std_flov,
-      // std_llom,
-      // std_lloj,
-      // std_llov,
-      // std_daysofeducation,
-      // std_daysofleave,
-      // std_dayofabsence,
-      // std_absenceoflesson,
-      // std_puntualstatus,
-      // std_condofoutfit,
-      // std_tutorfeedback,
-      // std_supervisorfeedback
-    } = body;
+    if (contentType.includes('multipart/form-data')) {
+      // Handle form-data (supports file upload)
+      const formData = await request.formData();
+      const get = (k) => formData.get(k) ?? '';
 
-    if (!roll_number) {
-      return NextResponse.json({ success: false, error: 'roll_number is required for update' });
+      // Required key
+      const roll_number = get('roll_number')?.toString();
+      if (!roll_number) {
+        return NextResponse.json({ success: false, error: 'roll_number is required for update' });
+      }
+
+      payload = {
+        roll_number,
+        std_name: get('std_name'),
+        std_fname: get('std_fname'),
+        std_fphone: get('std_fphone'),
+        std_class: get('std_class'),
+        std_age: get('std_age'),
+        std_tutorname: get('std_tutorname'),
+        std_sponser: get('std_sponser'),
+      };
+
+      // std_picture can be file or a string URL in form-data
+      const maybeFile = formData.get('std_picture');
+      if (maybeFile && typeof maybeFile === 'object' && 'arrayBuffer' in maybeFile) {
+        incomingFile = maybeFile; // it's a File
+      } else if (typeof maybeFile === 'string' && maybeFile.trim()) {
+        payload.std_picture = maybeFile.trim(); // direct URL
+      }
+    } else {
+      // Handle JSON body
+      payload = await request.json();
+      if (!payload.roll_number) {
+        return NextResponse.json({ success: false, error: 'roll_number is required for update' });
+      }
     }
 
-    const sql = `
-          UPDATE morningstd SET
-            std_name = ?,
-            std_fname = ?,
-            std_fphone = ?,
-            std_class = ?,
-            std_age = ?,
-            std_tutorname = ?,
-            std_sponser = ?
-        
-          WHERE roll_number = ?
-        `;
+    const roll_number = payload.roll_number;
 
-    const values = [
-      // std_Adm_date,
-      std_name,
-      std_fname,
-      std_fphone,
-      // std_em_phone,
-      // std_foccupation,
-      // std_fcurrentaddress,
-      // std_gd_name,
-      // std_gd_cnic,
-      // std_gd_phone,
-      // std_gd_emphone,
-      // std_gd_occupation,
-      // std_gd_currentaddress,
-      std_class,
-      // std_status,
-      std_age,
-      // std_resident,
-      std_tutorname,
-      std_sponser,
-      // std_flom,
-      // std_floj,
-      // std_flov,
-      // std_llom,
-      // std_lloj,
-      // std_llov,
-      // std_daysofeducation,
-      // std_daysofleave,
-      // std_dayofabsence,
-      // std_absenceoflesson,
-      // std_puntualstatus,
-      // std_condofoutfit,
-      // std_tutorfeedback,
-      // std_supervisorfeedback,
-      roll_number // for WHERE clause
+    // If file uploaded, save it
+    let newPicturePath;
+    if (incomingFile && incomingFile.size > 0) {
+      const buffer = Buffer.from(await incomingFile.arrayBuffer());
+      const fileName = `${randomUUID()}_${incomingFile.name}`;
+      const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+      await fs.promises.mkdir(uploadDir, { recursive: true });  // Ensure the upload directory exists
+      await writeFile(path.join(uploadDir, fileName), buffer);  // Save the file
+      newPicturePath = `/uploads/${fileName}`;
+      payload.std_picture = newPicturePath;
+    }
+
+    // Update database with the new picture path
+    let oldPicturePath = null;
+    if (typeof payload.std_picture === 'string') {
+      const [rows] = await db.execute(
+        'SELECT std_picture FROM morningstd WHERE roll_number = ? LIMIT 1',
+        [roll_number]
+      );
+      if (Array.isArray(rows) && rows.length > 0) {
+        oldPicturePath = rows[0].std_picture || null;
+      }
+    }
+
+    // Build dynamic update query
+    const allowedFields = [
+      'std_name', 'std_fname', 'std_fphone', 'std_class', 'std_age', 'std_tutorname', 'std_sponser', 'std_picture'
     ];
+
+    const setClauses = [];
+    const values = [];
+
+    for (const key of allowedFields) {
+      if (payload[key] !== undefined && payload[key] !== null && payload[key] !== '') {
+        setClauses.push(`${key} = ?`);
+        values.push(payload[key]);
+      }
+    }
+
+    if (setClauses.length === 0) {
+      return NextResponse.json({ success: false, error: 'No updatable fields provided' });
+    }
+
+    const sql = `UPDATE morningstd SET ${setClauses.join(', ')} WHERE roll_number = ?`;
+    values.push(roll_number);
 
     const [result] = await db.execute(sql, values);
 
-    if (result.affectedRows === 0) {
+    if (!result || result.affectedRows === 0) {
+      // Cleanup new file if created but no row updated (avoid orphan)
+      if (newPicturePath) {
+        try { await fs.promises.unlink(path.join(process.cwd(), 'public', newPicturePath)); } catch { }
+      }
       return NextResponse.json({ success: false, error: 'No record found with the given roll_number' });
     }
 
-    return NextResponse.json({ success: true, affectedRows: result.affectedRows, roll_number });
+    // Delete old file if replaced
+    if (oldPicturePath && payload.std_picture && oldPicturePath !== payload.std_picture) {
+      if (typeof oldPicturePath === 'string' && oldPicturePath.startsWith('/uploads/')) {
+        const fullOldPath = path.join(process.cwd(), 'public', oldPicturePath);
+        fs.promises.unlink(fullOldPath).catch(() => { });
+      }
+    }
+
+    return NextResponse.json({
+      success: true,
+      affectedRows: result.affectedRows,
+      roll_number,
+      std_picture: payload.std_picture ?? null
+    });
   } catch (error) {
     console.error(error);
     return NextResponse.json({ success: false, error: error.message });
   }
 }
+
 
 
 

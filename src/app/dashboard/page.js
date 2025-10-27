@@ -23,6 +23,18 @@ export default function DashboardPage() {
         router.push('/MorningStudents');
     };
 
+    const handleLogout = () => {
+        // Remove tokens or user info
+        // localStorage.removeItem('token');
+        // localStorage.removeItem('user');
+
+        // Optionally clear cookies if used
+        // document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+
+        // Redirect to login page
+        router.push('/');
+    };
+
     return (
         <main className={styles.container}>
             <div className={styles.sidebar}>
@@ -34,6 +46,11 @@ export default function DashboardPage() {
                     <li><a href="#EveningStd" className={styles.sidebarLink}>Evening Student</a></li>
                     <li><a href="#MorningTech" className={styles.sidebarLink}>Morning Teacher</a></li>
                     <li><a href="#EveningTech" className={styles.sidebarLink}>Evening Teacher</a></li>
+                    <li>
+                        <a href="#" onClick={handleLogout} className={styles.sidebarLink}>
+                            Logout
+                        </a>
+                    </li>
                 </ul>
             </div>
 
@@ -56,7 +73,8 @@ export default function DashboardPage() {
                             className={styles.cardImageTop}
                             style={{
                                 // backgroundColor: 'red',
-                                backgroundImage: "url('https://cdn-icons-png.flaticon.com/512/3135/3135755.png')",
+                                // backgroundImage: "url('https://cdn-icons-png.flaticon.com/512/3135/3135755.png')",
+                                backgroundImage: "url('/portal/graduated-icon.png')",
                                 backgroundSize: 'contain',
                                 backgroundRepeat: 'no-repeat',
                                 backgroundPosition: 'center',
@@ -90,7 +108,9 @@ export default function DashboardPage() {
                             className={styles.cardImageTop}
                             style={{
                                 // backgroundColor: 'red',
-                                backgroundImage: "url('https://cdn-icons-png.flaticon.com/512/1995/1995574.png')",
+
+                                backgroundImage: "url('/portal/teacher-icon.png')",
+                                // backgroundImage: "url('https://cdn-icons-png.flaticon.com/512/1995/1995574.png')",
                                 backgroundSize: 'contain',
                                 backgroundRepeat: 'no-repeat',
                                 backgroundPosition: 'center',
@@ -124,12 +144,13 @@ export default function DashboardPage() {
                             className={styles.cardImageTop}
                             style={{
                                 // backgroundColor: 'red',
-                                backgroundImage: "url('https://www.pngmart.com/files/23/Gift-Icon-PNG-Isolated-HD.png')",
+                                backgroundImage: "url('/portal/chest-icon.png')",
+                                // backgroundImage: "url('https://www.pngmart.com/files/23/Gift-Icon-PNG-Isolated-HD.png')",
                                 backgroundSize: 'contain',
                                 backgroundRepeat: 'no-repeat',
                                 backgroundPosition: 'center',
                                 width: '50%', // adjust as needed
-                                height: '100%' // adjust as needed
+                                height: '120%' // adjust as needed
                             }}
                         ></div>
                         <div

@@ -25,10 +25,18 @@ export async function POST(request) {
     const db = await createConnection();
     const formData = await request.formData();
 
-    // Get latest roll number
     const [rollRows] = await db.execute('SELECT MAX(roll_number) AS lastRoll FROM hifzstd');
-    const lastRoll = rollRows[0]?.lastRoll || 0;
-    const nextRoll = lastRoll + 1;
+    let lastRoll = rollRows[0]?.lastRoll || "JAM-H-0000"; // Default to "JAM-H-0000" if no roll number is found
+
+    // Extract the numeric part of the roll number
+    const rollNumberMatch = lastRoll.match(/\d+$/); // Matches the last digits
+    let numericPart = rollNumberMatch ? parseInt(rollNumberMatch[0], 10) : 0;
+
+    // Increment the numeric part
+    let nextRoll = numericPart + 1;
+
+    // Format the next roll number
+    nextRoll = `JAM-H-${nextRoll.toString().padStart(4, '0')}`; // Format to "JAM-H-0001", "JAM-H-0002", etc.
 
     // Helper function to get field values safely
     const get = (key) => formData.get(key) ?? '';
@@ -104,7 +112,8 @@ export async function POST(request) {
     return NextResponse.json({
       success: true,
       insertId: result.insertId,
-      roll_number: nextRoll
+      roll_number: nextRoll,
+      oldRoll_number: lastRoll
     });
   } catch (error) {
     console.error(error);
@@ -161,6 +170,9 @@ export async function PUT(request) {
       payload = {
         roll_number,
         std_name: get('std_name'),
+        std_name_urdu: get('std_name_urdu'),
+        std_fname_urdu: get('std_fname_urdu'),
+        std_Address_urdu: get('std_Address_urdu'),
         std_fname: get('std_fname'),
         std_fphone: get('std_fphone'),
         std_class: get('std_class'),
@@ -226,7 +238,7 @@ export async function PUT(request) {
 
     // Build dynamic update query
     const allowedFields = [
-      'std_name', 'std_fname', 'std_fphone', 'std_class', 'std_age', 'std_tutorname', 'std_sponser',
+      'std_name', 'std_name_urdu', 'std_fname_urdu', 'std_Address_urdu', 'std_fname', 'std_fphone', 'std_class', 'std_age', 'std_tutorname', 'std_sponser',
       'std_flom', 'std_floj', 'std_flov', 'std_llom', 'std_lloj', 'std_llov',
       'std_daysofeducation', 'std_daysofleave', 'std_dayofabsence', 'std_absenceoflesson',
       'std_puntualstatus', 'std_condofoutfit', 'std_tutorfeedback', 'std_supervisorfeedback',
