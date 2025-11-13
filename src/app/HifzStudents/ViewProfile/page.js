@@ -59,7 +59,7 @@ function ViewProfile() {
     const imgHeight = (canvas.height * pageWidth) / canvas.width;
 
     pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, imgHeight);
-    pdf.save(`monthly_report_${student.name}.pdf`);
+    pdf.save(`monthly_report_${student.std_name + ' ' + `s/o` + ' ' + student.std_fname}.pdf`);
   };
 
   const getRowStyle = (index) => ({
@@ -206,8 +206,10 @@ const sectionHeader = {
 };
 
 const imageStyle = {
-  width: '120px',
-  height: '120px',
+  // width: '120px',
+  // height: '120px',
+  width: 120,
+  height: 130,
   objectFit: 'cover',
   border: '3px solid #2980b9',
   borderRadius: '10px',

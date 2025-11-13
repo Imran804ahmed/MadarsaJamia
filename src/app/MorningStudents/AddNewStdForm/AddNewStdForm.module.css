@@ -101,9 +101,21 @@
     text-align: center;
 }
 
-.InputField{
-  font-size: 15px;
+.DevInputField {
+  display: flex;
+  flex-direction: column;
 }
+
+.InputField {
+  font-size: 16px;
+  border-radius: 4px;
+}
+
+.InputLabel {
+  color: #0f6096;
+  font-size: 14px;
+}
+
 .heading {
   text-align: center;
   font-size: 36px;

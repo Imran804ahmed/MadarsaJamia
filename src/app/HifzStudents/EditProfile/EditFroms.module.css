@@ -8,13 +8,14 @@
 
 .cardsContainerTop {
   display: grid;
-  grid-template-columns: repeat(3, 1fr); /* Three columns */
+  grid-template-columns: repeat(3, 1fr);
+  /* Three columns */
   gap: 50px;
   width: 100%;
   /* max-width: 1400px; */
   /* margin: 20px 30px; */
-   padding: 20px 40px 0px 40px;
- 
+  padding: 20px 40px 0px 40px;
+
 }
 
 .cardTop {
@@ -49,7 +50,7 @@
 
 .container {
   padding: 20px 40px 20px 40px;
- 
+
 }
 
 .sectionTitle {
@@ -83,32 +84,45 @@
 }
 
 .submitButton {
-    background-color: #2e86c1;
-    color: white;
-    padding: 12px 20px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 16px;
+  background-color: #2e86c1;
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
 }
 
 .submitButton:hover {
-    background-color: #0f6096;
+  background-color: #0f6096;
 }
 
 .formActions {
-    margin-top: 20px;
-    text-align: center;
+  margin-top: 20px;
+  text-align: center;
 }
 
-.InputField{
-  font-size: 15px;
+.DevInputField {
+  display: flex;
+  flex-direction: column;
 }
+
+.InputField {
+  font-size: 16px;
+  border-radius: 4px;
+}
+
+.InputLabel {
+  color: #0f6096;
+  font-size: 14px;
+}
+
 .heading {
   text-align: center;
   font-size: 36px;
   font-weight: bold;
-  color: #3498db;;
+  color: #3498db;
+  ;
   margin-top: 40px;
   border-bottom: 2px solid #ddd;
   padding-bottom: 10px;
@@ -164,6 +178,7 @@
     opacity: 0;
     transform: translateY(30px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);

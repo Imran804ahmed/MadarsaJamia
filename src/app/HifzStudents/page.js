@@ -12,22 +12,25 @@ export default function NazraStudents() {
     const [popupMessage, setPopupMessage] = useState('');
     const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const data = await fetch('api/users')
-                const response = await data.json()
-                setStudents(response.data)
-                console.log("response--->", response)
+    const [selectedYear, setSelectedYear] = useState('');
+    const [selectedResident, setSelectedResident] = useState('');
 
-            } catch (error) {
-                console.log(error)
-            }
-        }
+    // useEffect(() => {
+    //     const fetchData = async () => {
+    //         try {
+    //             const data = await fetch('api/users')
+    //             const response = await data.json()
+    //             setStudents(response.data)
+    //             console.log("response--->", response)
 
-        fetchData()
+    //         } catch (error) {
+    //             console.log(error)
+    //         }
+    //     }
 
-    }, [])
+    //     fetchData()
+
+    // }, [])
 
 
     const handleDelete = async (student) => {
@@ -144,6 +147,62 @@ export default function NazraStudents() {
         // router.push(`/HifzStudents/AddNewStdForm/${'Newstd'}`);
     };
 
+
+    useEffect(() => {
+        console.log("useEffect run------------>")
+        fetchFiltered()
+    }, [])
+
+
+    const fetchFiltered = async () => {
+        try {
+            const params = new URLSearchParams();
+
+
+            if (selectedResident) params.set('resident', selectedResident);
+            if (selectedYear) params.set('year', selectedYear); // e.g. "2025"
+
+            console.log("params.toString()--->", params.toString())
+            const res = await fetch(`api/users?${params.toString()}`);
+            const json = await res.json();
+            console.log('json.data-->', json.data)
+            setStudents(json.data ?? []);
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
+    const handleSearch = () => {
+        fetchFiltered();
+    };
+
+    const handleYearChange = (e) => {
+        setSelectedYear(e.target.value);
+    };
+    const handleResidentChange = (e) => {
+        setSelectedResident(e.target.value);
+    };
+
+    const clearFilters = async () => {
+        // Clear filters
+
+        setSelectedYear('');
+        setSelectedResident('');
+
+        // Trigger fetch with the cleared filters
+        setTimeout(async () => {
+            try {
+                const res = await fetch(`api/users`);
+                const json = await res.json();
+                console.log('json.data-->', json.data)
+                setStudents(json.data ?? []);
+
+            } catch (err) {
+                console.error(err);
+            }
+        }, 100);
+    };
+
     return (
         <>
             {/* Custom Popup */}
@@ -165,6 +224,56 @@ export default function NazraStudents() {
                     Add New Student
                 </button>
                 <h1 className={styles.heading}>Hifz Students</h1>
+                <div className={styles.formGrid}>
+
+
+                    {/* Resident Dropdown */}
+                    <select
+                        className={styles.dropdown}
+                        name="std_resident"
+                        value={selectedResident}
+                        onChange={handleResidentChange}
+                    >
+                        <option value="">Select Resident Status</option>
+                        <option value="Resident">Resident</option>
+                        <option value="Non-Resident">Non-Resident</option>
+                    </select>
+
+                    {/* Year Dropdown */}
+                    <select
+                        className={styles.dropdown}
+                        value={selectedYear}
+                        onChange={handleYearChange}
+                    >
+                        <option value="">Select Year</option>
+                        {['2021', '2022', '2023', '2024', '2025'].map((year) => (
+                            <option key={year} value={year}>{year}</option>
+                        ))}
+                    </select>
+
+                    {/* <button className={styles.clearButton} 
+                                    onClick={clearFilters}
+                                    >
+                                        Clear Filters
+                                    </button> */}
+
+                    <dev>
+                        {/* Search Button */}
+                        <button className={styles.searchButton}
+                            onClick={handleSearch}
+                        >
+                            Search
+                        </button>
+
+                        {/* Clear Button */}
+                        <button
+                            className={styles.ClearButton}
+                            onClick={clearFilters}
+                        >
+                            Clear All
+                        </button>
+                    </dev>
+                </div>
                 <table className={styles.table}>
                     <thead>
                         <tr>

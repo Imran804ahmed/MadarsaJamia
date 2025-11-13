@@ -20,6 +20,7 @@ export default function EditProfile({ params }) {
   const [formData, setFormData] = useState({
     // student Details
     std_Adm_date: '',
+    std_Exp_date: '',
     std_name: '',
     std_age: '',
     std_resident: '',
@@ -175,26 +176,32 @@ export default function EditProfile({ params }) {
     try {
       const response = await fetch('/portal/api/users', {
         method: 'POST',
-        body: form, // Automatically sets content-type to multipart/form-data
+        body: form,
       });
 
       if (!response.ok) {
-        throw new Error('Failed to submit form');
+        throw new Error('Network response was not ok');
       }
 
       const result = await response.json();
-      console.log("result--->", result)
-      setPopupMessage('Form submitted successfully!');
-      setPopupType('success');
-      setPopupVisible(true);
+      console.log("result--->", result);
 
-      setTimeout(() => {
-        setPopupVisible(false);
-        router.back();
-      }, 2000);
+      if (result.success) {
+        setPopupMessage('Form submitted successfully!');
+        setPopupType('success');
+        setPopupVisible(true);
+
+        setTimeout(() => {
+          setPopupVisible(false);
+          router.back(); // go to previous page
+        }, 3000);
+      } else {
+        throw new Error(result.message || 'Something went wrong while submitting form');
+      }
+
     } catch (error) {
-      console.log("error-1-->", error)
-      setPopupMessage(error.message);
+      console.log("error-1-->", error);
+      setPopupMessage(error.message || 'Failed to submit form');
       setPopupType('error');
       setPopupVisible(true);
 
@@ -202,6 +209,7 @@ export default function EditProfile({ params }) {
         setPopupVisible(false);
       }, 3000);
     }
+
   };
 
 
@@ -258,161 +266,211 @@ export default function EditProfile({ params }) {
       <form className={styles.container} onSubmit={handleSubmit}>
         <h2 className={styles.sectionTitle}>Student Details</h2>
         <div className={styles.formGrid}>
-          <input
-            type="date"
-            placeholder="Date Of Admission"
-            className={styles.InputField}
-            name="std_Adm_date"
-            value={formData.std_Adm_date}
-            onChange={handleChange}
-          />
 
-          <input
-            type="text"
-            className={styles.InputField}
-            placeholder="Student Name"
-            name="std_name"
-            value={formData.std_name}
-            onChange={handleChange}
-          />
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_Adm_date" className={styles.InputLabel}>Date of Admission:</label>
+            <input
+              type="date"
+              placeholder="Date Of Admission"
+              className={styles.InputField}
+              name="std_Adm_date"
+              value={formData.std_Adm_date}
+              onChange={handleChange}
+            />
+          </div>
 
-          <input
-            type="text"
-            className={styles.InputField}
-            placeholder="Age"
-            name="std_age"
-            value={formData.std_age}
-            onChange={handleChange}
-          />
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_name" className={styles.InputLabel}>Student Name:</label>
+            <input
+              type="text"
+              className={styles.InputField}
+              placeholder="Student Name"
+              name="std_name"
+              value={formData.std_name}
+              onChange={handleChange}
+            />
+          </div>
 
-          <select
-            className={styles.InputField}
-            name="std_resident"
-            value={formData.std_resident}
-            onChange={handleChange}
-          >
-            <option value="">Resident/Non-Resident</option>
-            <option value="resident">Resident</option>
-            <option value="nonresident">Non-Resident</option>
-          </select>
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_age" className={styles.InputLabel}>Student Age:</label>
+            <input
+              type="text"
+              className={styles.InputField}
+              placeholder="Student Age"
+              name="std_age"
+              value={formData.std_age}
+              onChange={handleChange}
+            />
+          </div>
 
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_age" className={styles.InputLabel}>Resident Status:</label>
+            <select
+              className={styles.InputField}
+              name="std_resident"
+              value={formData.std_resident}
+              onChange={handleChange}
+            >
+              <option value=" ">Select</option>
+              <option value="Resident">Resident</option>
+              <option value="Non-Resident">Non-Resident</option>
+            </select>
+          </div>
 
-          <input type="file" className={styles.InputField} name="std_picture" onChange={handleChange} />
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_picture" className={styles.InputLabel}>Upload Profile Picture:</label>
+            <input type="file" className={styles.InputField} name="std_picture" onChange={handleChange} />
+          </div>
         </div>
 
         <h2 className={styles.sectionTitle}>Father Information</h2>
         <div className={styles.formGrid}>
-          <input
-            type="text"
-            className={styles.InputField}
-            placeholder="Student Father Name"
-            name="std_fname"
-            value={formData.std_fname}
-            onChange={handleChange}
-          />
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_fname" className={styles.InputLabel}>Student Father Name:</label>
+            <input
+              type="text"
+              className={styles.InputField}
+              placeholder="Student Father Name"
+              name="std_fname"
+              value={formData.std_fname}
+              onChange={handleChange}
+            />
+          </div>
 
-          <input
-            type="text"
-            className={styles.InputField}
-            placeholder="Father's CNIC (e.g. 42101-1234567-1)"
-            name="std_fcnic"
-            value={formData.std_fcnic}
-            onChange={handleCNICChange}
-          />
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_fcnic" className={styles.InputLabel}>Father's CNIC:</label>
+            <input
+              type="text"
+              className={styles.InputField}
+              placeholder="(e.g. 42101-1234567-1)"
+              name="std_fcnic"
+              value={formData.std_fcnic}
+              onChange={handleCNICChange}
+            />
+          </div>
 
-          <input
-            type="text" // Keep type text to allow full control
-            className={styles.InputField}
-            placeholder="Father's Phone Number"
-            name="std_fphone"
-            value={formData.std_fphone}
-            onChange={handleMobileNumber}
-          />
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_fphone" className={styles.InputLabel}>Father's Phone Number:</label>
+            <input
+              type="text" // Keep type text to allow full control
+              className={styles.InputField}
+              placeholder="Father's Phone Number"
+              name="std_fphone"
+              value={formData.std_fphone}
+              onChange={handleMobileNumber}
+            />
+          </div>
 
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_em_phone" className={styles.InputLabel}>Emergency Contact Number:</label>
+            <input
+              type="text"
+              placeholder="Emergency Contact Number"
+              className={styles.InputField}
+              name="std_em_phone"
+              value={formData.std_em_phone}
+              onChange={handleMobileNumber}
+            />
+          </div>
 
-          <input
-            type="text"
-            placeholder="Emergency Contact Number"
-            className={styles.InputField}
-            name="std_em_phone"
-            value={formData.std_em_phone}
-            onChange={handleMobileNumber}
-          />
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_foccupation" className={styles.InputLabel}>Father Occupation:</label>
+            <input
+              type="text"
+              placeholder="Father Occupation"
+              className={styles.InputField}
+              name="std_foccupation"
+              value={formData.std_foccupation}
+              onChange={handleChange}
+            />
+          </div>
 
-          <input
-            type="text"
-            placeholder="Father Occupation"
-            className={styles.InputField}
-            name="std_foccupation"
-            value={formData.std_foccupation}
-            onChange={handleChange}
-          />
-
-          <input
-            type="text"
-            placeholder="Father Current Address"
-            className={styles.InputField}
-            name="std_fcurrentaddress"
-            value={formData.std_fcurrentaddress}
-            onChange={handleChange}
-          />
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_fcurrentaddress" className={styles.InputLabel}>Father Current Address:</label>
+            <input
+              type="text"
+              placeholder="Father Current Address"
+              className={styles.InputField}
+              name="std_fcurrentaddress"
+              value={formData.std_fcurrentaddress}
+              onChange={handleChange}
+            />
+          </div>
         </div>
 
         <h2 className={styles.sectionTitle}>Guardian Information</h2>
         <div className={styles.formGrid}>
-          <input
-            type="text"
-            placeholder="Guardian Name"
-            className={styles.InputField}
-            name="std_gd_name"
-            value={formData.std_gd_name}
-            onChange={handleChange}
-          />
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_gd_name" className={styles.InputLabel}>Guardian Name:</label>
+            <input
+              type="text"
+              placeholder="Guardian Name"
+              className={styles.InputField}
+              name="std_gd_name"
+              value={formData.std_gd_name}
+              onChange={handleChange}
+            />
+          </div>
 
-          <input
-            type="text"
-            className={styles.InputField}
-            placeholder="Guardian's CNIC (e.g. 42101-1234567-1)"
-            name="std_gd_cnic"
-            value={formData.std_gd_cnic}
-            onChange={handleCNICChange}
-          />
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_gd_cnic" className={styles.InputLabel}>Guardian's CNIC:</label>
+            <input
+              type="text"
+              className={styles.InputField}
+              placeholder="(e.g. 42101-1234567-1)"
+              name="std_gd_cnic"
+              value={formData.std_gd_cnic}
+              onChange={handleCNICChange}
+            />
+          </div>
 
-          <input
-            type="text"
-            placeholder="Guardian's Mobile"
-            className={styles.InputField}
-            name="std_gd_phone"
-            value={formData.std_gd_phone}
-            onChange={handleMobileNumber}
-          />
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_gd_phone" className={styles.InputLabel}>Guardian's Mobile:</label>
+            <input
+              type="text"
+              placeholder="Guardian's Mobile"
+              className={styles.InputField}
+              name="std_gd_phone"
+              value={formData.std_gd_phone}
+              onChange={handleMobileNumber}
+            />
+          </div>
 
-          <input
-            type="text"
-            placeholder="Emergency Contact Number"
-            className={styles.InputField}
-            name="std_gd_emphone"
-            value={formData.std_gd_emphone}
-            onChange={handleMobileNumber}
-          />
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_gd_emphone" className={styles.InputLabel}>Emergency Contact Number:</label>
+            <input
+              type="text"
+              placeholder="Emergency Contact Number"
+              className={styles.InputField}
+              name="std_gd_emphone"
+              value={formData.std_gd_emphone}
+              onChange={handleMobileNumber}
+            />
+          </div>
 
-          <input
-            type="text"
-            placeholder="Guardian Occupation"
-            className={styles.InputField}
-            name="std_gd_occupation"
-            value={formData.std_gd_occupation}
-            onChange={handleChange}
-          />
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_gd_occupation" className={styles.InputLabel}>Guardian Occupation:</label>
+            <input
+              type="text"
+              placeholder="Guardian Occupation"
+              className={styles.InputField}
+              name="std_gd_occupation"
+              value={formData.std_gd_occupation}
+              onChange={handleChange}
+            />
+          </div>
 
-          <input
-            type="text"
-            placeholder="Guardian Current Address"
-            className={styles.InputField}
-            name="std_gd_currentaddress"
-            value={formData.std_gd_currentaddress}
-            onChange={handleChange}
-          />
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_gd_currentaddress" className={styles.InputLabel}>Guardian Current Address:</label>
+            <input
+              type="text"
+              placeholder="Guardian Current Address"
+              className={styles.InputField}
+              name="std_gd_currentaddress"
+              value={formData.std_gd_currentaddress}
+              onChange={handleChange}
+            />
+          </div>
         </div>
 
         <div className={styles.formActions}>

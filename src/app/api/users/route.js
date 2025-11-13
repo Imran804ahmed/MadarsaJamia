@@ -9,15 +9,45 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
   try {
-    const db = await createConnection()
-    const sql = "SELECT * FROM hifzstd"
-    const [posts] = await db.query(sql)
-    return NextResponse.json({ data: posts })
-  } catch (error) {
-    console.log(error)
-    return NextResponse.json({ error: error.message })
-  }
+    const db = await createConnection();
 
+    const url = new URL(request.url);
+    const residentFilter = url.searchParams.get("resident"); // e.g. "Hostel", "Day"
+    const yearFilter = url.searchParams.get("year");         // e.g. "2024"
+
+    let sql = `
+      SELECT *
+      FROM hifzstd
+      WHERE 1
+    `;
+    const params = [];
+
+    // optional: ignore "all"
+    if (residentFilter && residentFilter.toLowerCase() !== "all") {
+      sql += " AND std_resident = ?";
+      params.push(residentFilter);
+    }
+
+    if (yearFilter) {
+      const y = parseInt(yearFilter, 10);
+      if (!Number.isNaN(y)) {
+        const start = `${y}-01-01`;
+        const end = `${y + 1}-01-01`;
+        // use half-open range (>= start AND < next-year-01-01)
+        sql += " AND std_Adm_date >= ? AND std_Adm_date < ?";
+        params.push(start, end);
+      }
+    }
+
+    // optional ordering
+    // sql += " ORDER BY std_Adm_date DESC";
+
+    const [rows] = await db.query(sql, params);
+    return NextResponse.json({ data: rows });
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
 }
 
 export async function POST(request) {
@@ -169,6 +199,7 @@ export async function PUT(request) {
 
       payload = {
         roll_number,
+        std_Exp_date: get('std_Exp_date'),
         std_name: get('std_name'),
         std_name_urdu: get('std_name_urdu'),
         std_fname_urdu: get('std_fname_urdu'),
@@ -238,7 +269,7 @@ export async function PUT(request) {
 
     // Build dynamic update query
     const allowedFields = [
-      'std_name', 'std_name_urdu', 'std_fname_urdu', 'std_Address_urdu', 'std_fname', 'std_fphone', 'std_class', 'std_age', 'std_tutorname', 'std_sponser',
+      'std_Exp_date', 'std_name', 'std_name_urdu', 'std_fname_urdu', 'std_Address_urdu', 'std_fname', 'std_fphone', 'std_class', 'std_age', 'std_tutorname', 'std_sponser',
       'std_flom', 'std_floj', 'std_flov', 'std_llom', 'std_lloj', 'std_llov',
       'std_daysofeducation', 'std_daysofleave', 'std_dayofabsence', 'std_absenceoflesson',
       'std_puntualstatus', 'std_condofoutfit', 'std_tutorfeedback', 'std_supervisorfeedback',
@@ -284,7 +315,7 @@ export async function PUT(request) {
       success: true,
       affectedRows: result.affectedRows,
       roll_number,
-      std_picture: payload.std_picture ?? null
+      std_Exp_date: payload.std_Exp_date ?? null
     });
   } catch (error) {
     console.error(error);

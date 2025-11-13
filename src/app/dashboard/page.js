@@ -202,7 +202,8 @@ export default function DashboardPage() {
 
                     <div className={styles.card} onClick={GotoMorningStudents}>
                         <div className={styles.cardImage} style={{
-                            backgroundImage: "url(https://bedaya.academy/storage/courses/January2023/JEKyQwiub1GvDRFWwNhl.png)",
+                            // backgroundImage: "url(https://bedaya.academy/storage/courses/January2023/JEKyQwiub1GvDRFWwNhl.png)",
+                            backgroundImage: "url('/portal/morning-icon.png')",
                             backgroundSize: "50%",
                             backgroundRepeat: 'no-repeat',
                             borderBottom: "5px solid rgb(166, 120, 5)",

@@ -30,6 +30,7 @@ function GenerateCard() {
     std_fname_urdu: "",
     std_Address_urdu: "",
     std_class_urdu: "",
+
     std_name: "",
     std_fname: "",
     std_fphone: '',
@@ -38,22 +39,9 @@ function GenerateCard() {
     std_age: '',
     std_tutorname: "",
     std_sponser: "",
+    std_Exp_date: "",
     std_picture: "",
-    file: null,
-    std_flom: "",
-    std_floj: '',
-    std_flov: '',
-    std_llom: "",
-    std_lloj: '',
-    std_llov: '',
-    std_daysofeducation: '',
-    std_daysofleave: '',
-    std_dayofabsence: '',
-    std_absenceoflesson: '',
-    std_puntualstatus: "",
-    std_condofoutfit: "",
-    std_tutorfeedback: "",
-    std_supervisorfeedback: ""
+
   });
 
   useEffect(() => {
@@ -80,6 +68,8 @@ function GenerateCard() {
           std_sponser: parsed.std_sponser || "",
           std_Address_urdu: parsed.std_Address_urdu || parsed.std_fcurrentaddress,
           std_fcurrentaddress: parsed.std_fcurrentaddress || "",
+          // std_Exp_date: parsed.std_Exp_date || "",
+          std_Exp_date: parsed.std_Exp_date ? new Date(parsed.std_Exp_date).toLocaleDateString('en-GB') : "",
           std_picture: parsed.std_picture || "",
 
         });
@@ -149,70 +139,78 @@ function GenerateCard() {
       // Create FormData to send data including files
       const formDataToSend = new FormData();
 
-      // Append all form data to FormData
-      for (let key in formData) {
-        if (formData[key] instanceof File) {
-          formDataToSend.append(key, formData[key], formData[key].name);
-        } else {
-          formDataToSend.append(key, formData[key]);
-        }
+      // Conditionally set data based on language selection
+      if (language === 'english') {
+        // Set only English fields
+        formDataToSend.append('id', id);
+        formDataToSend.append('roll_number', formData.roll_number);
+        formDataToSend.append('std_name', formData.std_name);
+        formDataToSend.append('std_fname', formData.std_fname);
+        formDataToSend.append('std_fphone', formData.std_fphone);
+        formDataToSend.append('std_class', formData.std_class);
+        formDataToSend.append('std_status', formData.std_status);
+        formDataToSend.append('std_age', formData.std_age);
+        formDataToSend.append('std_tutorname', formData.std_tutorname);
+        formDataToSend.append('std_sponser', formData.std_sponser);
+        formDataToSend.append('std_picture', formData.std_picture);
+        formDataToSend.append('std_Exp_date', formData.std_Exp_date);
+      } else if (language === 'urdu') {
+        // Set only Urdu fields
+        formDataToSend.append('id', id);
+        formDataToSend.append('roll_number', formData.roll_number);
+        formDataToSend.append('std_name_urdu', formData.std_name_urdu);
+        formDataToSend.append('std_fname_urdu', formData.std_fname_urdu);
+        formDataToSend.append('std_Address_urdu', formData.std_Address_urdu);
+        formDataToSend.append('std_class_urdu', formData.std_class_urdu);
+        formDataToSend.append('std_age', formData.std_age);
+        formDataToSend.append('std_tutorname', formData.std_tutorname);
+        formDataToSend.append('std_sponser', formData.std_sponser);
+        formDataToSend.append('std_picture', formData.std_picture);
+        formDataToSend.append('std_Exp_date', formData.std_Exp_date);
       }
 
       // Submit the form data to the backend
       try {
         const response = await fetch('/portal/api/users', {
           method: 'PUT',
-          body: formDataToSend
+          body: formDataToSend,
         });
 
         if (!response.ok) {
-          throw new Error('Failed to submit form');
+          throw new Error('Network response was not ok');
         }
 
         const result = await response.json();
-        console.log('result----->', result)
-        setPopupMessage('Form submitted successfully!');
-        setPopupType('success');
-        setPopupVisible(true);
+        console.log('result----->', result);
 
-        // Set a timeout to refresh the page after 20 seconds
-        setTimeout(() => {
+        if (result.success) {
+          setPopupMessage('Form submitted successfully!');
+          setPopupType('success');
+          setPopupVisible(true);
 
-          // const stored = sessionStorage.getItem('viewStudent');
-          // console.log("stored----->", stored)
-          // if (stored) {
-          //   const parsed = JSON.parse(stored);
-          //   if (parsed.id == id) {
-          //     console.log("parsed--->", parsed)
-          //     // setStudent(parsed);
-          //     // setFormData(parsed);
-          //     setFormData({
-          //       roll_number: parsed.roll_number,
-          //       std_name: parsed.std_name || "",
-          //       std_fname: parsed.std_fname || "",
-          //       std_fphone: parsed.std_fphone || '',
-          //       std_class: parsed.std_class || "",
-          //       std_status: parsed.std_status || 1,
-          //       std_age: parsed.std_age || '',
-          //       std_tutorname: parsed.std_tutorname || "",
-          //       std_sponser: parsed.std_sponser || "",
-          //       std_fcurrentaddress: parsed.std_fcurrentaddress || "",
+          // Set a timeout to refresh the page after 1 second
+          setTimeout(() => {
+            setPopupVisible(false);
+            window.location.reload(); // Refresh the page after 1 second
+          }, 1000); // 1000ms = 1 second
+        } else {
+          throw new Error(result.message || 'Something went wrong while submitting the form');
+        }
 
-          //     });
-          //     setPopupVisible(false);
-          //   }
-          // }
-
-          setPopupVisible(false);
-          window.location.reload(); // Refresh the page after 20 seconds
-        }, 1000); // 20000ms = 20 seconds
       } catch (error) {
-        setPopupMessage(error.message);
+        console.log("error-1-->", error);
+        setPopupMessage(error.message || 'Failed to submit form');
         setPopupType('error');
         setPopupVisible(true);
+
+        // Set a timeout to hide the error popup after 3 seconds
+        setTimeout(() => {
+          setPopupVisible(false);
+        }, 3000); // 3000ms = 3 seconds
       }
     }
   };
+
 
 
 
@@ -263,7 +261,7 @@ function GenerateCard() {
                     <tbody>
                       {[
                         ['Student Name:', 'std_name'],
-                        ['Father Name:', 'std_fname'],
+                        ['Father/Gurdian:', 'std_fname'],
                         ['Age:', 'std_age'],
                         ['Class:', 'std_class'],
                       ].map((row, i) => (
@@ -297,25 +295,50 @@ function GenerateCard() {
                 <table style={fancyTableStyle}>
                   <tbody>
                     {[
-                      ['Name of Tutor:', 'std_tutorname'],
-                      // ['Student ID:', 'id'],
                       ['Contact:', 'std_fphone'],
                       ['Address:', 'std_fcurrentaddress'],
+                      ['Issue Date:', 'std_Exp_date'],
+                      ['Expire Date:', 'std_Exp_date'],
                     ].map((row, i) => (
                       <tr key={i} style={getRowStyle(i)}>
                         <td style={cellLeftStyle}>{row[0]}</td>
                         <td style={cellRightStyle}>
                           {isEditing ? (
-                            <input
-                              type="text"
-                              value={formData[row[1]]} // Access student data by the key (row[1])
-                              onChange={(e) => {
-                                const updatedFormData = { ...formData, [row[1]]: e.target.value }; // Dynamically set field name
-                                setFormData(updatedFormData);
-                                console.log('Updated formData:', updatedFormData);
-                              }}
-                              style={{ height: '25px', padding: '5px', fontSize: '14px', width: '100%', borderRadius: '5px' }}
-                            />
+                            row[1] === 'std_Exp_date' ? (
+                              <input
+                                type="date"
+                                value={formData[row[1]]}
+                                onChange={(e) => {
+                                  const updatedFormData = { ...formData, [row[1]]: e.target.value };
+                                  setFormData(updatedFormData);
+                                  console.log('Updated formData:', updatedFormData);
+                                }}
+                                style={{
+                                  height: '25px',
+                                  padding: '5px',
+                                  fontSize: '14px',
+                                  width: '100%',
+                                  borderRadius: '5px',
+                                }}
+                              />
+                            ) : (
+                              <input
+                                type="text"
+                                value={formData[row[1]]} // Access student data by the key (row[1])
+                                onChange={(e) => {
+                                  const updatedFormData = { ...formData, [row[1]]: e.target.value }; // Dynamically set field name
+                                  setFormData(updatedFormData);
+                                  console.log('Updated formData:', updatedFormData);
+                                }}
+                                style={{
+                                  height: '25px',
+                                  padding: '5px',
+                                  fontSize: '14px',
+                                  width: '100%',
+                                  borderRadius: '5px',
+                                }}
+                              />
+                            )
                           ) : (
                             row[1] === 'id' ? formData[row[1]] : formData[row[1]] // Handle student ID for display
                           )}
@@ -323,6 +346,7 @@ function GenerateCard() {
                       </tr>
                     ))}
                   </tbody>
+
                 </table>
 
               </div>
@@ -336,14 +360,16 @@ function GenerateCard() {
                 <table style={fancyTableStyleForUrdu}>
                   <tbody>
                     {[
-                      ['ٹیوٹر کا نام', 'std_tutorname'],
+                      // ['ٹیوٹر کا نام', 'std_tutorname'],
                       // ['طالب علم کا ID', id],
                       ['رابطہ نمبر', 'std_fphone'],
                       ['پتہ', 'std_Address_urdu'],
+                      ['میعاد ختم', 'std_Exp_date'],
+                      ['میعاد ختم', 'std_Exp_date'],
                     ].map((row, i) => (
                       <tr key={i} style={getRowStyle(i)}>
                         <td style={cellRightStyle}>
-                          {isEditing ? (
+                          {/* {isEditing ? (
                             <input
                               type="text"
                               value={formData[row[1]]} // Access student data by the key (row[1])
@@ -354,6 +380,34 @@ function GenerateCard() {
                               }}
                               style={{ height: '25px', padding: '5px', fontSize: '14px', width: '100%', borderRadius: '5px', textAlign: 'right' }}
                             />
+                          ) : (
+                            row[1] === 'id' ? formData[row[1]] : formData[row[1]] // Handle student ID for display
+                          )} */}
+
+                          {isEditing ? (
+                            row[1] === 'std_Exp_date' ? (
+                              <input
+                                type="date"
+                                value={formData[row[1]]}
+                                onChange={(e) => {
+                                  const updatedFormData = { ...formData, [row[1]]: e.target.value };
+                                  setFormData(updatedFormData);
+                                  console.log('Updated formData:', updatedFormData);
+                                }}
+                                style={{ height: '25px', padding: '5px', fontSize: '14px', width: '100%', borderRadius: '5px', textAlign: 'right' }}
+                              />
+                            ) : (
+                              <input
+                                type="text"
+                                value={formData[row[1]]} // Access student data by the key (row[1])
+                                onChange={(e) => {
+                                  const updatedFormData = { ...formData, [row[1]]: e.target.value }; // Dynamically set field name
+                                  setFormData(updatedFormData);
+                                  console.log('Updated formData:', updatedFormData);
+                                }}
+                                style={{ height: '25px', padding: '5px', fontSize: '14px', width: '100%', borderRadius: '5px', textAlign: 'right' }}
+                              />
+                            )
                           ) : (
                             row[1] === 'id' ? formData[row[1]] : formData[row[1]] // Handle student ID for display
                           )}
@@ -395,8 +449,8 @@ function GenerateCard() {
                                 style={{ height: '25px', padding: '5px', fontSize: '14px', width: '100%', borderRadius: '5px', textAlign: 'right' }}
                               />
                             ) : (
-                             
-                                  formData[row[1]] // Default case for other fields
+
+                              formData[row[1]] // Default case for other fields
                             )}
                           </td>
                           <td style={cellLeftStyle}>{row[0]}</td>
@@ -468,6 +522,8 @@ const sectionHeader = {
 const imageStyle = {
   width: '120px',
   height: '130px',
+  width: 120,
+  height: 130,
   objectFit: 'cover',
   border: '3px solid #2980b9',
   borderRadius: '10px',

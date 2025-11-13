@@ -140,7 +140,7 @@ function EditProfile() {
   const subjects = classSubjects[student.std_class] || [];
 
 
- const handleChange = async (e) => {
+  const handleChange = async (e) => {
     const { name, value, type, files } = e.target;
     if (type === 'file') {
       const file = files[0];
@@ -203,26 +203,26 @@ function EditProfile() {
         body: formDataToSend
       });
 
-    if (response.ok) {
-      const result = await response.json();
-      setPopupMessage('Form submitted successfully!');
-      setPopupType('success');
+      if (response.ok) {
+        const result = await response.json();
+        setPopupMessage('Form submitted successfully!');
+        setPopupType('success');
+        setPopupVisible(true);
+        setTimeout(() => {
+          setPopupVisible(false);
+          router.back();
+        }, 2000);
+      } else {
+        throw new Error('Failed to submit form');
+      }
+    } catch (error) {
+      setPopupMessage(error.message);
+      setPopupType('error');
       setPopupVisible(true);
       setTimeout(() => {
         setPopupVisible(false);
-        router.back();
-      }, 2000);
-    } else {
-      throw new Error('Failed to submit form');
+      }, 3000);
     }
-  } catch (error) {
-    setPopupMessage(error.message);
-    setPopupType('error');
-    setPopupVisible(true);
-    setTimeout(() => {
-      setPopupVisible(false);
-    }, 3000);
-  }
   };
 
 
@@ -248,68 +248,100 @@ function EditProfile() {
           </div>
         </div>
         <div className={styles.formGrid}>
-          <input
-            type="text"
-            className={styles.InputField}
-            placeholder="Student Name"
-            name="std_name"
-            value={formData.std_name}
-            onChange={handleChange}
-          />
-          <input
-            type="text"
-            className={styles.InputField}
-            placeholder="Student Father Name"
-            name="std_fname"
-            value={formData.std_fname}
-            onChange={handleChange}
-          />
-          <input
-            type="number"
-            className={styles.InputField}
-            placeholder="Phone Number"
-            name="std_fphone"
-            value={formData.std_fphone}
-            onChange={handleChange}
-          />
-          <input
-            type="text"
-            className={styles.InputField}
-            placeholder="Class"
-            name="std_class"
-            value={formData.std_class}
-            onChange={handleChange}
-          />
-          <input
-            type="text"
-            className={styles.InputField}
-            placeholder="Age"
-            name="std_age"
-            value={formData.std_age}
-            onChange={handleChange}
-          />
-          <input
-            type="text"
-            className={styles.InputField}
-            placeholder="Name of Tutor"
-            name="std_tutorname"
-            value={formData.std_tutorname}
-            onChange={handleChange}
-          />
-          <input
-            type="text"
-            className={styles.InputField}
-            placeholder="Name of Sponsor"
-            name="std_sponser"
-            value={formData.std_sponser}
-            onChange={handleChange}
-          />
-          <input
-            type="file"
-            className={styles.InputField}
-            name="std_picture"  // Ensure this matches the key in formData
-            onChange={handleChange}
-          />
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_name" className={styles.InputLabel}>Student Name:</label>
+            <input
+              type="text"
+              className={styles.InputField}
+              placeholder="Student Name"
+              name="std_name"
+              value={formData.std_name}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_fname" className={styles.InputLabel}>Student Father Name:</label>
+            <input
+              type="text"
+              className={styles.InputField}
+              placeholder="Student Father Name"
+              name="std_fname"
+              value={formData.std_fname}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_fphone" className={styles.InputLabel}>Phone Number:</label>
+            <input
+              type="number"
+              className={styles.InputField}
+              placeholder="Phone Number"
+              name="std_fphone"
+              value={formData.std_fphone}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_class" className={styles.InputLabel}>Student Class:</label>
+            <input
+              type="text"
+              className={styles.InputField}
+              placeholder="Student Class"
+              name="std_class"
+              value={formData.std_class}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_age" className={styles.InputLabel}>Student Age:</label>
+            <input
+              type="text"
+              className={styles.InputField}
+              placeholder="Student Age"
+              name="std_age"
+              value={formData.std_age}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_tutorname" className={styles.InputLabel}>Name of Tutor:</label>
+            <input
+              type="text"
+              className={styles.InputField}
+              placeholder="Name of Tutor"
+              name="std_tutorname"
+              value={formData.std_tutorname}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_sponser" className={styles.InputLabel}>Name of Sponsor:</label>
+            <input
+              type="text"
+              className={styles.InputField}
+              placeholder="Name of Sponsor"
+              name="std_sponser"
+              value={formData.std_sponser}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_picture" className={styles.InputLabel}>Upload Profile Picture:</label>
+            <input
+              type="file"
+              className={styles.InputField}
+              name="std_picture"  // Ensure this matches the key in formData
+              onChange={handleChange}
+            />
+          </div>
         </div>
 
 
@@ -323,19 +355,20 @@ function EditProfile() {
 
         <div className={styles.formGrid}>
           {subjects.map((subject, index) => (
-            <input
-              key={index}
-              type="text"
-              placeholder={subject.placeholder}
-              className={styles.InputField}
-              name={subject.name}
-              value={formData[subject.name]}
-              onChange={handleChange}
-            />
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_picture" className={styles.InputLabel}>{`${subject.placeholder}:`}</label>
+              <input
+                key={index}
+                type="text"
+                placeholder={subject.placeholder}
+                className={styles.InputField}
+                name={subject.name}
+                value={formData[subject.name]}
+                onChange={handleChange}
+              />
+            </div>
           ))}
         </div>
-
-
       </form>
     </Suspense>
   );
