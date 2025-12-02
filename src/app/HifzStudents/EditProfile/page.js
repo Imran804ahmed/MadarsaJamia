@@ -35,15 +35,21 @@ function EditProfile() {
   const [popupVisible, setPopupVisible] = useState(false);
   const [popupMessage, setPopupMessage] = useState('');
   const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
+  const [prevImg, setPrevImg] = useState(null); // 'success' | 'error'
 
   const [formType, setFormType] = useState('Nazra'); // Default form type
   const [formData, setFormData] = useState({
     std_name: "",
     std_fname: "",
     std_fphone: '',
+    std_em_phone: '',
     std_class: "",
     std_status: 1,
     std_age: '',
+    std_resident: '',
+    std_fcnic: '',
+    std_foccupation: '',
+    std_fcurrentaddress: '',
     std_tutorname: "",
     std_sponser: "",
     file: null,
@@ -60,11 +66,14 @@ function EditProfile() {
     std_puntualstatus: "",
     std_condofoutfit: "",
     std_tutorfeedback: "",
-    std_supervisorfeedback: ""
+    std_supervisorfeedback: "",
+    std_picture: "",
+    stdpicture: ""
   });
 
   const [students, setStudents] = useState([]);
   const [student, setStudent] = useState(null);
+  const [previewImage, setPreviewImage] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -82,9 +91,14 @@ function EditProfile() {
             std_name: foundStudent.std_name || '',
             std_fname: foundStudent.std_fname || '',
             std_fphone: foundStudent.std_fphone || '',
+            std_em_phone: foundStudent.std_em_phone || '',
             std_class: foundStudent.std_class || '',
             std_status: foundStudent.std_status || 1,
             std_age: foundStudent.std_age || '',
+            std_resident: foundStudent.std_resident || '',
+            std_fcnic: foundStudent.std_fcnic || '',
+            std_foccupation: foundStudent.std_foccupation || '',
+            std_fcurrentaddress: foundStudent.std_fcurrentaddress || '',
             std_tutorname: foundStudent.std_tutorname || '',
             std_sponser: foundStudent.std_sponser || '',
             std_flom: foundStudent.std_flom || '',
@@ -100,8 +114,11 @@ function EditProfile() {
             std_puntualstatus: foundStudent.std_puntualstatus || '',
             std_condofoutfit: foundStudent.std_condofoutfit || '',
             std_tutorfeedback: foundStudent.std_tutorfeedback || '',
-            std_supervisorfeedback: foundStudent.std_supervisorfeedback || ''
+            std_supervisorfeedback: foundStudent.std_supervisorfeedback || '',
+            stdpicture: foundStudent.std_picture || ''
+
           });
+          setPrevImg(foundStudent.std_picture)
         }
 
       } catch (error) {
@@ -115,17 +132,35 @@ function EditProfile() {
 
   if (!student) return <div>Loading student info...</div>;
 
+
   // handler
   const handleChange = async (e) => {
     const { name, value, type, files } = e.target;
 
+    // 🔹 Non-file fields
     if (type !== "file") {
       setFormData(prev => ({ ...prev, [name]: value }));
       return;
     }
 
-    const file = files?.[0];
-    if (!file) return;
+    // 🔹 File fields
+    // If user cancels dialog or clears input
+    if (!files || files.length === 0) {
+      console.log("User cancelled file selection or cleared the file input");
+      setPreviewImage(null)
+      console.log("formData.std_picture1---->", formData.std_picture)
+      formData.std_picture = prevImg
+      console.log("formData.std_picture2---->", formData.std_picture)
+      return;
+    }
+
+    const file = files[0];
+
+    // Extra safety
+    if (!file) {
+      console.log("No file selected");
+      return;
+    }
 
     // Extra safety: block anything that isn't an image (covers drag/drop or spoofed extensions)
     if (!file.type || !file.type.startsWith("image/")) {
@@ -133,6 +168,9 @@ function EditProfile() {
       e.target.value = ""; // clear invalid selection
       return;
     }
+
+    console.log("URL.createObjectURL(file)--->", URL.createObjectURL(file));
+    setPreviewImage(URL.createObjectURL(file));
 
     // Optional: allow-list specific types (tighten if needed)
     const allowed = new Set([
@@ -189,46 +227,6 @@ function EditProfile() {
 
 
 
-
-  // const handleSubmit = async (e) => {
-  //   e.preventDefault();
-
-  //   // Log form data to ensure the file is included
-  //   console.log('Form Data Before Submit:', formData);
-
-  //   // Proceed with the submission as usual
-  //   try {
-  //     const response = await fetch('/portal/api/users', {
-  //       method: 'PUT',
-  //       headers: { 'Content-Type': 'application/json' },
-  //       body: JSON.stringify(formData)  // Ensure the file is correctly included here
-  //     });
-
-  //     if (!response.ok) {
-  //       throw new Error('Failed to submit form');
-  //     }
-
-  //   const result = await response.json();
-  //   setPopupMessage('Form submitted successfully!');
-  //   setPopupType('success');
-  //   setPopupVisible(true);
-
-  //   setTimeout(() => {
-  //     setPopupVisible(false);
-  //     router.back();
-  //   }, 2000);
-  // } catch (error) {
-  //   setPopupMessage(error.message);
-  //   setPopupType('error');
-  //   setPopupVisible(true);
-
-  //   setTimeout(() => {
-  //     setPopupVisible(false);
-  //   }, 3000);
-  // }
-  // };
-
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -281,13 +279,12 @@ function EditProfile() {
         setPopupVisible(false);
       }, 3000);
     }
-
   };
 
   const surahNames = [
     "Al-Fatihah",
     "Al-Baqarah",
-    "Ali 'Imran",
+    "Al-Imran",
     "An-Nisa",
     "Al-Ma'idah",
     "Al-An'am",
@@ -418,9 +415,36 @@ function EditProfile() {
       )}
       <h1 className={styles.heading}>{'Edit Student Profile'}</h1>
       <form className={styles.container} onSubmit={handleSubmit}>
-        <h2 className={styles.sectionTitle}>Student Details</h2>
-        <div className={styles.formGrid}>
 
+        <div style={{ display: "flex", alignItems: 'flex-end' }}>
+          <div style={{ width: '100%' }}>
+
+            <h2 className={styles.sectionTitle}>Student Personal Details</h2>
+          </div>
+
+
+          {/* Profile picture */}
+          <img
+            src={
+              previewImage
+                ? previewImage
+                : formData.stdpicture
+                  ? `/portal${formData.stdpicture}`
+                  : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
+            }
+            alt="Preview"
+            style={{
+              width: 120,
+              height: 130,
+              objectFit: 'cover',
+              border: '3px solid #2980b9',
+              borderRadius: '10px',
+              marginLeft: 10
+            }}
+          />
+        </div>
+
+        <div className={styles.formGrid}>
           <div className={styles.DevInputField}>
             <label htmlFor="std_name" className={styles.InputLabel}>Student Name:</label>
             <input
@@ -457,6 +481,18 @@ function EditProfile() {
             />
           </div>
 
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_em_phone" className={styles.InputLabel}>Emergency Contact Number:</label>
+            <input
+              type="number"
+              className={styles.InputField}
+              placeholder="Emergency Contact Number"
+              name="std_em_phone"
+              value={formData.std_em_phone}
+              onChange={handleChange}
+            />
+          </div>
+
           {/* <div className={styles.DevInputField}>
             <label htmlFor="std_class" className={styles.InputLabel}>Class:</label>
             <input
@@ -470,7 +506,7 @@ function EditProfile() {
           </div> */}
 
 
-          <div className={styles.DevInputField}>
+          {/* <div className={styles.DevInputField}>
             <label htmlFor="std_age" className={styles.InputLabel}>Age:</label>
             <input
               type="text"
@@ -480,9 +516,80 @@ function EditProfile() {
               value={formData.std_age}
               onChange={handleChange}
             />
+          </div> */}
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_age" className={styles.InputLabel}>
+              Student Age:
+            </label>
+            <select
+              className={styles.InputField}
+              name="std_age"
+              value={formData.std_age}
+              onChange={handleChange}
+            >
+              <option value=" ">Select</option>
+
+              {/* Generate numbers 0 to 30 */}
+              {[...Array(30).keys()].map((i) => (
+                <option key={i + 1} value={i + 1}>
+                  {i + 1}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className={styles.DevInputField}>
+            <label htmlFor="std_resident" className={styles.InputLabel}>Resident Status:</label>
+            <select
+              className={styles.InputField}
+              name="std_resident"
+              value={formData.std_resident}
+              onChange={handleChange}
+            >
+              <option value=" ">Select</option>
+              <option value="Resident">Resident</option>
+              <option value="Non-Resident">Non-Resident</option>
+            </select>
+          </div>
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_fcnic" className={styles.InputLabel}>Father's CNIC:</label>
+            <input
+              type="text"
+              className={styles.InputField}
+              placeholder="(e.g. 42101-1234567-1)"
+              name="std_fcnic"
+              value={formData.std_fcnic}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_foccupation" className={styles.InputLabel}>Father Occupation:</label>
+            <input
+              type="text"
+              placeholder="Father Occupation"
+              className={styles.InputField}
+              name="std_foccupation"
+              value={formData.std_foccupation}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_fcurrentaddress" className={styles.InputLabel}>Current House Address:</label>
+            <input
+              type="text"
+              placeholder="Current House Address"
+              className={styles.InputField}
+              name="std_fcurrentaddress"
+              value={formData.std_fcurrentaddress}
+              onChange={handleChange}
+            />
+          </div>
+
+          {/* <div className={styles.DevInputField}>
             <label htmlFor="std_tutorname" className={styles.InputLabel}>Name of Tutor:</label>
             <input
               type="text"
@@ -492,6 +599,20 @@ function EditProfile() {
               value={formData.std_tutorname}
               onChange={handleChange}
             />
+          </div> */}
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_tutorname" className={styles.InputLabel}>Name of Tutor:</label>
+            <select
+              className={styles.InputField}
+              name="std_tutorname"
+              value={formData.std_tutorname}
+              onChange={handleChange}
+            >
+              <option value=" ">Select Name of Tutor</option>
+              <option value="Qari Jabir">Qari Jabir</option>
+              <option value="Qari Shahnawaz">Qari Shahnawaz</option>
+            </select>
           </div>
 
 
@@ -517,10 +638,11 @@ function EditProfile() {
               accept="image/*"
               onChange={handleChange}
             />
+
           </div>
         </div>
 
-        <h2 className={styles.sectionTitle}>Educational Details</h2>
+        <h2 className={styles.sectionTitle}>Student Educational Details</h2>
         <div className={styles.formGrid}>
 
           <div className={styles.DevInputField}>
@@ -853,7 +975,7 @@ function EditProfile() {
           </div>
         </div>
 
-        <h2 className={styles.sectionTitle}>Performance and Appearance</h2>
+        <h2 className={styles.sectionTitle}>Student Performance and Appearance</h2>
         <div className={styles.formGrid}>
           <div className={styles.DevInputField}>
             <label htmlFor="std_puntualstatus" className={styles.InputLabel}>Punctuality Status:</label>

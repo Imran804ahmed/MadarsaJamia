@@ -18,10 +18,7 @@ export async function GET(request) {
 
     // Start building the SQL query with JOIN
     let sql = `
-      SELECT m.*, o.subj1, o.subj2, o.subj3, o.subj4, o.subj5
-      FROM morningstd m
-      LEFT JOIN oulastd o ON m.roll_number = o.roll_number
-      WHERE 1
+      SELECT * FROM morningstd2
     `;
 
     const queryParams = [];
@@ -62,9 +59,24 @@ export async function POST(request) {
     const formData = await request.formData();
 
     // Get latest roll number
-    const [rollRows] = await db.execute('SELECT MAX(roll_number) AS lastRoll FROM morningstd');
-    const lastRoll = rollRows[0]?.lastRoll || 0;
-    const nextRoll = lastRoll + 1;
+    // const [rollRows] = await db.execute('SELECT MAX(roll_number) AS lastRoll FROM morningstd');
+    // const lastRoll = rollRows[0]?.lastRoll || 0;
+    // const nextRoll = lastRoll + 1;
+
+
+    //New Roll number code
+    const [rollRows] = await db.execute('SELECT MAX(roll_number) AS lastRoll FROM morningstd2');
+    let lastRoll = rollRows[0]?.lastRoll || "JAM-M-0000"; // Default to "JAM-H-0000" if no roll number is found
+
+    // Extract the numeric part of the roll number
+    const rollNumberMatch = lastRoll.match(/\d+$/); // Matches the last digits
+    let numericPart = rollNumberMatch ? parseInt(rollNumberMatch[0], 10) : 0;
+
+    // Increment the numeric part
+    let nextRoll = numericPart + 1;
+
+    // Format the next roll number
+    nextRoll = `JAM-M-${nextRoll.toString().padStart(4, '0')}`; // Format to "JAM-H-0001", "JAM-H-0002", etc.
 
     // Helper function to get field values safely
     const get = (key) => formData.get(key) ?? '';
@@ -85,7 +97,7 @@ export async function POST(request) {
 
     // Build SQL and values for morningstd table
     const sql = `
-      INSERT INTO morningstd (
+      INSERT INTO morningstd2 (
         roll_number, std_Adm_date, std_name, std_fname, std_fcnic, std_fphone, std_em_phone, std_foccupation,
         std_fcurrentaddress, std_gd_name, std_gd_cnic, std_gd_phone, std_gd_emphone,
         std_gd_occupation, std_gd_currentaddress, std_class, std_status, std_age, std_resident,
@@ -122,12 +134,33 @@ export async function POST(request) {
     // Insert user into morningstd table
     const [result] = await db.execute(sql, values);
 
-    // Now insert into oulastd table with the new roll_number
+    // Define the SQL queries for oulastd and saniastd
     const insertOulastdSql = `
-     INSERT INTO oulastd (roll_number, subj1, subj2, subj3, subj4, subj5)
+      INSERT INTO oulastd (roll_number, subj1, subj2, subj3, subj4, subj5, subj6, subj7, subj8)
+      VALUES (?, 0, 0, 0, 0, 0, 0, 0, 0)
+    `;
+    const insertSaniastdSql = `
+      INSERT INTO saniastd (roll_number, subj1, subj2, subj3, subj4, subj5)
       VALUES (?, 0, 0, 0, 0, 0)
     `;
-    await db.execute(insertOulastdSql, [nextRoll]);
+    const insertSalisastdSql = `
+      INSERT INTO salisastd (roll_number, subj1, subj2, subj3, subj4, subj5)
+      VALUES (?, 0, 0, 0, 0, 0)
+    `;
+
+    // Check the std_class and execute the corresponding SQL query
+    if (get('std_class') === 'Oula') {
+      await db.execute(insertOulastdSql, [nextRoll]);
+    }
+    else if (get('std_class') === 'Sania') {
+      await db.execute(insertSaniastdSql, [nextRoll]);
+    }
+    else if (get('std_class') === 'Salisa') {
+      await db.execute(insertSalisastdSql, [nextRoll]);
+    }
+    else {
+      return NextResponse.json({ success: false, error: 'Invalid class' });
+    }
 
     return NextResponse.json({
       success: true,
@@ -152,7 +185,7 @@ export async function DELETE(request) {
       return NextResponse.json({ success: false, error: 'roll_number is required to delete a record' });
     }
 
-    const sql = 'DELETE FROM morningstd WHERE roll_number = ?';
+    const sql = 'DELETE FROM morningstd2 WHERE roll_number = ?';
     const [result] = await db.execute(sql, [roll_number]);
 
     if (result.affectedRows === 0) {
@@ -229,7 +262,7 @@ export async function PUT(request) {
     let oldPicturePath = null;
     if (typeof payload.std_picture === 'string') {
       const [rows] = await db.execute(
-        'SELECT std_picture FROM morningstd WHERE roll_number = ? LIMIT 1',
+        'SELECT std_picture FROM morningstd2 WHERE roll_number = ? LIMIT 1',
         [roll_number]
       );
       if (Array.isArray(rows) && rows.length > 0) {
@@ -256,7 +289,7 @@ export async function PUT(request) {
       return NextResponse.json({ success: false, error: 'No updatable fields provided' });
     }
 
-    const sql = `UPDATE morningstd SET ${setClauses.join(', ')} WHERE roll_number = ?`;
+    const sql = `UPDATE morningstd2 SET ${setClauses.join(', ')} WHERE roll_number = ?`;
     values.push(roll_number);
 
     const [result] = await db.execute(sql, values);

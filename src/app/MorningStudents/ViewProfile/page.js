@@ -18,17 +18,80 @@ function ViewProfile() {
   const id = searchParams.get('id');
   console.log("id---->", id);
   const [student, setStudent] = useState(null);
+  const [studentMarks, setStudentMarks] = useState({});
+
+  const classSubjects = {
+    Oula: [
+      { name: "subj1", subName: "Arabic Grammar (Sarf and Nahv)" },
+      { name: "subj2", subName: "Arabic Rhetoric (Bayan, Ma'ani, and Badī')" },
+      { name: "subj3", subName: "Logic (Mantiq)" },
+      { name: "subj4", subName: "Islamic Studies (Aqa'id and Fiqh)" },
+      { name: "subj5", subName: "History (Tarikh)" },
+      { name: "subj6", subName: "Quranic Exegesis (Tafsir)" },
+      { name: "subj7", subName: "Principles of Jurisprudence (Usul al-Fiqh)" },
+      { name: "subj8", subName: "Theology (Ilm al-Kalam)" }
+    ],
+    Sania: [
+      { name: "subj1", subName: "Tafsir" },
+      { name: "subj2", subName: "Hadith" },
+      { name: "subj3", subName: "Fiqh" },
+      { name: "subj4", subName: "Aqa'id" },
+      { name: "subj5", subName: "Arabic Grammar" }
+    ],
+    Salisa: [
+      { name: "subj1", subName: "Tafsir" },
+      { name: "subj2", subName: "Hadith" },
+      { name: "subj3", subName: "Fiqh" },
+      { name: "subj4", subName: "Aqa'id" },
+      { name: "subj5", subName: "Arabic Grammar" }
+    ],
+    Sadisa: [
+      { name: "std_subj1", placeholder: "Tafsir" },
+      { name: "std_subj2", placeholder: "Hadith" },
+      { name: "std_subj3", placeholder: "Fiqh" },
+      { name: "std_subj4", placeholder: "Aqa'id" },
+      { name: "std_subj5", placeholder: "Arabic Grammar" }
+    ],
+    Dorah: [
+      { name: "std_subj1", placeholder: "Sahih-al-Bukhari" },
+      { name: "std_subj2", placeholder: "Sahih Muslim" },
+      { name: "std_subj3", placeholder: "Sunan Abu Dawood" },
+      { name: "std_subj4", placeholder: "Tirmidhi" },
+      { name: "std_subj5", placeholder: "Nasai" }
+    ]
+  };
 
   useEffect(() => {
     const stored = sessionStorage.getItem('viewStudent');
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      if (parsed.id == id) {
-        setStudent(parsed);
-        console.log("parsed--->", parsed)
+
+    if (!stored) return;
+
+    const parsed = JSON.parse(stored);
+    if (parsed.id != id) return;
+
+    setStudent(parsed);
+    console.log("parsed --->", parsed);
+
+    const fetchMarks = async () => {
+      try {
+        const data = await fetch(`/portal/api/morn_stds_table?std_class=${parsed.std_class}&roll_number=${parsed.roll_number}`);
+
+        const response = await data.json();
+        console.log("response.data-4545---->", response.data);
+        setStudentMarks(response?.data)
+        const foundStudentmarks = response.data;
+        console.log("foundStudentmarks----->", foundStudentmarks);
+        // setStudentMarks(foundStudentmarks);
+      } catch (error) {
+        console.log("error----->", error);
+        // setError('Failed to load student data');
       }
-    }
+    };
+
+    fetchMarks();
+
   }, [id]);
+
 
   const handleSavePDF = async () => {
     if (typeof window === 'undefined') return;
@@ -131,20 +194,17 @@ function ViewProfile() {
         <h3 style={sectionHeader}>Educational Details</h3>
         <table style={fancyTableStyle}>
           <tbody>
-            {[['First Lesson of Month (Surah):', student.std_flom],
-            ['Juz #:', student.std_floj],
-            ['Verse #:', student.std_flov],
-            ['Last Lesson of Month (Surah):', student.std_llom],
-            ['Juz #:', student.std_lloj],
-            ['Verse #:', student.std_llov],
-            ['Total days of Education:', student.std_daysofeducation],
-            ['Total days of Leave:', student.std_daysofleave],
-            ['Total days of Absent:', student.std_dayofabsence],
-            ['Absence of Lesson:', student.std_absenceoflesson]
-            ].map((row, i) => (
+            {classSubjects[student.std_class]?.map((subj, i) => (
               <tr key={i} style={getRowStyle(i)}>
-                <td style={cellLeftStyle}>{row[0]}</td>
-                <td style={cellRightStyle}>{row[1]}</td>
+
+                <td style={cellLeftStyle}>{subj.subName}</td>
+
+                <td style={cellRightStyle}>
+                  {studentMarks[subj.name] ??
+                    student[subj.name] ??
+                    '-'}
+                </td>
+
               </tr>
             ))}
           </tbody>

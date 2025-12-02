@@ -31,6 +31,18 @@ function ViewProfile() {
     }
   }, [id]);
 
+  const phoneNumber = '03121170309'; // Replace with your WhatsApp number (with country code)
+
+  // You can also pre-fill a message
+  const message = 'Hello, I need some help!';
+
+  const handleClick = () => {
+    const whatsappLink = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+    window.open(whatsappLink, '_blank');
+  };
+
+
+
   const handleSavePDF = async () => {
     if (typeof window === 'undefined') return;
 
@@ -172,6 +184,7 @@ function ViewProfile() {
       <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', margin: '20px' }}>
         <button onClick={handleSavePDF} style={btnStyle}>💾 Save as PDF</button>
         <button onClick={() => window.print()} style={{ ...btnStyle, backgroundColor: '#16a085' }}>🖨️ Print</button>
+        <button onClick={handleClick} style={{ ...btnStyle, backgroundColor: '#16a085' }}>🖨️ Send to whatsapp</button>
       </div>
     </Suspense>
   );
@@ -206,10 +219,10 @@ const sectionHeader = {
 };
 
 const imageStyle = {
-  // width: '120px',
-  // height: '120px',
-  width: 120,
-  height: 130,
+  width: '125px',
+  height: '125px',
+  // width: 120,
+  // height: 130,
   objectFit: 'cover',
   border: '3px solid #2980b9',
   borderRadius: '10px',

@@ -263,7 +263,9 @@ export default function MorningStudents() {
                         </tr>
                     </thead>
                     <tbody>
-                        {students.map((student) => (
+                         {[...students]  // Create a shallow copy of the students array
+                            .reverse()    // Reverse the copy of the array
+                            .map((student) => (
                             <tr key={student.id}>
                                 <td>{student.roll_number}</td>
                                 <td>{student.std_name}</td>

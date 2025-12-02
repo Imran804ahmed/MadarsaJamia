@@ -199,6 +199,7 @@ export async function PUT(request) {
 
       payload = {
         roll_number,
+        std_Issue_date: get('std_Issue_date'),
         std_Exp_date: get('std_Exp_date'),
         std_name: get('std_name'),
         std_name_urdu: get('std_name_urdu'),
@@ -206,8 +207,13 @@ export async function PUT(request) {
         std_Address_urdu: get('std_Address_urdu'),
         std_fname: get('std_fname'),
         std_fphone: get('std_fphone'),
+        std_em_phone: get('std_em_phone'),
         std_class: get('std_class'),
         std_age: get('std_age'),
+        std_resident: get('std_resident'),
+        std_fcnic: get('std_fcnic'),
+        std_foccupation: get('std_foccupation'),
+        std_fcurrentaddress: get('std_fcurrentaddress'),
         std_tutorname: get('std_tutorname'),
         std_sponser: get('std_sponser'),
         std_flom: get('std_flom'),
@@ -269,7 +275,7 @@ export async function PUT(request) {
 
     // Build dynamic update query
     const allowedFields = [
-      'std_Exp_date', 'std_name', 'std_name_urdu', 'std_fname_urdu', 'std_Address_urdu', 'std_fname', 'std_fphone', 'std_class', 'std_age', 'std_tutorname', 'std_sponser',
+      'std_Issue_date', 'std_Exp_date', 'std_name', 'std_name_urdu', 'std_fname_urdu', 'std_Address_urdu', 'std_fname', 'std_fphone', 'std_em_phone', 'std_class', 'std_age', 'std_resident', 'std_fcnic', 'std_foccupation', 'std_fcurrentaddress', 'std_tutorname', 'std_sponser',
       'std_flom', 'std_floj', 'std_flov', 'std_llom', 'std_lloj', 'std_llov',
       'std_daysofeducation', 'std_daysofleave', 'std_dayofabsence', 'std_absenceoflesson',
       'std_puntualstatus', 'std_condofoutfit', 'std_tutorfeedback', 'std_supervisorfeedback',
@@ -315,6 +321,7 @@ export async function PUT(request) {
       success: true,
       affectedRows: result.affectedRows,
       roll_number,
+      std_Issue_date: payload.std_Issue_date ?? null,
       std_Exp_date: payload.std_Exp_date ?? null
     });
   } catch (error) {

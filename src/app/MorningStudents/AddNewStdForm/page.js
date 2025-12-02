@@ -276,7 +276,7 @@ export default function AddUserProfile() {
             />
           </div>
 
-          <div className={styles.DevInputField}>
+          {/* <div className={styles.DevInputField}>
             <label htmlFor="std_age" className={styles.InputLabel}>Student Age:</label>
             <input
               type="text"
@@ -286,6 +286,27 @@ export default function AddUserProfile() {
               value={formData.std_age}
               onChange={handleChange}
             />
+          </div> */}
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_age" className={styles.InputLabel}>
+              Student Age:
+            </label>
+            <select
+              className={styles.InputField}
+              name="std_age"
+              value={formData.std_age}
+              onChange={handleChange}
+            >
+              <option value=" ">Select</option>
+
+              {/* Generate numbers 0 to 30 */}
+              {[...Array(50).keys()].map((i) => (
+                <option key={i + 1} value={i + 1}>
+                  {i + 1}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className={styles.DevInputField}>
@@ -300,11 +321,11 @@ export default function AddUserProfile() {
               <option value="Oula">Oula (First Year)</option>
               <option value="Sania">Sania (Second Year)</option>
               <option value="Salisa">Salisa (Third Year)</option>
-              <option value="Rabia">Rabia (Fourth Year)</option>
+              {/* <option value="Rabia">Rabia (Fourth Year)</option>
               <option value="Khamisa">Khamisa (Fifth Year)</option>
               <option value="Sadisa">Sadisa (Sixth Year)</option>
               <option value="Sabia">Sabia (Seventh Year)</option>
-              <option value="Dorah">Dorah (Eighth Year)</option>
+              <option value="Dorah">Dorah (Eighth Year)</option> */}
             </select>
           </div>
 
@@ -391,10 +412,10 @@ export default function AddUserProfile() {
           </div>
 
           <div className={styles.DevInputField}>
-            <label htmlFor="std_fcurrentaddress" className={styles.InputLabel}>Father Current Address:</label>
+            <label htmlFor="std_fcurrentaddress" className={styles.InputLabel}>Current House Address:</label>
             <input
               type="text"
-              placeholder="Father Current Address"
+              placeholder="Current House Address"
               className={styles.InputField}
               name="std_fcurrentaddress"
               value={formData.std_fcurrentaddress}

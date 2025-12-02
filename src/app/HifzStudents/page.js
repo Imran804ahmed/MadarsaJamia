@@ -149,16 +149,24 @@ export default function NazraStudents() {
 
 
     useEffect(() => {
-        console.log("useEffect run------------>")
-        fetchFiltered()
-    }, [])
+
+        console.log("useEffect run------------>");
+        const fetchFilteredData = async () => {
+            await fetchFiltered();
+        };
+        // fetchFilteredData();
+
+        setTimeout(() => {
+            fetchFilteredData();
+            console.log("Fetch Done after timeout------------>");
+        }, 3000); // 5000ms = 5 seconds
+    }, []);
+
 
 
     const fetchFiltered = async () => {
         try {
             const params = new URLSearchParams();
-
-
             if (selectedResident) params.set('resident', selectedResident);
             if (selectedYear) params.set('year', selectedYear); // e.g. "2025"
 

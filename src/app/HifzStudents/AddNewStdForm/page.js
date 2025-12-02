@@ -16,10 +16,12 @@ export default function EditProfile({ params }) {
   const [popupMessage, setPopupMessage] = useState('');
   const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
 
+  const [previewImage, setPreviewImage] = useState(null);
   const [formType, setFormType] = useState('Nazra'); // Default form type
   const [formData, setFormData] = useState({
     // student Details
     std_Adm_date: '',
+    std_Issue_date: '',
     std_Exp_date: '',
     std_name: '',
     std_age: '',
@@ -105,54 +107,63 @@ export default function EditProfile({ params }) {
 
   const handleChange = async (e) => {
     const { name, value, type, files } = e.target;
+
     if (type === 'file') {
+      // ✅ If user cancels / clears the file input
+      if (!files || files.length === 0) {
+        console.log('User cancelled file selection or cleared the file input');
+        setPreviewImage(null)
+        formData.std_picture = ''
+        return;
+      }
+
       const file = files[0];
+
+      // Safety check in case something weird happens
+      if (!file) {
+        console.log('No file selected');
+        return;
+      }
 
       // Log the original file size and type
       console.log('Original file size:', file.size / 1024 / 1024, 'MB');
       console.log('Original file type:', file.type);
 
       // Get the original file extension (e.g., jpg, jpeg, png)
-      const fileExtension = file.type.split('/')[1]; // Extracts the extension from the MIME type (e.g., "image/jpeg" -> "jpeg")
+      const fileExtension = file.type.split('/')[1];
 
-      // Compress the image before setting it in formData
       try {
         const options = {
-          maxSizeMB: 1, // Set the max file size
-          maxWidthOrHeight: 1024, // Set the max width or height
-          useWebWorker: true, // Use web worker for compression
+          maxSizeMB: 1,
+          maxWidthOrHeight: 1024,
+          useWebWorker: true,
         };
+
         const compressedFile = await imageCompression(file, options);
 
-        // Log the compressed file size and type
         console.log('Compressed file size:', compressedFile.size / 1024 / 1024, 'MB');
 
-        // Create a new Blob with the same type as the original image and add the filename
-        const compressedFileWithOriginalType = new Blob([compressedFile], { type: file.type });
+        const compressedFileWithOriginalType = new Blob([compressedFile], {
+          type: file.type,
+        });
 
-        // Create a file object with the same name and extension as the original file
-        const fileName = `${Date.now()}.${fileExtension}`; // Use a timestamp to generate a unique name
-        const finalFile = new File([compressedFileWithOriginalType], fileName, { type: file.type });
+        const fileName = `${Date.now()}.${fileExtension}`;
+        const finalFile = new File([compressedFileWithOriginalType], fileName, {
+          type: file.type,
+        });
 
-        // Display the image preview (for user to view before submission)
         const imageURL = URL.createObjectURL(finalFile);
-        // console.log('Image URL:', imageURL); // You can use this URL to display the image in an <img> tag
 
-        // Set the compressed file with original type and name in formData
+        setPreviewImage(imageURL);
         setFormData({ ...formData, [name]: finalFile });
-
-        // You can preview the image using the imageURL like so:
-        // document.getElementById('image-preview').src = imageURL;
-
       } catch (error) {
         console.error('Error while compressing image:', error);
+        console.log('error--->', error);
       }
     } else {
       setFormData({ ...formData, [name]: value });
     }
   };
-
-
 
 
   const handleSubmit = async (e) => {
@@ -194,6 +205,7 @@ export default function EditProfile({ params }) {
         setTimeout(() => {
           setPopupVisible(false);
           router.back(); // go to previous page
+          // router.push(`/HifzStudents`);
         }, 3000);
       } else {
         throw new Error(result.message || 'Something went wrong while submitting form');
@@ -213,42 +225,6 @@ export default function EditProfile({ params }) {
   };
 
 
-  // const handleSubmit = async (e) => {
-  //   e.preventDefault();
-
-  //   console.log("formData---->", JSON.stringify(formData))
-
-  //   // try {
-  //   //   const response = await fetch('/api/users', {
-  //   //     method: 'POST',
-  //   //     headers: { 'Content-Type': 'application/json' },
-  //   //     body: JSON.stringify(formData),
-  //   //   });
-
-  //   //   if (!response.ok) {
-  //   //     throw new Error('Failed to submit form');
-  //   //   }
-
-  //   //   const result = await response.json();
-  //   //   setPopupMessage('Form submitted successfully!');
-  //   //   setPopupType('success');
-  //   //   setPopupVisible(true);
-
-  //   //   setTimeout(() => {
-  //   //     setPopupVisible(false);
-  //   //     router.back();
-  //   //   }, 2000);
-  //   // } catch (error) {
-  //   //   setPopupMessage(error.message);
-  //   //   setPopupType('error');
-  //   //   setPopupVisible(true);
-
-  //   //   setTimeout(() => {
-  //   //     setPopupVisible(false);
-  //   //   }, 3000);
-  //   // }
-  // };
-
   return (
     <>
       {/* Custom Popup */}
@@ -263,8 +239,32 @@ export default function EditProfile({ params }) {
       )}
 
       {/* <h1 className={styles.heading}>{id === 'Newstd' ? 'Add New Student Profile' : 'Edit Student Profile'}</h1> */}
+      <h1 className={styles.heading}>{'Add Student'}</h1>
       <form className={styles.container} onSubmit={handleSubmit}>
-        <h2 className={styles.sectionTitle}>Student Details</h2>
+        {/* <h2 className={styles.sectionTitle}>Student Details</h2> */}
+
+        <div style={{ display: "flex", alignItems: 'flex-end' }}>
+          <div style={{ width: '100%' }}>
+            <h2 className={styles.sectionTitle}>Student Details</h2>
+          </div>
+
+          <img
+            src={
+              previewImage
+                ? previewImage
+                : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
+            }
+            alt="Preview"
+            style={{
+              width: 120,
+              height: 130,
+              objectFit: 'cover',
+              border: '3px solid #2980b9',
+              borderRadius: '10px',
+              marginLeft: 10
+            }}
+          />
+        </div>
         <div className={styles.formGrid}>
 
           <div className={styles.DevInputField}>
@@ -291,7 +291,7 @@ export default function EditProfile({ params }) {
             />
           </div>
 
-          <div className={styles.DevInputField}>
+          {/* <div className={styles.DevInputField}>
             <label htmlFor="std_age" className={styles.InputLabel}>Student Age:</label>
             <input
               type="text"
@@ -301,6 +301,27 @@ export default function EditProfile({ params }) {
               value={formData.std_age}
               onChange={handleChange}
             />
+          </div> */}
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_age" className={styles.InputLabel}>
+              Student Age:
+            </label>
+            <select
+              className={styles.InputField}
+              name="std_age"
+              value={formData.std_age}
+              onChange={handleChange}
+            >
+              <option value=" ">Select</option>
+
+              {/* Generate numbers 0 to 30 */}
+              {[...Array(30).keys()].map((i) => (
+                <option key={i + 1} value={i + 1}>
+                  {i + 1}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className={styles.DevInputField}>
@@ -386,10 +407,10 @@ export default function EditProfile({ params }) {
           </div>
 
           <div className={styles.DevInputField}>
-            <label htmlFor="std_fcurrentaddress" className={styles.InputLabel}>Father Current Address:</label>
+            <label htmlFor="std_fcurrentaddress" className={styles.InputLabel}>Current House Address:</label>
             <input
               type="text"
-              placeholder="Father Current Address"
+              placeholder="Current House Address"
               className={styles.InputField}
               name="std_fcurrentaddress"
               value={formData.std_fcurrentaddress}

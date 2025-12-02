@@ -71,17 +71,59 @@ function EditProfile() {
         console.log("foundStudent--->", foundStudent)
 
         if (foundStudent) {
-          setFormData({
-            roll_number: foundStudent.roll_number,
-            std_name: foundStudent.std_name || '',
-            std_fname: foundStudent.std_fname || '',
-            std_fphone: foundStudent.std_fphone || '',
-            std_class: foundStudent.std_class || '',
-            std_status: foundStudent.std_status || 1,
-            std_age: foundStudent.std_age || '',
-            std_tutorname: foundStudent.std_tutorname || '',
-            std_sponser: foundStudent.std_sponser || '',
-          });
+          // setFormData({
+          //   roll_number: foundStudent.roll_number,
+          //   std_name: foundStudent.std_name || '',
+          //   std_fname: foundStudent.std_fname || '',
+          //   std_fphone: foundStudent.std_fphone || '',
+          //   std_class: foundStudent.std_class || '',
+          //   std_status: foundStudent.std_status || 1,
+          //   std_age: foundStudent.std_age || '',
+          //   std_tutorname: foundStudent.std_tutorname || '',
+          //   std_sponser: foundStudent.std_sponser || '',
+          // });
+
+          try {
+            const data = await fetch(`/portal/api/morn_stds_table?std_class=${foundStudent.std_class}&roll_number=${foundStudent.roll_number}`);
+            const response = await data.json();
+            console.log('response.data-4545---->', response.data);
+            const foundStudentmarks = response.data;
+            console.log('foundStudentmarks----->', foundStudentmarks);
+            if (foundStudentmarks) {
+              setFormData({
+                roll_number: foundStudent.roll_number,
+                std_name: foundStudent.std_name || '',
+                std_fname: foundStudent.std_fname || '',
+                std_fphone: foundStudent.std_fphone || '',
+                std_class: foundStudent.std_class || '',
+                std_status: foundStudent.std_status || 1,
+                std_age: foundStudent.std_age || '',
+                std_tutorname: foundStudent.std_tutorname || '',
+                std_sponser: foundStudent.std_sponser || '',
+
+
+                subj1: foundStudentmarks.subj1 || '',
+                subj2: foundStudentmarks.subj2 || '',
+                subj3: foundStudentmarks.subj3 || '',
+                subj4: foundStudentmarks.subj4 || '',
+                subj5: foundStudentmarks.subj5 || '',
+                subj6: foundStudentmarks.subj6 || '',
+                subj7: foundStudentmarks.subj7 || '',
+                subj8: foundStudentmarks.subj8 || '',
+              });
+              console.log("data set---->")
+            }
+            else {
+              console.log("data not set---->")
+
+            }
+          }
+          catch (error) {
+            setError('Failed to load student data');
+          } finally {
+            setLoading(false);
+          }
+
         }
       } catch (error) {
         setError('Failed to load student data');
@@ -98,28 +140,28 @@ function EditProfile() {
 
   const classSubjects = {
     Oula: [
-      { name: "std_subj1", placeholder: "Arabic Grammar (Sarf and Nahv)" },
-      { name: "std_subj2", placeholder: "Arabic Rhetoric (Bayan, Ma'ani, and Badī')" },
-      { name: "std_subj3", placeholder: "Logic (Mantiq)" },
-      { name: "std_subj4", placeholder: "Islamic Studies (Aqa'id and Fiqh)" },
-      { name: "std_subj5", placeholder: "History (Tarikh)" },
-      { name: "std_subj6", placeholder: "Quranic Exegesis (Tafsir)" },
-      { name: "std_subj7", placeholder: "Principles of Jurisprudence (Usul al-Fiqh)" },
-      { name: "std_subj8", placeholder: "Theology (Ilm al-Kalam)" }
+      { name: "subj1", placeholder: "Arabic Grammar (Sarf and Nahv)" },
+      { name: "subj2", placeholder: "Arabic Rhetoric (Bayan, Ma'ani, and Badī')" },
+      { name: "subj3", placeholder: "Logic (Mantiq)" },
+      { name: "subj4", placeholder: "Islamic Studies (Aqa'id and Fiqh)" },
+      { name: "subj5", placeholder: "History (Tarikh)" },
+      { name: "subj6", placeholder: "Quranic Exegesis (Tafsir)" },
+      { name: "subj7", placeholder: "Principles of Jurisprudence (Usul al-Fiqh)" },
+      { name: "subj8", placeholder: "Theology (Ilm al-Kalam)" }
     ],
     Sania: [
-      { name: "std_subj1", placeholder: "Tafsir" },
-      { name: "std_subj2", placeholder: "Hadith" },
-      { name: "std_subj3", placeholder: "Fiqh" },
-      { name: "std_subj4", placeholder: "Aqa'id" },
-      { name: "std_subj5", placeholder: "Arabic Grammar" }
+      { name: "subj1", placeholder: "Tafsir" },
+      { name: "subj2", placeholder: "Hadith" },
+      { name: "subj3", placeholder: "Fiqh" },
+      { name: "subj4", placeholder: "Aqa'id" },
+      { name: "subj5", placeholder: "Arabic Grammar" }
     ],
     Salisa: [
-      { name: "std_subj1", placeholder: "Tafsir" },
-      { name: "std_subj2", placeholder: "Hadith" },
-      { name: "std_subj3", placeholder: "Fiqh" },
-      { name: "std_subj4", placeholder: "Aqa'id" },
-      { name: "std_subj5", placeholder: "Arabic Grammar" }
+      { name: "subj1", placeholder: "Tafsir" },
+      { name: "subj2", placeholder: "Hadith" },
+      { name: "subj3", placeholder: "Fiqh" },
+      { name: "subj4", placeholder: "Aqa'id" },
+      { name: "subj5", placeholder: "Arabic Grammar" }
     ],
     Sadisa: [
       { name: "std_subj1", placeholder: "Tafsir" },
@@ -210,8 +252,60 @@ function EditProfile() {
         setPopupVisible(true);
         setTimeout(() => {
           setPopupVisible(false);
-          router.back();
+          // router.back();
         }, 2000);
+      } else {
+        throw new Error('Failed to submit form');
+      }
+    } catch (error) {
+      setPopupMessage(error.message);
+      setPopupType('error');
+      setPopupVisible(true);
+      setTimeout(() => {
+        setPopupVisible(false);
+      }, 3000);
+    }
+  };
+
+  const handleSubjectDetailsSubmit = async (e) => {
+    e.preventDefault();
+
+    // Log all subject data
+    let subjectData = {
+      roll_number: formData.roll_number, // Assuming roll_number is part of formData
+      std_class: formData.std_class, // Assuming roll_number is part of formData
+    };
+
+    // Loop through the subjects and add each subject's name and score to the subjectData object
+    subjects.forEach(subject => {
+      subjectData[subject.name] = formData[subject.name]; // Convert the value to a number
+    });
+
+    console.log("Subject Data:", JSON.stringify(subjectData));
+    console.log("Subject Data without JSON:", subjectData);
+
+
+    try {
+      const response = await fetch('/portal/api/morn_stds_table', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(subjectData),
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        console.log("result--->", result)
+        if (result?.success) {
+          setPopupMessage('Form submitted successfully!');
+          setPopupType('success');
+          setPopupVisible(true);
+          setTimeout(() => {
+            setPopupVisible(false);
+            router.back();
+          }, 2000);
+        }
       } else {
         throw new Error('Failed to submit form');
       }
@@ -244,7 +338,7 @@ function EditProfile() {
         <div className={styles.hdWithbtn}>
           <h2 className={styles.sectionTitleTop}>Student Details</h2>
           <div className={styles.stdDetailsbtn}>
-            <button type="submit" className={styles.submitButton} onClick={handleStudentDetailsSubmit}>Update</button>
+            <button type="submit" className={styles.submitButton} onClick={handleStudentDetailsSubmit}>Update Student Details</button>
           </div>
         </div>
         <div className={styles.formGrid}>
@@ -294,10 +388,11 @@ function EditProfile() {
               name="std_class"
               value={formData.std_class}
               onChange={handleChange}
+              disabled
             />
           </div>
 
-          <div className={styles.DevInputField}>
+          {/* <div className={styles.DevInputField}>
             <label htmlFor="std_age" className={styles.InputLabel}>Student Age:</label>
             <input
               type="text"
@@ -307,6 +402,27 @@ function EditProfile() {
               value={formData.std_age}
               onChange={handleChange}
             />
+          </div> */}
+
+            <div className={styles.DevInputField}>
+            <label htmlFor="std_age" className={styles.InputLabel}>
+              Student Age:
+            </label>
+            <select
+              className={styles.InputField}
+              name="std_age"
+              value={formData.std_age}
+              onChange={handleChange}
+            >
+              <option value=" ">Select</option>
+
+              {/* Generate numbers 0 to 30 */}
+              {[...Array(50).keys()].map((i) => (
+                <option key={i + 1} value={i + 1}>
+                  {i + 1}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className={styles.DevInputField}>
@@ -349,7 +465,7 @@ function EditProfile() {
           <h2 className={styles.sectionTitleTop}>{`Educational Details` + ' ' + '(' + student.std_class + ')'}</h2>
           {/* <h2 className={styles.sectionTitleTop}>Student Details</h2> */}
           <div className={styles.stdDetailsbtn}>
-            <button type="submit" className={styles.submitButton}>Update</button>
+            <button type="submit" className={styles.submitButton} onClick={handleSubjectDetailsSubmit}>Update Subject Details</button>
           </div>
         </div>
 

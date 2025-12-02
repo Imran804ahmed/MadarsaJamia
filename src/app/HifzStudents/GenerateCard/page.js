@@ -39,6 +39,7 @@ function GenerateCard() {
     std_age: '',
     std_tutorname: "",
     std_sponser: "",
+    std_Issue_date: "",
     std_Exp_date: "",
     std_picture: "",
 
@@ -68,8 +69,9 @@ function GenerateCard() {
           std_sponser: parsed.std_sponser || "",
           std_Address_urdu: parsed.std_Address_urdu || parsed.std_fcurrentaddress,
           std_fcurrentaddress: parsed.std_fcurrentaddress || "",
-          // std_Exp_date: parsed.std_Exp_date || "",
-          std_Exp_date: parsed.std_Exp_date ? new Date(parsed.std_Exp_date).toLocaleDateString('en-GB') : "",
+          // std_Issue_date: parsed.std_Issue_date || "",
+          std_Issue_date: parsed.std_Issue_date ? new Date(new Date(parsed.std_Issue_date).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0] : "",
+          std_Exp_date: parsed.std_Exp_date ? new Date(new Date(parsed.std_Exp_date).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0] : "",
           std_picture: parsed.std_picture || "",
 
         });
@@ -125,8 +127,6 @@ function GenerateCard() {
     marginTop: '30px',
   });
 
-
-
   const toggleEdit = async (e) => {
     setIsEditing((prev) => !prev); // Toggle edit mode
 
@@ -153,6 +153,7 @@ function GenerateCard() {
         formDataToSend.append('std_tutorname', formData.std_tutorname);
         formDataToSend.append('std_sponser', formData.std_sponser);
         formDataToSend.append('std_picture', formData.std_picture);
+        formDataToSend.append('std_Issue_date', formData.std_Issue_date);
         formDataToSend.append('std_Exp_date', formData.std_Exp_date);
       } else if (language === 'urdu') {
         // Set only Urdu fields
@@ -166,6 +167,7 @@ function GenerateCard() {
         formDataToSend.append('std_tutorname', formData.std_tutorname);
         formDataToSend.append('std_sponser', formData.std_sponser);
         formDataToSend.append('std_picture', formData.std_picture);
+        formDataToSend.append('std_Issue_date', formData.std_Issue_date);
         formDataToSend.append('std_Exp_date', formData.std_Exp_date);
       }
 
@@ -191,8 +193,40 @@ function GenerateCard() {
           // Set a timeout to refresh the page after 1 second
           setTimeout(() => {
             setPopupVisible(false);
-            window.location.reload(); // Refresh the page after 1 second
-          }, 1000); // 1000ms = 1 second
+            // window.location.reload(); // Refresh the page after 1 second
+            const stored = sessionStorage.getItem('viewStudent');
+            if (stored) {
+              const parsed = JSON.parse(stored);
+              if (parsed.id == id) {
+                console.log("parsed--->", parsed)
+                setStudent(parsed);
+                // setFormData(parsed);
+                setFormData({
+                  id: id,
+                  roll_number: parsed.roll_number,
+                  std_name_urdu: parsed.std_name_urdu || parsed.std_name,
+                  std_fname_urdu: parsed.std_fname_urdu || parsed.std_fname,
+                  std_class_urdu: parsed.std_class_urdu || parsed.std_class,
+                  std_name: parsed.std_name || "",
+                  std_fname: parsed.std_fname || "",
+                  std_fphone: parsed.std_fphone || '',
+                  std_class: parsed.std_class || "",
+                  std_status: parsed.std_status || 1,
+                  std_age: parsed.std_age || '',
+                  std_tutorname: parsed.std_tutorname || "",
+                  std_sponser: parsed.std_sponser || "",
+                  std_Address_urdu: parsed.std_Address_urdu || parsed.std_fcurrentaddress,
+                  std_fcurrentaddress: parsed.std_fcurrentaddress || "",
+                  // std_Issue_date: parsed.std_Issue_date || "",
+                  std_Issue_date: parsed.std_Issue_date ? new Date(new Date(parsed.std_Issue_date).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0] : "",
+                  std_Exp_date: parsed.std_Exp_date ? new Date(new Date(parsed.std_Exp_date).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0] : "",
+                  // std_Exp_date: parsed.std_Exp_date ? new Date(parsed.std_Exp_date).toISOString().split('T')[0] : "",
+                  std_picture: parsed.std_picture || "",
+
+                });
+              }
+            }
+          }, 2000); // 1000ms = 1 second
         } else {
           throw new Error(result.message || 'Something went wrong while submitting the form');
         }
@@ -211,13 +245,8 @@ function GenerateCard() {
     }
   };
 
-
-
-
   return (
     <Suspense>
-
-
       {/* Custom Popup */}
       {popupVisible && (
         <div className={styles.popupOverlay}>
@@ -297,7 +326,7 @@ function GenerateCard() {
                     {[
                       ['Contact:', 'std_fphone'],
                       ['Address:', 'std_fcurrentaddress'],
-                      ['Issue Date:', 'std_Exp_date'],
+                      ['Issue Date:', 'std_Issue_date'],
                       ['Expire Date:', 'std_Exp_date'],
                     ].map((row, i) => (
                       <tr key={i} style={getRowStyle(i)}>
@@ -321,24 +350,43 @@ function GenerateCard() {
                                   borderRadius: '5px',
                                 }}
                               />
-                            ) : (
-                              <input
-                                type="text"
-                                value={formData[row[1]]} // Access student data by the key (row[1])
-                                onChange={(e) => {
-                                  const updatedFormData = { ...formData, [row[1]]: e.target.value }; // Dynamically set field name
-                                  setFormData(updatedFormData);
-                                  console.log('Updated formData:', updatedFormData);
-                                }}
-                                style={{
-                                  height: '25px',
-                                  padding: '5px',
-                                  fontSize: '14px',
-                                  width: '100%',
-                                  borderRadius: '5px',
-                                }}
-                              />
-                            )
+                            ) :
+                              row[1] === 'std_Issue_date' ? (
+                                <input
+                                  type="date"
+                                  value={formData[row[1]]}
+                                  onChange={(e) => {
+                                    const updatedFormData = { ...formData, [row[1]]: e.target.value };
+                                    setFormData(updatedFormData);
+                                    console.log('Updated formData:', updatedFormData);
+                                  }}
+                                  style={{
+                                    height: '25px',
+                                    padding: '5px',
+                                    fontSize: '14px',
+                                    width: '100%',
+                                    borderRadius: '5px',
+                                  }}
+                                />
+                              )
+                                : (
+                                  <input
+                                    type="text"
+                                    value={formData[row[1]]} // Access student data by the key (row[1])
+                                    onChange={(e) => {
+                                      const updatedFormData = { ...formData, [row[1]]: e.target.value }; // Dynamically set field name
+                                      setFormData(updatedFormData);
+                                      console.log('Updated formData:', updatedFormData);
+                                    }}
+                                    style={{
+                                      height: '25px',
+                                      padding: '5px',
+                                      fontSize: '14px',
+                                      width: '100%',
+                                      borderRadius: '5px',
+                                    }}
+                                  />
+                                )
                           ) : (
                             row[1] === 'id' ? formData[row[1]] : formData[row[1]] // Handle student ID for display
                           )}
@@ -364,7 +412,7 @@ function GenerateCard() {
                       // ['طالب علم کا ID', id],
                       ['رابطہ نمبر', 'std_fphone'],
                       ['پتہ', 'std_Address_urdu'],
-                      ['میعاد ختم', 'std_Exp_date'],
+                      ['میعاد شروع', 'std_Issue_date'],
                       ['میعاد ختم', 'std_Exp_date'],
                     ].map((row, i) => (
                       <tr key={i} style={getRowStyle(i)}>
@@ -396,18 +444,32 @@ function GenerateCard() {
                                 }}
                                 style={{ height: '25px', padding: '5px', fontSize: '14px', width: '100%', borderRadius: '5px', textAlign: 'right' }}
                               />
-                            ) : (
-                              <input
-                                type="text"
-                                value={formData[row[1]]} // Access student data by the key (row[1])
-                                onChange={(e) => {
-                                  const updatedFormData = { ...formData, [row[1]]: e.target.value }; // Dynamically set field name
-                                  setFormData(updatedFormData);
-                                  console.log('Updated formData:', updatedFormData);
-                                }}
-                                style={{ height: '25px', padding: '5px', fontSize: '14px', width: '100%', borderRadius: '5px', textAlign: 'right' }}
-                              />
-                            )
+                            ) :
+                              row[1] === 'std_Issue_date' ? (
+                                <input
+                                  type="date"
+                                  value={formData[row[1]]}
+                                  onChange={(e) => {
+                                    const updatedFormData = { ...formData, [row[1]]: e.target.value };
+                                    setFormData(updatedFormData);
+                                    console.log('Updated formData:', updatedFormData);
+                                  }}
+                                  style={{ height: '25px', padding: '5px', fontSize: '14px', width: '100%', borderRadius: '5px', textAlign: 'right' }}
+                                />
+                              )
+
+                                : (
+                                  <input
+                                    type="text"
+                                    value={formData[row[1]]} // Access student data by the key (row[1])
+                                    onChange={(e) => {
+                                      const updatedFormData = { ...formData, [row[1]]: e.target.value }; // Dynamically set field name
+                                      setFormData(updatedFormData);
+                                      console.log('Updated formData:', updatedFormData);
+                                    }}
+                                    style={{ height: '25px', padding: '5px', fontSize: '14px', width: '100%', borderRadius: '5px', textAlign: 'right' }}
+                                  />
+                                )
                           ) : (
                             row[1] === 'id' ? formData[row[1]] : formData[row[1]] // Handle student ID for display
                           )}
