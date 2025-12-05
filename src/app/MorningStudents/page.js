@@ -14,6 +14,7 @@ export default function MorningStudents() {
     const [selectedClass, setSelectedClass] = useState('');
     const [selectedYear, setSelectedYear] = useState('');
     const [selectedResident, setSelectedResident] = useState('');
+    const [loading, setLoading] = useState(false);
 
     // useEffect(() => {
     //     const fetchData = async () => {
@@ -45,10 +46,12 @@ export default function MorningStudents() {
             if (selectedYear) params.set('year', selectedYear); // e.g. "2025"
             console.log('selectedClass--->', selectedClass)
             console.log("params.toString()--->", params.toString())
+            setLoading(true);
             const res = await fetch(`api/morn_stds?${params.toString()}`);
             const json = await res.json();
             console.log('json.data-->', json.data)
             setStudents(json.data ?? []);
+            setLoading(false);
         } catch (err) {
             console.error(err);
         }
@@ -245,68 +248,82 @@ export default function MorningStudents() {
                 </div>
 
 
-                <table className={styles.table}>
-                    <thead>
-                        <tr>
-                            <th>Roll No.</th>
-                            <th>Full Name</th>
-                            <th>Father Name</th>
-                            <th>Class</th>
-                            <th>Phone Number</th>
-                            <th>Age</th>
-                            <th>Residential</th>
-                            <th>Year</th>
-                            <th>Status</th>
-                            <th>View</th>
-                            <th>Edit</th>
-                            <th>Delete</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                         {[...students]  // Create a shallow copy of the students array
-                            .reverse()    // Reverse the copy of the array
-                            .map((student) => (
-                            <tr key={student.id}>
-                                <td>{student.roll_number}</td>
-                                <td>{student.std_name}</td>
-                                <td>{student.std_fname}</td>
-                                <td>{student.std_class}</td>
-                                <td>{student.std_fphone}</td>
-                                <td>{student.std_age}</td>
-                                <td>{student.std_resident}</td>
-                                <td>{new Date(student.std_Adm_date).getFullYear()}</td>
-                                <td>{student.std_status == 1 ? 'Active' : 'Inactive'}</td>
-                                <td>
-                                    <button
-                                        onClick={() => handleView(student)}
-                                        title="View"
-                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                    >
-                                        💼
-                                    </button>
-                                </td>
-                                <td>
-                                    <button
-                                        onClick={() => handleEdit(student)}
-                                        title="Edit"
-                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                    >
-                                        ✏️
-                                    </button>
-                                </td>
-                                <td>
-                                    <button
-                                        onClick={() => handleDelete(student)}
-                                        title="Delete"
-                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                    >
-                                        🗑️
-                                    </button>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                {
+                    loading ?
+
+                        <div className={styles.loader}>
+                            <img
+                                src="/portal/1203.gif"
+                                // src="https://miro.medium.com/v2/resize:fit:1400/0*4Gzjgh9Y7Gu8KEtZ.gif"
+                                alt="Loading..."
+                                style={{ width: '50%', height: '50%' }} // Adjust size as needed
+                            />
+                        </div>
+                        :
+
+                        <table className={styles.table}>
+                            <thead>
+                                <tr>
+                                    <th>Roll No.</th>
+                                    <th>Full Name</th>
+                                    <th>Father Name</th>
+                                    <th>Class</th>
+                                    <th>Phone Number</th>
+                                    <th>Age</th>
+                                    <th>Residential</th>
+                                    <th>Year</th>
+                                    <th>Status</th>
+                                    <th>View</th>
+                                    <th>Edit</th>
+                                    <th>Delete</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {[...students]  // Create a shallow copy of the students array
+                                    .reverse()    // Reverse the copy of the array
+                                    .map((student) => (
+                                        <tr key={student.id}>
+                                            <td>{student.roll_number}</td>
+                                            <td>{student.std_name}</td>
+                                            <td>{student.std_fname}</td>
+                                            <td>{student.std_class}</td>
+                                            <td>{student.std_fphone}</td>
+                                            <td>{student.std_age}</td>
+                                            <td>{student.std_resident}</td>
+                                            <td>{new Date(student.std_Adm_date).getFullYear()}</td>
+                                            <td>{student.std_status == 1 ? 'Active' : 'Inactive'}</td>
+                                            <td>
+                                                <button
+                                                    onClick={() => handleView(student)}
+                                                    title="View"
+                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                                >
+                                                    💼
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <button
+                                                    onClick={() => handleEdit(student)}
+                                                    title="Edit"
+                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                                >
+                                                    ✏️
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <button
+                                                    onClick={() => handleDelete(student)}
+                                                    title="Delete"
+                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                                >
+                                                    🗑️
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                            </tbody>
+                        </table>
+                }
             </div>
         </>
     );

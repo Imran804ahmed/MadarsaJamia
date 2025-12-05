@@ -321,11 +321,11 @@ export default function AddUserProfile() {
               <option value="Oula">Oula (First Year)</option>
               <option value="Sania">Sania (Second Year)</option>
               <option value="Salisa">Salisa (Third Year)</option>
-              {/* <option value="Rabia">Rabia (Fourth Year)</option>
+              <option value="Rabia">Rabia (Fourth Year)</option>
               <option value="Khamisa">Khamisa (Fifth Year)</option>
               <option value="Sadisa">Sadisa (Sixth Year)</option>
               <option value="Sabia">Sabia (Seventh Year)</option>
-              <option value="Dorah">Dorah (Eighth Year)</option> */}
+              <option value="Dorah">Dorah (Eighth Year)</option>
             </select>
           </div>
 

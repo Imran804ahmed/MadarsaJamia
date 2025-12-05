@@ -1,6 +1,7 @@
 'use client';
 import styles from './DashboardPage.module.css';
 import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
 
 export default function DashboardPage() {
 

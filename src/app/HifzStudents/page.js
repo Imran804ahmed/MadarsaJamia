@@ -14,6 +14,7 @@ export default function NazraStudents() {
 
     const [selectedYear, setSelectedYear] = useState('');
     const [selectedResident, setSelectedResident] = useState('');
+    const [loading, setLoading] = useState(false);
 
     // useEffect(() => {
     //     const fetchData = async () => {
@@ -120,27 +121,6 @@ export default function NazraStudents() {
         router.push(`/HifzStudents/EditProfile?${queryParams}`);
     };
 
-    // const handleEdit = (student) => {
-
-    //     const userData = { name: 'John Doe', email: 'john@example.com' };
-    //     router.push({
-    //         pathname: '/HifzStudents/EditProfile',
-    //         query: { name: userData.name, email: userData.email }
-    //     });
-    //     // router.push(`/HifzStudents/EditProfile/${id}`);
-    //     // router.push(`/HifzStudents/EditProfile/${student.roll_number}`);
-    //     // router.push(`/HifzStudents/EditProfile`);
-    //     //  router.push(`/HifzStudents/EditProfile?id=${student.roll_number}`);
-    //     // router.push(`/HifzStudents/EditProfile/${student.roll_number}`);
-    // };
-
-    // const handleDelete = (student) => {
-    //     if (confirm(`Are you sure you want to delete student ID: ${student.roll_number}?`)) {
-    //         alert(`Deleted student ID: ${student.roll_number}`);
-    //     }
-
-    // };
-
     const handleAddNewStudent = () => {
         console.log("Add New Student button clicked");
         router.push(`/HifzStudents/AddNewStdForm/`);
@@ -152,14 +132,16 @@ export default function NazraStudents() {
 
         console.log("useEffect run------------>");
         const fetchFilteredData = async () => {
+            setLoading(true);  // Step 2: Set loading to true before API call
             await fetchFiltered();
+            setLoading(false);  // Step 3: Set loading to false once the data is fetched
         };
         // fetchFilteredData();
 
-        setTimeout(() => {
-            fetchFilteredData();
-            console.log("Fetch Done after timeout------------>");
-        }, 3000); // 5000ms = 5 seconds
+        fetchFilteredData();
+        // setTimeout(() => {
+        //     console.log("Fetch Done after timeout------------>");
+        // }, 3000); // 5000ms = 5 seconds
     }, []);
 
 
@@ -282,6 +264,20 @@ export default function NazraStudents() {
                         </button>
                     </dev>
                 </div>
+
+                {
+                    loading?
+                    
+                        <div className={styles.loader}>
+                            <img
+                               src="/portal/1203.gif"
+                                // src="https://miro.medium.com/v2/resize:fit:1400/0*4Gzjgh9Y7Gu8KEtZ.gif"
+                                alt="Loading..."
+                                style={{ width: '50%', height: '50%' }} // Adjust size as needed
+                            />
+                        </div>
+:
+
                 <table className={styles.table}>
                     <thead>
                         <tr>
@@ -352,6 +348,10 @@ export default function NazraStudents() {
 
                     </tbody>
                 </table>
+
+                    }
+
+
             </div>
         </>
     );

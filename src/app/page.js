@@ -12,9 +12,6 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // console.log('portal/dashboard-->')
-    // router.push("/dashboard");
-
     setError('');
     setLoading(true);
 
@@ -25,16 +22,15 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       });
 
-      // const data = await res.json(); // Parse the JSON once, early
-
       if (!res.ok) {
-        setError(data.message || 'Login failed');
+        setError('Login failed');
         setLoading(false);
         return;
       }
 
       const data = await res.json();
-      console.log("API Response:", data); // <-- Console the response here
+      console.log("API Response:", data);
+
       if (data.token) {
         localStorage.setItem("token", data.token);
         router.push("/dashboard");
@@ -42,20 +38,25 @@ export default function LoginPage() {
         setError('An unexpected error occurred.');
         setLoading(false);
       }
-      // Login success — you can store tokens or session here if needed
-      // router.push('/dashboard');
     } catch (err) {
-      console.log("Unexpected Error:", err); // <-- Log unexpected errors too
+      console.log("Unexpected Error:", err);
       setError('An unexpected error occurred.');
       setLoading(false);
     }
   };
 
-
   return (
     <Suspense>
-
       <main className={styles.pageWrapper}>
+        {/* <h1 className={styles.welcomeHeading}>WELCOME</h1> "WELCOME" heading */}
+        <div className={styles.loader}>
+          <img
+            src="/portal/1203.gif"
+            // src="https://miro.medium.com/v2/resize:fit:1400/0*4Gzjgh9Y7Gu8KEtZ.gif"
+            alt="Loading..."
+            style={{ width: '40%', height: '100%',  }} // Adjust size as needed
+          />
+        </div>
         <div className={styles.card}>
           <h1 className={styles.heading}>Login Your Account</h1>
           <form className={styles.form} onSubmit={handleSubmit}>

@@ -163,19 +163,40 @@ function EditProfile() {
       { name: "subj4", placeholder: "Aqa'id" },
       { name: "subj5", placeholder: "Arabic Grammar" }
     ],
+    Rabia: [
+      { name: "subj1", placeholder: "Tafsir" },
+      { name: "subj2", placeholder: "Hadith" },
+      { name: "subj3", placeholder: "Fiqh" },
+      { name: "subj4", placeholder: "Aqa'id" },
+      { name: "subj5", placeholder: "Arabic Grammar" }
+    ],
+    Khamisa: [
+      { name: "subj1", placeholder: "Tafsir" },
+      { name: "subj2", placeholder: "Hadith" },
+      { name: "subj3", placeholder: "Fiqh" },
+      { name: "subj4", placeholder: "Aqa'id" },
+      { name: "subj5", placeholder: "Arabic Grammar" }
+    ],
     Sadisa: [
-      { name: "std_subj1", placeholder: "Tafsir" },
-      { name: "std_subj2", placeholder: "Hadith" },
-      { name: "std_subj3", placeholder: "Fiqh" },
-      { name: "std_subj4", placeholder: "Aqa'id" },
-      { name: "std_subj5", placeholder: "Arabic Grammar" }
+      { name: "subj1", placeholder: "Tafsir" },
+      { name: "subj2", placeholder: "Hadith" },
+      { name: "subj3", placeholder: "Fiqh" },
+      { name: "subj4", placeholder: "Aqa'id" },
+      { name: "subj5", placeholder: "Arabic Grammar" }
+    ],
+    Sabia: [
+      { name: "subj1", placeholder: "Tafsir" },
+      { name: "subj2", placeholder: "Hadith" },
+      { name: "subj3", placeholder: "Fiqh" },
+      { name: "subj4", placeholder: "Aqa'id" },
+      { name: "subj5", placeholder: "Arabic Grammar" }
     ],
     Dorah: [
-      { name: "std_subj1", placeholder: "Sahih-al-Bukhari" },
-      { name: "std_subj2", placeholder: "Sahih Muslim" },
-      { name: "std_subj3", placeholder: "Sunan Abu Dawood" },
-      { name: "std_subj4", placeholder: "Tirmidhi" },
-      { name: "std_subj5", placeholder: "Nasai" }
+      { name: "subj1", placeholder: "Sahih-al-Bukhari" },
+      { name: "subj2", placeholder: "Sahih Muslim" },
+      { name: "subj3", placeholder: "Sunan Abu Dawood" },
+      { name: "subj4", placeholder: "Tirmidhi" },
+      { name: "subj5", placeholder: "Nasai" }
     ]
   };
 
@@ -404,7 +425,7 @@ function EditProfile() {
             />
           </div> */}
 
-            <div className={styles.DevInputField}>
+          <div className={styles.DevInputField}>
             <label htmlFor="std_age" className={styles.InputLabel}>
               Student Age:
             </label>

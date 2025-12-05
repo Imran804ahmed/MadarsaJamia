@@ -16,10 +16,12 @@ export async function GET(request) {
     const residentFilter = url.searchParams.get('resident');
     const yearFilter = url.searchParams.get('year');
 
+    console.log("classFilter--->", classFilter)
+    console.log("residentFilter--->", residentFilter)
+    console.log("yearFilter--->", yearFilter)
+
     // Start building the SQL query with JOIN
-    let sql = `
-      SELECT * FROM morningstd2
-    `;
+    let sql = `SELECT * FROM morningstd2 m WHERE 1=1`;  // Start with WHERE 1=1
 
     const queryParams = [];
 
@@ -134,29 +136,64 @@ export async function POST(request) {
     // Insert user into morningstd table
     const [result] = await db.execute(sql, values);
 
-    // Define the SQL queries for oulastd and saniastd
-    const insertOulastdSql = `
-      INSERT INTO oulastd (roll_number, subj1, subj2, subj3, subj4, subj5, subj6, subj7, subj8)
+    // Define the SQL queries for oulastd_m1 and saniastd_m2
+    const insertoulastd_m1Sql = `
+      INSERT INTO oulastd_m1 (roll_number, subj1, subj2, subj3, subj4, subj5, subj6, subj7, subj8)
       VALUES (?, 0, 0, 0, 0, 0, 0, 0, 0)
     `;
-    const insertSaniastdSql = `
-      INSERT INTO saniastd (roll_number, subj1, subj2, subj3, subj4, subj5)
+    const insertsaniastd_m2Sql = `
+      INSERT INTO saniastd_m2 (roll_number, subj1, subj2, subj3, subj4, subj5)
       VALUES (?, 0, 0, 0, 0, 0)
     `;
-    const insertSalisastdSql = `
-      INSERT INTO salisastd (roll_number, subj1, subj2, subj3, subj4, subj5)
+    const insertsalisastd_m3Sql = `
+      INSERT INTO salisastd_m3 (roll_number, subj1, subj2, subj3, subj4, subj5)
+      VALUES (?, 0, 0, 0, 0, 0)
+    `;
+    const insertrabiastd_m4Sql = `
+      INSERT INTO rabiastd_m4 (roll_number, subj1, subj2, subj3, subj4, subj5)
+      VALUES (?, 0, 0, 0, 0, 0)
+    `;
+    const insertkhamisastd_m5Sql = `
+      INSERT INTO khamisastd_m5 (roll_number, subj1, subj2, subj3, subj4, subj5)
+      VALUES (?, 0, 0, 0, 0, 0)
+    `;
+    const insertsadisastd_m6Sql = `
+      INSERT INTO sadisastd_m6 (roll_number, subj1, subj2, subj3, subj4, subj5)
+      VALUES (?, 0, 0, 0, 0, 0)
+    `;
+    const insertsabiastd_m7Sql = `
+      INSERT INTO sabiastd_m7 (roll_number, subj1, subj2, subj3, subj4, subj5)
+      VALUES (?, 0, 0, 0, 0, 0)
+    `;
+    const insertdorahstd_m8Sql = `
+      INSERT INTO dorahstd_m8 (roll_number, subj1, subj2, subj3, subj4, subj5)
       VALUES (?, 0, 0, 0, 0, 0)
     `;
 
     // Check the std_class and execute the corresponding SQL query
     if (get('std_class') === 'Oula') {
-      await db.execute(insertOulastdSql, [nextRoll]);
+      await db.execute(insertoulastd_m1Sql, [nextRoll]);
     }
     else if (get('std_class') === 'Sania') {
-      await db.execute(insertSaniastdSql, [nextRoll]);
+      await db.execute(insertsaniastd_m2Sql, [nextRoll]);
     }
     else if (get('std_class') === 'Salisa') {
-      await db.execute(insertSalisastdSql, [nextRoll]);
+      await db.execute(insertsalisastd_m3Sql, [nextRoll]);
+    }
+    else if (get('std_class') === 'Rabia') {
+      await db.execute(insertrabiastd_m4Sql, [nextRoll]);
+    }
+    else if (get('std_class') === 'Khamisa') {
+      await db.execute(insertkhamisastd_m5Sql, [nextRoll]);
+    }
+    else if (get('std_class') === 'Sadisa') {
+      await db.execute(insertsadisastd_m6Sql, [nextRoll]);
+    }
+    else if (get('std_class') === 'Sabia') {
+      await db.execute(insertsabiastd_m7Sql, [nextRoll]);
+    }
+    else if (get('std_class') === 'Dorah') {
+      await db.execute(insertdorahstd_m8Sql, [nextRoll]);
     }
     else {
       return NextResponse.json({ success: false, error: 'Invalid class' });
