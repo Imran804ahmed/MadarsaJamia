@@ -81,6 +81,8 @@ export default function MorningStudents() {
     };
 
     const handleDelete = async (student) => {
+        console.log("student---->", student)
+
         if (!confirm(`Are you sure you want to delete student ID: ${student.roll_number}?`)) {
             return; // user cancelled
         }
@@ -89,7 +91,7 @@ export default function MorningStudents() {
             const response = await fetch('api/morn_stds', {
                 method: 'DELETE',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ roll_number: student.roll_number }),
+                body: JSON.stringify({ roll_number: student.roll_number, std_class: student.std_class }),
             });
 
             if (!response.ok) {
@@ -150,6 +152,15 @@ export default function MorningStudents() {
         const userData = { id: student.roll_number };
         const queryParams = new URLSearchParams(userData).toString(); // Convert object to query string
         router.push(`/MorningStudents/EditProfile?${queryParams}`);
+    };
+
+    const handleGenerateCard = (student) => {
+        // const userData = { name: 'John Doe', email: 'john@example.com' };
+        sessionStorage.setItem('viewStudent', JSON.stringify(student));
+        // router.push(`/HifzStudents/ViewProfile/${student.id}`);
+        const userData = { id: student.id };
+        const queryParams = new URLSearchParams(userData).toString(); // Convert object to query string
+        router.push(`/MorningStudents/GenerateCard?${queryParams}`);
     };
 
     const handleClassChange = (e) => {
@@ -275,6 +286,7 @@ export default function MorningStudents() {
                                     <th>Status</th>
                                     <th>View</th>
                                     <th>Edit</th>
+                                    <th>ID Card</th>
                                     <th>Delete</th>
                                 </tr>
                             </thead>
@@ -308,6 +320,15 @@ export default function MorningStudents() {
                                                     style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
                                                 >
                                                     ✏️
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <button
+                                                    onClick={() => handleGenerateCard(student)}
+                                                    title="GenerateCard"
+                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                                >
+                                                    🆔
                                                 </button>
                                             </td>
                                             <td>
