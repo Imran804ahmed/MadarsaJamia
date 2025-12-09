@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import styles from './NazraStudents.module.css';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link'
+import SessionGuard from '../components/SessionGuard';
 
 export default function NazraStudents() {
     const router = useRouter();
@@ -194,7 +195,9 @@ export default function NazraStudents() {
     };
 
     return (
-        <>
+        <SessionGuard>
+
+
             {/* Custom Popup */}
             {popupVisible && (
                 <div className={styles.popupOverlay}>
@@ -266,93 +269,93 @@ export default function NazraStudents() {
                 </div>
 
                 {
-                    loading?
-                    
+                    loading ?
+
                         <div className={styles.loader}>
                             <img
-                               src="/portal/1203.gif"
+                                src="/portal/1203.gif"
                                 // src="https://miro.medium.com/v2/resize:fit:1400/0*4Gzjgh9Y7Gu8KEtZ.gif"
                                 alt="Loading..."
                                 style={{ width: '50%', height: '50%' }} // Adjust size as needed
                             />
                         </div>
-:
+                        :
 
-                <table className={styles.table}>
-                    <thead>
-                        <tr>
-                            {/* <th>#</th> */}
-                            <th>Roll No.</th>
-                            <th>Name</th>
-                            <th>Father Name</th>
-                            <th>Class</th>
-                            <th>Phone Numer</th>
-                            <th>Age</th>
-                            <th>Status</th>
-                            <th>View</th>
-                            <th>Edit</th>
-                            <th>ID Card</th>
-                            <th>Delete</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {[...students]  // Create a shallow copy of the students array
-                            .reverse()    // Reverse the copy of the array
-                            .map((student) => (
-                                <tr key={student.id}>
-                                    <td>{student.roll_number}</td>
-                                    <td>{student.std_name}</td>
-                                    <td>{student.std_fname}</td>
-                                    <td>{student.std_class}</td>
-                                    <td>{student.std_fphone}</td>
-                                    <td>{student.std_age}</td>
-                                    <td>{student.std_status == 1 ? 'Active' : 'Inactive'}</td>
-                                    <td>
-                                        <button
-                                            onClick={() => handleView(student)}
-                                            title="View"
-                                            style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                        >
-                                            💼
-                                        </button>
-                                    </td>
-                                    <td>
-                                        <button
-                                            onClick={() => handleEdit(student)}
-                                            title="Edit"
-                                            style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                        >
-                                            ✏️
-                                        </button>
-                                    </td>
-                                    <td>
-                                        <button
-                                            onClick={() => handleGenerateCard(student)}
-                                            title="Delete"
-                                            style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                        >
-                                            🆔
-                                        </button>
-                                    </td>
-                                    <td>
-                                        <button
-                                            onClick={() => handleDelete(student)}
-                                            title="Delete"
-                                            style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                        >
-                                            🗑️
-                                        </button>
-                                    </td>
+                        <table className={styles.table}>
+                            <thead>
+                                <tr>
+                                    {/* <th>#</th> */}
+                                    <th>Roll No.</th>
+                                    <th>Name</th>
+                                    <th>Father Name</th>
+                                    <th>Class</th>
+                                    <th>Phone Numer</th>
+                                    <th>Age</th>
+                                    <th>Status</th>
+                                    <th>View</th>
+                                    <th>Edit</th>
+                                    <th>ID Card</th>
+                                    <th>Delete</th>
                                 </tr>
-                            ))}
+                            </thead>
+                            <tbody>
+                                {[...students]  // Create a shallow copy of the students array
+                                    .reverse()    // Reverse the copy of the array
+                                    .map((student) => (
+                                        <tr key={student.id}>
+                                            <td>{student.roll_number}</td>
+                                            <td>{student.std_name}</td>
+                                            <td>{student.std_fname}</td>
+                                            <td>{student.std_class}</td>
+                                            <td>{student.std_fphone}</td>
+                                            <td>{student.std_age}</td>
+                                            <td>{student.std_status == 1 ? 'Active' : 'Inactive'}</td>
+                                            <td>
+                                                <button
+                                                    onClick={() => handleView(student)}
+                                                    title="View"
+                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                                >
+                                                    💼
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <button
+                                                    onClick={() => handleEdit(student)}
+                                                    title="Edit"
+                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                                >
+                                                    ✏️
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <button
+                                                    onClick={() => handleGenerateCard(student)}
+                                                    title="Delete"
+                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                                >
+                                                    🆔
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <button
+                                                    onClick={() => handleDelete(student)}
+                                                    title="Delete"
+                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                                >
+                                                    🗑️
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
 
-                    </tbody>
-                </table>
+                            </tbody>
+                        </table>
 
-                    }
+                }
 
 
             </div>
-        </>
+        </SessionGuard>
     );
 }
