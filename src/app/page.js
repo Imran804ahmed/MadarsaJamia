@@ -5,8 +5,8 @@ import styles from './LoginPage.module.css';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('imran@jamiaali.com');
-  const [password, setPassword] = useState('Abcd@1234');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 

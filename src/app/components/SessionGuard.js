@@ -69,15 +69,28 @@ export default function SessionGuard({ children }) {
     // While checking session, you can show a loader or nothing
     if (checking) {
         return (
-            <div
-                style={{
-                    minHeight: "100vh",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                }}
-            >
-                Checking session...
+            // <div
+            //     style={{
+            //         minHeight: "100vh",
+            //         display: "flex",
+            //         alignItems: "center",
+            //         justifyContent: "center",
+            //     }}
+            // >
+            //     Checking session...
+            // </div>
+            <div style={{
+                minHeight: "100vh",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+            }}>
+                <img
+                    src="/portal/1203.gif"
+                    // src="https://miro.medium.com/v2/resize:fit:1400/0*4Gzjgh9Y7Gu8KEtZ.gif"
+                    alt="Loading..."
+                    style={{ width: '50%', height: '50%' }} // Adjust size as needed
+                />
             </div>
         );
     }

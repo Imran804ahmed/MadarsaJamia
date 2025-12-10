@@ -45,19 +45,40 @@ function ViewProfile() {
       { name: "subj4", subName: "Aqa'id" },
       { name: "subj5", subName: "Arabic Grammar" }
     ],
+    Rabia: [
+      { name: "subj1", subName: "Tafsir" },
+      { name: "subj2", subName: "Hadith" },
+      { name: "subj3", subName: "Fiqh" },
+      { name: "subj4", subName: "Aqa'id" },
+      { name: "subj5", subName: "Arabic Grammar" }
+    ],
+    Khamisa: [
+      { name: "subj1", subName: "Tafsir" },
+      { name: "subj2", subName: "Hadith" },
+      { name: "subj3", subName: "Fiqh" },
+      { name: "subj4", subName: "Aqa'id" },
+      { name: "subj5", subName: "Arabic Grammar" }
+    ],
     Sadisa: [
-      { name: "std_subj1", placeholder: "Tafsir" },
-      { name: "std_subj2", placeholder: "Hadith" },
-      { name: "std_subj3", placeholder: "Fiqh" },
-      { name: "std_subj4", placeholder: "Aqa'id" },
-      { name: "std_subj5", placeholder: "Arabic Grammar" }
+      { name: "subj1", subName: "Tafsir" },
+      { name: "subj2", subName: "Hadith" },
+      { name: "subj3", subName: "Fiqh" },
+      { name: "subj4", subName: "Aqa'id" },
+      { name: "subj5", subName: "Arabic Grammar" }
+    ],
+    Sabia: [
+      { name: "subj1", subName: "Tafsir" },
+      { name: "subj2", subName: "Hadith" },
+      { name: "subj3", subName: "Fiqh" },
+      { name: "subj4", subName: "Aqa'id" },
+      { name: "subj5", subName: "Arabic Grammar" }
     ],
     Dorah: [
-      { name: "std_subj1", placeholder: "Sahih-al-Bukhari" },
-      { name: "std_subj2", placeholder: "Sahih Muslim" },
-      { name: "std_subj3", placeholder: "Sunan Abu Dawood" },
-      { name: "std_subj4", placeholder: "Tirmidhi" },
-      { name: "std_subj5", placeholder: "Nasai" }
+      { name: "subj1", subName: "Sahih-al-Bukhari" },
+      { name: "subj2", subName: "Sahih Muslim" },
+      { name: "subj3", subName: "Sunan Abu Dawood" },
+      { name: "subj4", subName: "Tirmidhi" },
+      { name: "subj5", subName: "Nasai" }
     ]
   };
 
@@ -71,6 +92,7 @@ function ViewProfile() {
 
     setStudent(parsed);
     console.log("parsed --->", parsed);
+    console.log("parsed.std_class --->", parsed.std_class);
 
     const fetchMarks = async () => {
       try {

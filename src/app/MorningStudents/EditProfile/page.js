@@ -23,6 +23,7 @@ function EditProfile() {
   const id = searchParams.get('id');
   console.log("id---->", id);
 
+  const [previewImage, setPreviewImage] = useState(null);
   const [popupVisible, setPopupVisible] = useState(false);
   const [popupMessage, setPopupMessage] = useState('');
   const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
@@ -32,9 +33,14 @@ function EditProfile() {
     std_name: "",
     std_fname: "",
     std_fphone: '',
+    roll_number: "",
     std_class: "",
     std_status: 1,
     std_age: '',
+    std_resident: '',
+    std_fcnic: '',
+    std_foccupation: '',
+    std_fcurrentaddress: '',
     std_tutorname: "",
     std_sponser: "",
     file: null,
@@ -51,7 +57,10 @@ function EditProfile() {
     std_puntualstatus: "",
     std_condofoutfit: "",
     std_tutorfeedback: "",
-    std_supervisorfeedback: ""
+    std_supervisorfeedback: "",
+    std_picture: "",
+    stdpicture: ""
+
   });
 
   const [students, setStudents] = useState([]);
@@ -98,9 +107,13 @@ function EditProfile() {
                 std_class: foundStudent.std_class || '',
                 std_status: foundStudent.std_status || 1,
                 std_age: foundStudent.std_age || '',
+                std_resident: foundStudent.std_resident || '',
+                std_fcnic: foundStudent.std_fcnic || '',
+                std_foccupation: foundStudent.std_foccupation || '',
+                std_fcurrentaddress: foundStudent.std_fcurrentaddress || '',
                 std_tutorname: foundStudent.std_tutorname || '',
                 std_sponser: foundStudent.std_sponser || '',
-
+                stdpicture: foundStudent.std_picture || '',
 
                 subj1: foundStudentmarks.subj1 || '',
                 subj2: foundStudentmarks.subj2 || '',
@@ -203,44 +216,137 @@ function EditProfile() {
   const subjects = classSubjects[student.std_class] || [];
 
 
+  // const handleChange = async (e) => {
+  //   const { name, value, type, files } = e.target;
+  //   if (type === 'file') {
+  //     const file = files[0];
+
+  //     // Check if file is selected
+  //     if (file) {
+  //       // Log the original file size and type
+  //       console.log('Original file size:', file.size / 1024 / 1024, 'MB');
+  //       console.log('Original file type:', file.type);
+  //       console.log('file--->:', file);
+
+  //       // Compress the image before setting it in formData
+  //       try {
+  //         const options = {
+  //           maxSizeMB: 1, // Set the max file size
+  //           maxWidthOrHeight: 1024, // Set the max width or height
+  //           useWebWorker: true, // Use web worker for compression
+  //         };
+  //         const compressedFile = await imageCompression(file, options);
+
+  //         // Log the compressed file size and type
+  //         console.log('Compressed file size:', compressedFile.size / 1024 / 1024, 'MB');
+
+  //         // Create a new File with the original name and MIME type
+  //         const fileName = `${Date.now()}.${file.name.split('.').pop()}`; // Generate unique file name
+  //         const finalFile = new File([compressedFile], fileName, { type: compressedFile.type });
+
+  //         // Set the compressed file in the formData
+  //         setFormData({ ...formData, [name]: finalFile });
+  //       } catch (error) {
+  //         console.error('Error while compressing image:', error);
+  //       }
+  //     }
+  //   } else {
+  //     setFormData({ ...formData, [name]: value });
+  //   }
+  // };
+
+  // handler
   const handleChange = async (e) => {
     const { name, value, type, files } = e.target;
-    if (type === 'file') {
-      const file = files[0];
 
-      // Check if file is selected
-      if (file) {
-        // Log the original file size and type
-        console.log('Original file size:', file.size / 1024 / 1024, 'MB');
-        console.log('Original file type:', file.type);
-        console.log('file--->:', file);
+    // 🔹 Non-file fields
+    if (type !== "file") {
+      setFormData(prev => ({ ...prev, [name]: value }));
+      return;
+    }
 
-        // Compress the image before setting it in formData
-        try {
-          const options = {
-            maxSizeMB: 1, // Set the max file size
-            maxWidthOrHeight: 1024, // Set the max width or height
-            useWebWorker: true, // Use web worker for compression
-          };
-          const compressedFile = await imageCompression(file, options);
+    // 🔹 File fields
+    // If user cancels dialog or clears input
+    if (!files || files.length === 0) {
+      console.log("User cancelled file selection or cleared the file input");
+      setPreviewImage(null)
+      console.log("formData.std_picture1---->", formData.std_picture)
+      formData.std_picture = prevImg
+      console.log("formData.std_picture2---->", formData.std_picture)
+      return;
+    }
 
-          // Log the compressed file size and type
-          console.log('Compressed file size:', compressedFile.size / 1024 / 1024, 'MB');
+    const file = files[0];
 
-          // Create a new File with the original name and MIME type
-          const fileName = `${Date.now()}.${file.name.split('.').pop()}`; // Generate unique file name
-          const finalFile = new File([compressedFile], fileName, { type: compressedFile.type });
+    // Extra safety
+    if (!file) {
+      console.log("No file selected");
+      return;
+    }
 
-          // Set the compressed file in the formData
-          setFormData({ ...formData, [name]: finalFile });
-        } catch (error) {
-          console.error('Error while compressing image:', error);
-        }
-      }
-    } else {
-      setFormData({ ...formData, [name]: value });
+    // Extra safety: block anything that isn't an image (covers drag/drop or spoofed extensions)
+    if (!file.type || !file.type.startsWith("image/")) {
+      alert("Only image files are allowed.");
+      e.target.value = ""; // clear invalid selection
+      return;
+    }
+
+    console.log("URL.createObjectURL(file)--->", URL.createObjectURL(file));
+    setPreviewImage(URL.createObjectURL(file));
+
+    // Optional: allow-list specific types (tighten if needed)
+    const allowed = new Set([
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "image/heic",
+      "image/heif",
+      "image/bmp",
+      "image/svg+xml" // remove if you don't want SVGs
+    ]);
+    if (!allowed.has(file.type)) {
+      alert("This image format is not supported.");
+      e.target.value = "";
+      return;
+    }
+
+    console.log("Original size:", (file.size / 1024 / 1024).toFixed(2), "MB");
+    console.log("Original type:", file.type);
+
+    try {
+      // Optional pre-check: skip compression for tiny files (<300KB)
+      const shouldCompress = file.size > 300 * 1024;
+
+      const options = {
+        maxSizeMB: 1,               // target size
+        maxWidthOrHeight: 1024,     // target dimensions
+        useWebWorker: true,
+      };
+
+      const processed = shouldCompress
+        ? await imageCompression(file, options)
+        : file;
+
+      console.log(
+        "Final size:",
+        (processed.size / 1024 / 1024).toFixed(2),
+        "MB"
+      );
+
+      // Keep original extension; generate unique name
+      const ext = file.name.split(".").pop() || "jpg";
+      const fileName = `${Date.now()}.${ext}`;
+      const finalFile = new File([processed], fileName, { type: processed.type });
+
+      setFormData(prev => ({ ...prev, [name]: finalFile }));
+    } catch (err) {
+      console.error("Image processing failed:", err);
+      alert("Failed to process image. Please try a different file.");
+      e.target.value = "";
     }
   };
+
 
   const handleStudentDetailsSubmit = async (e) => {
     e.preventDefault();
@@ -273,7 +379,7 @@ function EditProfile() {
         setPopupVisible(true);
         setTimeout(() => {
           setPopupVisible(false);
-          // router.back();
+          router.back();
         }, 2000);
       } else {
         throw new Error('Failed to submit form');
@@ -354,15 +460,80 @@ function EditProfile() {
         </div>
       )}
       <h1 className={styles.heading}>{'Edit Student Profile'}</h1>
+
       <form className={styles.container}>
 
-        <div className={styles.hdWithbtn}>
-          <h2 className={styles.sectionTitleTop}>Student Details</h2>
-          <div className={styles.stdDetailsbtn}>
-            <button type="submit" className={styles.submitButton} onClick={handleStudentDetailsSubmit}>Update Student Details</button>
+        {/* <div style={{ display: "flex", alignItems: 'flex-end' }}> */}
+
+        {/* <div style={{ display: "flex", alignItems: 'flex-end' }}>
+          <div style={{ width: '100%',   display: "flex",alignItems: 'flex-end', justifyContent:'space-between' }}>
+
+            <h2 className={styles.sectionTitle}>Student Personal Details</h2>
+          <button  type="submit" className={styles.submitButton} onClick={handleStudentDetailsSubmit}>Update Student Details</button>
           </div>
+
+          <img
+            src={
+              previewImage
+                ? previewImage
+                : formData.stdpicture
+                  ? `/portal${formData.stdpicture}`
+                  : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
+            }
+            alt="Preview"
+            style={{
+              width: 120,
+              height: 130,
+              objectFit: 'cover',
+              border: '3px solid #2980b9',
+              borderRadius: '10px',
+              marginLeft: 10
+            }}
+          />
+        </div> */}
+        <div style={{ display: 'flex', width: '100%', alignItems: 'flex-end' }}>
+
+          <div className={styles.hdWithbtn}>
+            <h2 className={styles.sectionTitleTop}>Student Details</h2>
+            <div className={styles.stdDetailsbtn}>
+              <button type="submit" className={styles.submitButton} onClick={handleStudentDetailsSubmit}>Update Student Details</button>
+            </div>
+
+          </div>
+          <img
+            src={
+              previewImage
+                ? previewImage
+                : formData.stdpicture
+                  ? `/portal${formData.stdpicture}`
+                  : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
+            }
+            alt="Preview"
+            style={{
+              width: 120,
+              height: 130,
+              objectFit: 'cover',
+              border: '3px solid #2980b9',
+              borderRadius: '10px',
+              marginLeft: 10
+            }}
+          />
         </div>
+
         <div className={styles.formGrid}>
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="roll_number" className={styles.InputLabel}>Student Roll Number:</label>
+            <input
+              type="text"
+              className={styles.InputField}
+              placeholder="Student Roll Number"
+              name="roll_number"
+              value={formData.roll_number}
+              onChange={handleChange}
+              disabled
+            />
+          </div>
 
           <div className={styles.DevInputField}>
             <label htmlFor="std_name" className={styles.InputLabel}>Student Name:</label>
@@ -445,6 +616,58 @@ function EditProfile() {
               ))}
             </select>
           </div>
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_resident" className={styles.InputLabel}>Resident Status:</label>
+            <select
+              className={styles.InputField}
+              name="std_resident"
+              value={formData.std_resident}
+              onChange={handleChange}
+            >
+              <option value=" ">Select</option>
+              <option value="Resident">Resident</option>
+              <option value="Non-Resident">Non-Resident</option>
+            </select>
+          </div>
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_fcnic" className={styles.InputLabel}>Father's CNIC:</label>
+            <input
+              type="text"
+              className={styles.InputField}
+              placeholder="(e.g. 42101-1234567-1)"
+              name="std_fcnic"
+              value={formData.std_fcnic}
+              onChange={handleChange}
+            />
+          </div>
+
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_foccupation" className={styles.InputLabel}>Father Occupation:</label>
+            <input
+              type="text"
+              placeholder="Father Occupation"
+              className={styles.InputField}
+              name="std_foccupation"
+              value={formData.std_foccupation}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_fcurrentaddress" className={styles.InputLabel}>Current House Address:</label>
+            <input
+              type="text"
+              placeholder="Current House Address"
+              className={styles.InputField}
+              name="std_fcurrentaddress"
+              value={formData.std_fcurrentaddress}
+              onChange={handleChange}
+            />
+          </div>
+
 
           <div className={styles.DevInputField}>
             <label htmlFor="std_tutorname" className={styles.InputLabel}>Name of Tutor:</label>

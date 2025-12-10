@@ -72,7 +72,8 @@ export default function DashboardPage() {
         // document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
 
         // Redirect to login page
-        router.push('/');
+        localStorage.clear();
+        router.push("/");
     };
 
 

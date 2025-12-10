@@ -39,6 +39,7 @@ function EditProfile() {
 
   const [formType, setFormType] = useState('Nazra'); // Default form type
   const [formData, setFormData] = useState({
+    roll_number: "",
     std_name: "",
     std_fname: "",
     std_fphone: '',
@@ -421,8 +422,7 @@ function EditProfile() {
 
             <h2 className={styles.sectionTitle}>Student Personal Details</h2>
           </div>
-
-
+          
           {/* Profile picture */}
           <img
             src={
@@ -445,6 +445,20 @@ function EditProfile() {
         </div>
 
         <div className={styles.formGrid}>
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="roll_number" className={styles.InputLabel}>Student Roll Number:</label>
+            <input
+              type="text"
+              className={styles.InputField}
+              placeholder="Student Roll Number"
+              name="roll_number"
+              value={formData.roll_number}
+              onChange={handleChange}
+              disabled
+            />
+          </div>
+
           <div className={styles.DevInputField}>
             <label htmlFor="std_name" className={styles.InputLabel}>Student Name:</label>
             <input

@@ -239,7 +239,7 @@ export default function EditProfile({ params }) {
       )}
 
       {/* <h1 className={styles.heading}>{id === 'Newstd' ? 'Add New Student Profile' : 'Edit Student Profile'}</h1> */}
-      <h1 className={styles.heading}>{'Add Student'}</h1>
+      <h1 className={styles.heading}>Add Student</h1>
       <form className={styles.container} onSubmit={handleSubmit}>
         {/* <h2 className={styles.sectionTitle}>Student Details</h2> */}
 
@@ -265,6 +265,7 @@ export default function EditProfile({ params }) {
             }}
           />
         </div>
+
         <div className={styles.formGrid}>
 
           <div className={styles.DevInputField}>
