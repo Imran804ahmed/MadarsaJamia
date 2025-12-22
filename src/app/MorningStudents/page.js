@@ -2,6 +2,8 @@
 import { useState, useEffect } from 'react';
 import styles from './MorningStudents.module.css';
 import { useRouter } from 'next/navigation';
+import SessionGuard from '../components/SessionGuard';
+import { ShowMornPageTo } from '../utils/constants'
 
 export default function MorningStudents() {
     const router = useRouter();
@@ -176,7 +178,9 @@ export default function MorningStudents() {
 
 
     return (
-        <>
+        <SessionGuard
+            userRoll={ShowMornPageTo}
+        >
             {popupVisible && (
                 <div className={styles.popupOverlay}>
                     <div className={`${styles.popupBox} ${popupType === 'error' ? styles.errorBox : styles.successBox}`}>
@@ -346,6 +350,6 @@ export default function MorningStudents() {
                         </table>
                 }
             </div>
-        </>
+        </SessionGuard>
     );
 }

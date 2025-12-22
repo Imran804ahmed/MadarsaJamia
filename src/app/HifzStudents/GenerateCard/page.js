@@ -3,6 +3,8 @@ import { useParams } from 'next/navigation';
 import styles from './GenerateCard.module.css';
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import SessionGuard from '../../components/SessionGuard';
+import { ShowHifzPageTo } from '../../utils/constants';
 
 export default function GenerateCardLayout() {
   return (
@@ -246,6 +248,9 @@ function GenerateCard() {
   };
 
   return (
+     <SessionGuard
+          userRoll={ShowHifzPageTo}
+        >
     <Suspense>
       {/* Custom Popup */}
       {popupVisible && (
@@ -552,6 +557,7 @@ function GenerateCard() {
         }
       </div>
     </Suspense>
+    </SessionGuard>
   );
 }
 

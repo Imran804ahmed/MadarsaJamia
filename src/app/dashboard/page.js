@@ -62,6 +62,11 @@ export default function DashboardPage() {
         e.preventDefault();
         router.push('/MorningStudents');
     };
+    const GotoFinances = (e) => {
+        e.preventDefault();
+        router.push('/Finances/GenerateReceipt');
+        // router.push('/Finances');
+    };
 
     const handleLogout = () => {
         // Remove tokens or user info
@@ -274,6 +279,16 @@ export default function DashboardPage() {
                                 borderBottom: "5px solid rgba(240, 131, 41, 0.94)",
                             }}></div>
                             <p className={styles.cardTitle} style={{ color: 'rgba(240, 131, 41, 0.94)' }}>Teachers</p>
+                        </div>
+
+                        <div className={styles.card} onClick={GotoFinances}>
+                            <div className={styles.cardImage} style={{
+                                backgroundImage: "url(https://clipart-library.com/image_gallery2/Finance-PNG-File.png)",
+                                backgroundSize: "50%",
+                                backgroundRepeat: 'no-repeat',
+                                borderBottom: "5px solid rgba(240, 131, 41, 0.94)",
+                            }}></div>
+                            <p className={styles.cardTitle} style={{ color: 'rgba(240, 131, 41, 0.94)' }}>Finances</p>
                         </div>
 
 

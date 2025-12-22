@@ -27,7 +27,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   basePath: '/portal',          // important for jamiaali.com/portal
-  output: 'standalone',           // creates a self-contained server bundle
+  output: 'standalone',
+  reactStrictMode: false,           // creates a self-contained server bundle
   // assetPrefix is usually NOT needed if basePath is set
   generateBuildId: async () => {
     return 'build-' + Date.now(); // Unique build ID based on timestamp

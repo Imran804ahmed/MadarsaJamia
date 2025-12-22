@@ -64,7 +64,7 @@ function ViewProfile() {
     <>
       <div id="marksheet" style={containerStyle}>
         <img
-          src="/FormTopImg.svg"
+          src="/FormTopImg-01.svg"
           alt="Form Top"
           style={{ width: '100%', height: 'auto' }}
         />

@@ -5,6 +5,7 @@ import { useState } from 'react';
 // import { useParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import imageCompression from 'browser-image-compression'; // Import the library
+import SessionGuard from '../../components/SessionGuard';
 
 export default function EditProfile({ params }) {
   const router = useRouter();
@@ -226,7 +227,10 @@ export default function EditProfile({ params }) {
 
 
   return (
-    <>
+    <SessionGuard
+      userRoll={'admin'}
+      // userRoll={ShowHifzPageTo}
+    >
       {/* Custom Popup */}
       {popupVisible && (
         <div className={styles.popupOverlay}>
@@ -501,6 +505,6 @@ export default function EditProfile({ params }) {
           </button>
         </div>
       </form>
-    </>
+    </SessionGuard>
   );
 }

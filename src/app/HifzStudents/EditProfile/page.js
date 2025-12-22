@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react'
 import imageCompression from 'browser-image-compression'; // Import the library
+import SessionGuard from '../../components/SessionGuard';
+import { ShowHifzPageTo } from '../../utils/constants';
 
 
 export default function EditProfileLayout() {
@@ -402,112 +404,117 @@ function EditProfile() {
 
 
   return (
-    <Suspense>
+    <SessionGuard
+      userRoll={ShowHifzPageTo}
+    >
 
-      {/* Custom Popup */}
-      {popupVisible && (
-        <div className={styles.popupOverlay}>
-          <div className={`${styles.popupBox} ${popupType === 'error' ? styles.errorBox : styles.successBox}`}>
-            {popupType === 'success' && <div className={styles.icon}>✅</div>}
-            {popupType === 'error' && <div className={styles.icon}>❌</div>}
-            <p>{popupMessage}</p>
+
+      <Suspense>
+
+        {/* Custom Popup */}
+        {popupVisible && (
+          <div className={styles.popupOverlay}>
+            <div className={`${styles.popupBox} ${popupType === 'error' ? styles.errorBox : styles.successBox}`}>
+              {popupType === 'success' && <div className={styles.icon}>✅</div>}
+              {popupType === 'error' && <div className={styles.icon}>❌</div>}
+              <p>{popupMessage}</p>
+            </div>
           </div>
-        </div>
-      )}
-      <h1 className={styles.heading}>{'Edit Student Profile'}</h1>
-      <form className={styles.container} onSubmit={handleSubmit}>
+        )}
+        <h1 className={styles.heading}>{'Edit Student Profile'}</h1>
+        <form className={styles.container} onSubmit={handleSubmit}>
 
-        <div style={{ display: "flex", alignItems: 'flex-end' }}>
-          <div style={{ width: '100%' }}>
+          <div style={{ display: "flex", alignItems: 'flex-end' }}>
+            <div style={{ width: '100%' }}>
 
-            <h2 className={styles.sectionTitle}>Student Personal Details</h2>
-          </div>
-          
-          {/* Profile picture */}
-          <img
-            src={
-              previewImage
-                ? previewImage
-                : formData.stdpicture
-                  ? `/portal${formData.stdpicture}`
-                  : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
-            }
-            alt="Preview"
-            style={{
-              width: 120,
-              height: 130,
-              objectFit: 'cover',
-              border: '3px solid #2980b9',
-              borderRadius: '10px',
-              marginLeft: 10
-            }}
-          />
-        </div>
+              <h2 className={styles.sectionTitle}>Student Personal Details</h2>
+            </div>
 
-        <div className={styles.formGrid}>
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="roll_number" className={styles.InputLabel}>Student Roll Number:</label>
-            <input
-              type="text"
-              className={styles.InputField}
-              placeholder="Student Roll Number"
-              name="roll_number"
-              value={formData.roll_number}
-              onChange={handleChange}
-              disabled
+            {/* Profile picture */}
+            <img
+              src={
+                previewImage
+                  ? previewImage
+                  : formData.stdpicture
+                    ? `/portal${formData.stdpicture}`
+                    : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
+              }
+              alt="Preview"
+              style={{
+                width: 120,
+                height: 130,
+                objectFit: 'cover',
+                border: '3px solid #2980b9',
+                borderRadius: '10px',
+                marginLeft: 10
+              }}
             />
           </div>
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_name" className={styles.InputLabel}>Student Name:</label>
-            <input
-              type="text"
-              className={styles.InputField}
-              placeholder="Student Name"
-              name="std_name"
-              value={formData.std_name}
-              onChange={handleChange}
-            />
-          </div>
+          <div className={styles.formGrid}>
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_fname" className={styles.InputLabel}>Student Father Name:</label>
-            <input
-              type="text"
-              className={styles.InputField}
-              placeholder="Student Father Name"
-              name="std_fname"
-              value={formData.std_fname}
-              onChange={handleChange}
-            />
-          </div>
+            <div className={styles.DevInputField}>
+              <label htmlFor="roll_number" className={styles.InputLabel}>Student Roll Number:</label>
+              <input
+                type="text"
+                className={styles.InputField}
+                placeholder="Student Roll Number"
+                name="roll_number"
+                value={formData.roll_number}
+                onChange={handleChange}
+                disabled
+              />
+            </div>
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_fphone" className={styles.InputLabel}>Phone Number:</label>
-            <input
-              type="number"
-              className={styles.InputField}
-              placeholder="Phone Number"
-              name="std_fphone"
-              value={formData.std_fphone}
-              onChange={handleChange}
-            />
-          </div>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_name" className={styles.InputLabel}>Student Name:</label>
+              <input
+                type="text"
+                className={styles.InputField}
+                placeholder="Student Name"
+                name="std_name"
+                value={formData.std_name}
+                onChange={handleChange}
+              />
+            </div>
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_em_phone" className={styles.InputLabel}>Emergency Contact Number:</label>
-            <input
-              type="number"
-              className={styles.InputField}
-              placeholder="Emergency Contact Number"
-              name="std_em_phone"
-              value={formData.std_em_phone}
-              onChange={handleChange}
-            />
-          </div>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_fname" className={styles.InputLabel}>Student Father Name:</label>
+              <input
+                type="text"
+                className={styles.InputField}
+                placeholder="Student Father Name"
+                name="std_fname"
+                value={formData.std_fname}
+                onChange={handleChange}
+              />
+            </div>
 
-          {/* <div className={styles.DevInputField}>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_fphone" className={styles.InputLabel}>Phone Number:</label>
+              <input
+                type="number"
+                className={styles.InputField}
+                placeholder="Phone Number"
+                name="std_fphone"
+                value={formData.std_fphone}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_em_phone" className={styles.InputLabel}>Emergency Contact Number:</label>
+              <input
+                type="number"
+                className={styles.InputField}
+                placeholder="Emergency Contact Number"
+                name="std_em_phone"
+                value={formData.std_em_phone}
+                onChange={handleChange}
+              />
+            </div>
+
+            {/* <div className={styles.DevInputField}>
             <label htmlFor="std_class" className={styles.InputLabel}>Class:</label>
             <input
               type="text"
@@ -520,7 +527,7 @@ function EditProfile() {
           </div> */}
 
 
-          {/* <div className={styles.DevInputField}>
+            {/* <div className={styles.DevInputField}>
             <label htmlFor="std_age" className={styles.InputLabel}>Age:</label>
             <input
               type="text"
@@ -532,78 +539,78 @@ function EditProfile() {
             />
           </div> */}
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_age" className={styles.InputLabel}>
-              Student Age:
-            </label>
-            <select
-              className={styles.InputField}
-              name="std_age"
-              value={formData.std_age}
-              onChange={handleChange}
-            >
-              <option value=" ">Select</option>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_age" className={styles.InputLabel}>
+                Student Age:
+              </label>
+              <select
+                className={styles.InputField}
+                name="std_age"
+                value={formData.std_age}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
 
-              {/* Generate numbers 0 to 30 */}
-              {[...Array(30).keys()].map((i) => (
-                <option key={i + 1} value={i + 1}>
-                  {i + 1}
-                </option>
-              ))}
-            </select>
-          </div>
+                {/* Generate numbers 0 to 30 */}
+                {[...Array(30).keys()].map((i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_resident" className={styles.InputLabel}>Resident Status:</label>
-            <select
-              className={styles.InputField}
-              name="std_resident"
-              value={formData.std_resident}
-              onChange={handleChange}
-            >
-              <option value=" ">Select</option>
-              <option value="Resident">Resident</option>
-              <option value="Non-Resident">Non-Resident</option>
-            </select>
-          </div>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_resident" className={styles.InputLabel}>Resident Status:</label>
+              <select
+                className={styles.InputField}
+                name="std_resident"
+                value={formData.std_resident}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
+                <option value="Resident">Resident</option>
+                <option value="Non-Resident">Non-Resident</option>
+              </select>
+            </div>
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_fcnic" className={styles.InputLabel}>Father's CNIC:</label>
-            <input
-              type="text"
-              className={styles.InputField}
-              placeholder="(e.g. 42101-1234567-1)"
-              name="std_fcnic"
-              value={formData.std_fcnic}
-              onChange={handleChange}
-            />
-          </div>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_fcnic" className={styles.InputLabel}>Father's CNIC:</label>
+              <input
+                type="text"
+                className={styles.InputField}
+                placeholder="(e.g. 42101-1234567-1)"
+                name="std_fcnic"
+                value={formData.std_fcnic}
+                onChange={handleChange}
+              />
+            </div>
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_foccupation" className={styles.InputLabel}>Father Occupation:</label>
-            <input
-              type="text"
-              placeholder="Father Occupation"
-              className={styles.InputField}
-              name="std_foccupation"
-              value={formData.std_foccupation}
-              onChange={handleChange}
-            />
-          </div>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_foccupation" className={styles.InputLabel}>Father Occupation:</label>
+              <input
+                type="text"
+                placeholder="Father Occupation"
+                className={styles.InputField}
+                name="std_foccupation"
+                value={formData.std_foccupation}
+                onChange={handleChange}
+              />
+            </div>
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_fcurrentaddress" className={styles.InputLabel}>Current House Address:</label>
-            <input
-              type="text"
-              placeholder="Current House Address"
-              className={styles.InputField}
-              name="std_fcurrentaddress"
-              value={formData.std_fcurrentaddress}
-              onChange={handleChange}
-            />
-          </div>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_fcurrentaddress" className={styles.InputLabel}>Current House Address:</label>
+              <input
+                type="text"
+                placeholder="Current House Address"
+                className={styles.InputField}
+                name="std_fcurrentaddress"
+                value={formData.std_fcurrentaddress}
+                onChange={handleChange}
+              />
+            </div>
 
-          {/* <div className={styles.DevInputField}>
+            {/* <div className={styles.DevInputField}>
             <label htmlFor="std_tutorname" className={styles.InputLabel}>Name of Tutor:</label>
             <input
               type="text"
@@ -615,68 +622,68 @@ function EditProfile() {
             />
           </div> */}
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_tutorname" className={styles.InputLabel}>Name of Tutor:</label>
-            <select
-              className={styles.InputField}
-              name="std_tutorname"
-              value={formData.std_tutorname}
-              onChange={handleChange}
-            >
-              <option value=" ">Select Name of Tutor</option>
-              <option value="Qari Jabir">Qari Jabir</option>
-              <option value="Qari Shahnawaz">Qari Shahnawaz</option>
-            </select>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_tutorname" className={styles.InputLabel}>Name of Tutor:</label>
+              <select
+                className={styles.InputField}
+                name="std_tutorname"
+                value={formData.std_tutorname}
+                onChange={handleChange}
+              >
+                <option value=" ">Select Name of Tutor</option>
+                <option value="Qari Jabir">Qari Jabir</option>
+                <option value="Qari Shahnawaz">Qari Shahnawaz</option>
+              </select>
+            </div>
+
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_sponser" className={styles.InputLabel}>Name of Sponsor:</label>
+              <input
+                type="text"
+                className={styles.InputField}
+                placeholder="Name of Sponsor"
+                name="std_sponser"
+                value={formData.std_sponser}
+                onChange={handleChange}
+              />
+            </div>
+
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_picture" className={styles.InputLabel}>Upload Profile Picture:</label>
+              <input
+                type="file"
+                className={styles.InputField}
+                name="std_picture"
+                accept="image/*"
+                onChange={handleChange}
+              />
+
+            </div>
           </div>
 
+          <h2 className={styles.sectionTitle}>Student Educational Details</h2>
+          <div className={styles.formGrid}>
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_sponser" className={styles.InputLabel}>Name of Sponsor:</label>
-            <input
-              type="text"
-              className={styles.InputField}
-              placeholder="Name of Sponsor"
-              name="std_sponser"
-              value={formData.std_sponser}
-              onChange={handleChange}
-            />
-          </div>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_flom" className={styles.InputLabel}>First Lesson of Month (Surah):</label>
+              <select
+                className={styles.InputField}
+                name="std_flom"
+                value={formData.std_flom}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
 
+                {/* Adding Surah names dynamically */}
+                {surahNames.map((surah, index) => (
+                  <option key={index} value={surah}>{surah}</option>
+                ))}
+              </select>
+            </div>
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_picture" className={styles.InputLabel}>Upload Profile Picture:</label>
-            <input
-              type="file"
-              className={styles.InputField}
-              name="std_picture"
-              accept="image/*"
-              onChange={handleChange}
-            />
-
-          </div>
-        </div>
-
-        <h2 className={styles.sectionTitle}>Student Educational Details</h2>
-        <div className={styles.formGrid}>
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_flom" className={styles.InputLabel}>First Lesson of Month (Surah):</label>
-            <select
-              className={styles.InputField}
-              name="std_flom"
-              value={formData.std_flom}
-              onChange={handleChange}
-            >
-              <option value=" ">Select</option>
-
-              {/* Adding Surah names dynamically */}
-              {surahNames.map((surah, index) => (
-                <option key={index} value={surah}>{surah}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* <div className={styles.DevInputField}>
+            {/* <div className={styles.DevInputField}>
             <label htmlFor="std_flom" className={styles.InputLabel}>First Lesson of Month (Surah):</label>
             <input
               type="text"
@@ -687,28 +694,28 @@ function EditProfile() {
               onChange={handleChange}
             />
           </div> */}
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_floj" className={styles.InputLabel}>
-              First Lesson of Month (Juz):
-            </label>
-            <select
-              className={styles.InputField}
-              name="std_floj"
-              value={formData.std_floj}
-              onChange={handleChange}
-            >
-              <option value=" ">Select</option>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_floj" className={styles.InputLabel}>
+                First Lesson of Month (Juz):
+              </label>
+              <select
+                className={styles.InputField}
+                name="std_floj"
+                value={formData.std_floj}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
 
-              {/* Generate numbers 0 to 30 */}
-              {[...Array(30).keys()].map((i) => (
-                <option key={i + 1} value={i + 1}>
-                  {i + 1}
-                </option>
-              ))}
-            </select>
-          </div>
+                {/* Generate numbers 0 to 30 */}
+                {[...Array(30).keys()].map((i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          {/* <div className={styles.DevInputField}>
+            {/* <div className={styles.DevInputField}>
             <label htmlFor="std_floj" className={styles.InputLabel}>First Lesson of Month (Juz):</label>
             <input
               type="text"
@@ -721,28 +728,28 @@ function EditProfile() {
           </div> */}
 
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_flov" className={styles.InputLabel}>
-              First Lesson of Month (Verse):
-            </label>
-            <select
-              className={styles.InputField}
-              name="std_flov"
-              value={formData.std_flov}
-              onChange={handleChange}
-            >
-              <option value=" ">Select</option>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_flov" className={styles.InputLabel}>
+                First Lesson of Month (Verse):
+              </label>
+              <select
+                className={styles.InputField}
+                name="std_flov"
+                value={formData.std_flov}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
 
-              {/* Generate numbers 0 to 30 */}
-              {[...Array(300).keys()].map((i) => (
-                <option key={i + 1} value={i + 1}>
-                  {i + 1}
-                </option>
-              ))}
-            </select>
-          </div>
+                {/* Generate numbers 0 to 30 */}
+                {[...Array(300).keys()].map((i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          {/* <div className={styles.DevInputField}>
+            {/* <div className={styles.DevInputField}>
             <label htmlFor="std_flov" className={styles.InputLabel}>First Lesson of Month (Verse):</label>
             <input
               type="text"
@@ -754,9 +761,9 @@ function EditProfile() {
             />
           </div> */}
 
-          {/* <br /> */}
+            {/* <br /> */}
 
-          {/* <div className={styles.DevInputField}>
+            {/* <div className={styles.DevInputField}>
             <label htmlFor="std_llom" className={styles.InputLabel}>Last Lesson of Month (Surah):</label>
             <input
               type="text"
@@ -768,25 +775,25 @@ function EditProfile() {
             />
           </div> */}
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_llom" className={styles.InputLabel}>Last Lesson of Month (Surah):</label>
-            <select
-              className={styles.InputField}
-              name="std_llom"
-              value={formData.std_llom}
-              onChange={handleChange}
-            >
-              <option value=" ">Select</option>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_llom" className={styles.InputLabel}>Last Lesson of Month (Surah):</label>
+              <select
+                className={styles.InputField}
+                name="std_llom"
+                value={formData.std_llom}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
 
-              {/* Adding Surah names dynamically */}
-              {surahNames.map((surah, index) => (
-                <option key={index} value={surah}>{surah}</option>
-              ))}
-            </select>
-          </div>
+                {/* Adding Surah names dynamically */}
+                {surahNames.map((surah, index) => (
+                  <option key={index} value={surah}>{surah}</option>
+                ))}
+              </select>
+            </div>
 
 
-          {/* <div className={styles.DevInputField}>
+            {/* <div className={styles.DevInputField}>
             <label htmlFor="std_lloj" className={styles.InputLabel}>Last Lesson of Month (Juz):</label>
             <input
               type="text"
@@ -798,29 +805,29 @@ function EditProfile() {
             />
           </div> */}
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_lloj" className={styles.InputLabel}>
-              Last Lesson of Month (Juz):
-            </label>
-            <select
-              className={styles.InputField}
-              name="std_lloj"
-              value={formData.std_lloj}
-              onChange={handleChange}
-            >
-              <option value=" ">Select</option>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_lloj" className={styles.InputLabel}>
+                Last Lesson of Month (Juz):
+              </label>
+              <select
+                className={styles.InputField}
+                name="std_lloj"
+                value={formData.std_lloj}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
 
-              {/* Generate numbers 0 to 30 */}
-              {[...Array(30).keys()].map((i) => (
-                <option key={i + 1} value={i + 1}>
-                  {i + 1}
-                </option>
-              ))}
-            </select>
-          </div>
+                {/* Generate numbers 0 to 30 */}
+                {[...Array(30).keys()].map((i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </div>
 
 
-          {/* <div className={styles.DevInputField}>
+            {/* <div className={styles.DevInputField}>
             <label htmlFor="std_llov" className={styles.InputLabel}>Last Lesson of Month (Verse):</label>
             <input
               type="text"
@@ -831,30 +838,30 @@ function EditProfile() {
               onChange={handleChange}
             />
           </div> */}
-          {/* <br /> */}
+            {/* <br /> */}
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_llov" className={styles.InputLabel}>
-              Last Lesson of Month (Verse):
-            </label>
-            <select
-              className={styles.InputField}
-              name="std_llov"
-              value={formData.std_llov}
-              onChange={handleChange}
-            >
-              <option value=" ">Select</option>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_llov" className={styles.InputLabel}>
+                Last Lesson of Month (Verse):
+              </label>
+              <select
+                className={styles.InputField}
+                name="std_llov"
+                value={formData.std_llov}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
 
-              {/* Generate numbers 0 to 30 */}
-              {[...Array(300).keys()].map((i) => (
-                <option key={i + 1} value={i + 1}>
-                  {i + 1}
-                </option>
-              ))}
-            </select>
-          </div>
+                {/* Generate numbers 0 to 30 */}
+                {[...Array(300).keys()].map((i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          {/* <div className={styles.DevInputField}>
+            {/* <div className={styles.DevInputField}>
             <label htmlFor="std_llov" className={styles.InputLabel}>Total days of Education:</label>
             <input
               type="text"
@@ -866,28 +873,28 @@ function EditProfile() {
             />
           </div> */}
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_daysofeducation" className={styles.InputLabel}>
-              Total days of Education:
-            </label>
-            <select
-              className={styles.InputField}
-              name="std_daysofeducation"
-              value={formData.std_daysofeducation}
-              onChange={handleChange}
-            >
-              <option value=" ">Select</option>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_daysofeducation" className={styles.InputLabel}>
+                Total days of Education:
+              </label>
+              <select
+                className={styles.InputField}
+                name="std_daysofeducation"
+                value={formData.std_daysofeducation}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
 
-              {/* Generate numbers 0 to 30 */}
-              {[...Array(30).keys()].map((i) => (
-                <option key={i + 1} value={i + 1}>
-                  {i + 1}
-                </option>
-              ))}
-            </select>
-          </div>
+                {/* Generate numbers 0 to 30 */}
+                {[...Array(30).keys()].map((i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          {/* <div className={styles.DevInputField}>
+            {/* <div className={styles.DevInputField}>
             <label htmlFor="std_daysofleave" className={styles.InputLabel}>Total days of Leave:</label>
             <input
               type="text"
@@ -900,29 +907,29 @@ function EditProfile() {
           </div> */}
 
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_daysofleave" className={styles.InputLabel}>
-              Total days of Leave:
-            </label>
-            <select
-              className={styles.InputField}
-              name="std_daysofleave"
-              value={formData.std_daysofleave}
-              onChange={handleChange}
-            >
-              <option value=" ">Select</option>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_daysofleave" className={styles.InputLabel}>
+                Total days of Leave:
+              </label>
+              <select
+                className={styles.InputField}
+                name="std_daysofleave"
+                value={formData.std_daysofleave}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
 
-              {/* Generate numbers 0 to 30 */}
-              {[...Array(30).keys()].map((i) => (
-                <option key={i + 1} value={i + 1}>
-                  {i + 1}
-                </option>
-              ))}
-            </select>
-          </div>
+                {/* Generate numbers 0 to 30 */}
+                {[...Array(30).keys()].map((i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </div>
 
 
-          {/* <div className={styles.DevInputField}>
+            {/* <div className={styles.DevInputField}>
             <label htmlFor="std_dayofabsence" className={styles.InputLabel}>Total days of Absent:</label>
             <input
               type="text"
@@ -934,28 +941,28 @@ function EditProfile() {
             />
           </div> */}
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_dayofabsence" className={styles.InputLabel}>
-              Total days of Absent:
-            </label>
-            <select
-              className={styles.InputField}
-              name="std_dayofabsence"
-              value={formData.std_dayofabsence}
-              onChange={handleChange}
-            >
-              <option value=" ">Select</option>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_dayofabsence" className={styles.InputLabel}>
+                Total days of Absent:
+              </label>
+              <select
+                className={styles.InputField}
+                name="std_dayofabsence"
+                value={formData.std_dayofabsence}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
 
-              {/* Generate numbers 0 to 30 */}
-              {[...Array(30).keys()].map((i) => (
-                <option key={i + 1} value={i + 1}>
-                  {i + 1}
-                </option>
-              ))}
-            </select>
-          </div>
+                {/* Generate numbers 0 to 30 */}
+                {[...Array(30).keys()].map((i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          {/* <div className={styles.DevInputField}>
+            {/* <div className={styles.DevInputField}>
             <label htmlFor="std_absenceoflesson" className={styles.InputLabel}>Absence of Lesson:</label>
             <input
               type="text"
@@ -967,96 +974,98 @@ function EditProfile() {
             />
           </div> */}
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_absenceoflesson" className={styles.InputLabel}>
-              Absence of Lesson:
-            </label>
-            <select
-              className={styles.InputField}
-              name="std_absenceoflesson"
-              value={formData.std_absenceoflesson}
-              onChange={handleChange}
-            >
-              <option value=" ">Select</option>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_absenceoflesson" className={styles.InputLabel}>
+                Absence of Lesson:
+              </label>
+              <select
+                className={styles.InputField}
+                name="std_absenceoflesson"
+                value={formData.std_absenceoflesson}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
 
-              {/* Generate numbers 0 to 30 */}
-              {[...Array(30).keys()].map((i) => (
-                <option key={i + 1} value={i + 1}>
-                  {i + 1}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <h2 className={styles.sectionTitle}>Student Performance and Appearance</h2>
-        <div className={styles.formGrid}>
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_puntualstatus" className={styles.InputLabel}>Punctuality Status:</label>
-            <select
-              className={styles.InputField}
-              name="std_puntualstatus"
-              value={formData.std_puntualstatus}
-              onChange={handleChange}
-            >
-              <option value=" ">Punctuality Status</option>
-              <option value="Better">Better</option>
-              <option value="Not Better">Not Better</option>
-            </select>
+                {/* Generate numbers 0 to 30 */}
+                {[...Array(30).keys()].map((i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_condofoutfit" className={styles.InputLabel}>Condition of Outfit:</label>
-            <select
-              className={styles.InputField}
-              name="std_condofoutfit"
-              value={formData.std_condofoutfit}
-              onChange={handleChange}
-            >
-              <option value=" ">Condition of Outfit</option>
-              <option value="Appropriate">Appropriate</option>
-              <option value="Not Appropriate">Not Appropriate</option>
-            </select>
-          </div>
-        </div>
+          <h2 className={styles.sectionTitle}>Student Performance and Appearance</h2>
+          <div className={styles.formGrid}>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_puntualstatus" className={styles.InputLabel}>Punctuality Status:</label>
+              <select
+                className={styles.InputField}
+                name="std_puntualstatus"
+                value={formData.std_puntualstatus}
+                onChange={handleChange}
+              >
+                <option value=" ">Punctuality Status</option>
+                <option value="Better">Better</option>
+                <option value="Not Better">Not Better</option>
+              </select>
+            </div>
 
-        <h2 className={styles.sectionTitle}>Teaching Feedback</h2>
-        <div className={styles.formGrid}>
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_tutorfeedback" className={styles.InputLabel}>Tutor Feedback:</label>
-            <select
-              className={styles.InputField}
-              name="std_tutorfeedback"
-              value={formData.std_tutorfeedback}
-              onChange={handleChange}
-            >
-              <option value=" ">Tutor Feedback</option>
-              <option value="The performance is Good">The performance is Good</option>
-              <option value="The performance is not Good">The performance is not Good</option>
-            </select>
-          </div>
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_supervisorfeedback" className={styles.InputLabel}>Supervisor Feedback:</label>
-            <select
-              className={styles.InputField}
-              name="std_supervisorfeedback"
-              value={formData.std_supervisorfeedback}
-              onChange={handleChange}
-            >
-              <option value=" ">Supervisor Feedback</option>
-              <option value="The overall condition is satisfactory">The overall condition is satisfactory</option>
-              <option value="The overall condition is not satisfactory">The overall condition is not satisfactory</option>
-            </select>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_condofoutfit" className={styles.InputLabel}>Condition of Outfit:</label>
+              <select
+                className={styles.InputField}
+                name="std_condofoutfit"
+                value={formData.std_condofoutfit}
+                onChange={handleChange}
+              >
+                <option value=" ">Condition of Outfit</option>
+                <option value="Appropriate">Appropriate</option>
+                <option value="Not Appropriate">Not Appropriate</option>
+              </select>
+            </div>
           </div>
 
-        </div>
+          <h2 className={styles.sectionTitle}>Teaching Feedback</h2>
+          <div className={styles.formGrid}>
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_tutorfeedback" className={styles.InputLabel}>Tutor Feedback:</label>
+              <select
+                className={styles.InputField}
+                name="std_tutorfeedback"
+                value={formData.std_tutorfeedback}
+                onChange={handleChange}
+              >
+                <option value=" ">Tutor Feedback</option>
+                <option value="The performance is Good">The performance is Good</option>
+                <option value="The performance is not Good">The performance is not Good</option>
+              </select>
+            </div>
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_supervisorfeedback" className={styles.InputLabel}>Supervisor Feedback:</label>
+              <select
+                className={styles.InputField}
+                name="std_supervisorfeedback"
+                value={formData.std_supervisorfeedback}
+                onChange={handleChange}
+              >
+                <option value=" ">Supervisor Feedback</option>
+                <option value="The overall condition is satisfactory">The overall condition is satisfactory</option>
+                <option value="The overall condition is not satisfactory">The overall condition is not satisfactory</option>
+              </select>
+            </div>
+
+          </div>
 
 
-        <div className={styles.formActions}>
-          <button type="submit" className={styles.submitButton}>Update Form</button>
-        </div>
-      </form>
-    </Suspense>
+          <div className={styles.formActions}>
+            <button type="submit" className={styles.submitButton}>Update Form</button>
+          </div>
+          
+        </form>
+      </Suspense>
+    </SessionGuard>
   );
 }

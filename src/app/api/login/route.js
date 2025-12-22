@@ -35,8 +35,8 @@ export async function POST(request) {
     const expires_at = new Date(Date.now() + 60 * 60 * 1000);  // 1 hour from now
 
     // Insert the session data into the database using the user's email
-    const insertSessionQuery = 'INSERT INTO sessions (session_id, user_email, expires_at,session_status) VALUES (?, ?, ?, ?)';
-    await db.execute(insertSessionQuery, [session_id, user.email_id, expires_at, user.session_status]);
+    const insertSessionQuery = 'INSERT INTO sessions (session_id, user_email, expires_at, session_status, user_roll) VALUES (?, ?, ?, ?, ?)';
+    await db.execute(insertSessionQuery, [session_id, user.email_id, expires_at, user.session_status, user.user_roll]);
 
     // Generate JWT token using email as the identifier
     const token = jwt.sign({ email: user.email_id }, process.env.JWT_SECRET, { expiresIn: "1h" });

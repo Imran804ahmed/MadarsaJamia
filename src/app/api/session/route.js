@@ -19,7 +19,7 @@ export async function POST(request) {
 
     // 1) Validate email + session match, and fetch session_status
     const [rows] = await db.execute(
-      "SELECT session_id, user_email, created_at, session_status FROM sessions WHERE session_id = ? AND user_email = ? LIMIT 1",
+      "SELECT session_id, user_email, created_at, session_status, user_roll FROM sessions WHERE session_id = ? AND user_email = ? LIMIT 1",
       [session_id, email_id]
     );
 
@@ -37,6 +37,9 @@ export async function POST(request) {
     const session = rows[0];
     const session_status = session.session_status; // Retrieve session_status from the row
 
+    const userRoll = rows[0];
+    const user_roll = userRoll.user_roll; // Retrieve session_status from the row
+
     // 2) Check expiration strictly: created_at + 1 minute
     const now = new Date();
     const createdAt = new Date(session.created_at); // from DB
@@ -52,6 +55,7 @@ export async function POST(request) {
         correct_user: true,
         timeout, // true if expired
         session_status, // Include session_status in the response
+        user_roll, // Include user_roll in the response
         remainingSeconds,
         session_info: {
           email_id,

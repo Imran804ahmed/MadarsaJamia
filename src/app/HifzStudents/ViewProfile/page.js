@@ -2,6 +2,8 @@
 import { useParams } from 'next/navigation';
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import SessionGuard from '../../components/SessionGuard';
+import { ShowHifzPageTo } from '../../utils/constants';
 
 export default function ViewProfileLayout() {
   return (
@@ -85,6 +87,9 @@ function ViewProfile() {
   const currentMonthYear = date.toLocaleDateString('en-US', options).toUpperCase();
 
   return (
+     <SessionGuard
+      userRoll={ShowHifzPageTo}
+    >
     <Suspense>
       <div id="marksheet" style={containerStyle}>
         <img
@@ -187,6 +192,7 @@ function ViewProfile() {
         <button onClick={handleClick} style={{ ...btnStyle, backgroundColor: '#16a085' }}>🖨️ Send to whatsapp</button>
       </div>
     </Suspense>
+    </SessionGuard>
   );
 }
 

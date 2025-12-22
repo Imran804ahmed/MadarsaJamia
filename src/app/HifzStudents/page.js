@@ -4,6 +4,7 @@ import styles from './NazraStudents.module.css';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link'
 import SessionGuard from '../components/SessionGuard';
+import {ShowHifzPageTo} from '../utils/constants'
 
 export default function NazraStudents() {
     const router = useRouter();
@@ -195,9 +196,9 @@ export default function NazraStudents() {
     };
 
     return (
-        <SessionGuard>
-
-
+        <SessionGuard
+            userRoll={ShowHifzPageTo}
+        >
             {/* Custom Popup */}
             {popupVisible && (
                 <div className={styles.popupOverlay}>
