@@ -1,0 +1,794 @@
+'use client';
+import { useParams } from 'next/navigation';
+import styles from './EditSlip.module.css';
+import { useEffect, useState, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
+import SessionGuard from '../../components/SessionGuard';
+import { ShowFinPageTo } from '../../utils/constants';
+
+export default function GenerateReceiptLayout() {
+  return (
+    // <Suspense fallback={<div>Loading...</div>}>
+    <Suspense>
+      <GenerateReceipt />
+    </Suspense>
+  );
+}
+
+function GenerateReceipt() {
+  const router = useRouter();
+  const [student, setStudent] = useState(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const searchParams = useSearchParams();
+  const std_Id = searchParams.get('id');
+
+  const [popupVisible, setPopupVisible] = useState(false);
+  const [popupMessage, setPopupMessage] = useState('');
+  const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
+
+  const [formData, setFormData] = useState({
+    id: std_Id,
+    slip_method: "Madarsa Jamia Ali",
+    receipt_no: "",
+    book_no: "",
+    slip_date: "",
+    Person_gender: "",
+    sliper_name: "",
+    sliper_phone: "",
+    sliper_amount: "",
+    amount_purpose: "",
+    amount_term: "",
+    transac_method: "",
+    signature: "",
+    Feedback: "",
+  });
+
+  const [showReceipt, setShowReceipt] = useState(false); // New state to control when to display the receipt
+
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const data = await fetch('/portal/api/finance/slips');
+        const response = await data.json();
+        console.log('------>', response.data);
+
+        const foundStudent = response.data.find(s => String(s.id) === String(std_Id));
+        console.log('foundStudent------>', foundStudent);
+        // setStudent(foundStudent);
+        if (foundStudent) {
+          setFormData((prevFormData) => ({
+            ...prevFormData,
+            slip_method: foundStudent?.slip_method || "Madarsa Jamia Ali",
+            receipt_no: foundStudent?.receipt_no || "",
+            book_no: foundStudent?.book_no || "",
+            slip_date: foundStudent?.slip_date ? new Date(new Date(foundStudent?.slip_date).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0] : "",
+            Person_gender: foundStudent?.Person_gender || "",
+            sliper_name: foundStudent?.sliper_name || "",
+            sliper_phone: foundStudent?.sliper_phone || "",
+            sliper_amount: foundStudent?.sliper_amount || "",
+            amount_purpose: foundStudent?.amount_purpose || "",
+            amount_term: foundStudent?.amount_term || "",
+            transac_method: foundStudent?.transac_method || "",
+            signature: foundStudent?.signature || "",
+            Feedback: foundStudent?.Feedback || "",
+          }));
+        }
+
+
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    fetchData();
+  }, [std_Id]);
+
+
+  const handleSavePDF = async () => {
+    if (typeof window === 'undefined') return;
+
+    const html2canvas = (await import('html2canvas')).default;
+    const jsPDF = (await import('jspdf')).jsPDF;
+
+    const element = document.getElementById('receiptSheet');
+    const canvas = await html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+    });
+    const imgData = canvas.toDataURL('image/jpeg');
+
+    const pdf = new jsPDF({
+      orientation: 'landscape',
+      unit: 'mm',
+      format: [210, 90] // Custom size in mm (width x height for landscape A5)
+    });
+
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const imgHeight = (canvas.height * pageWidth) / canvas.width;
+
+    pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, imgHeight);
+    pdf.save(`${formData.sliper_name}-${formData.receipt_no}.pdf`);
+  };
+
+  const handleSaveJPG = async () => {
+    if (typeof window === 'undefined') return;
+
+    const html2canvas = (await import('html2canvas')).default;
+
+    const element = document.getElementById('receiptSheet');
+
+    // Ensure the full height is captured
+    const canvas = await html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      // scrollY: -window.scrollY,  // Adjust for page scrolling
+      // scrollX: -window.scrollX,  // Adjust for page scrolling
+      // height: element.scrollHeight, // Ensure the full height is captured
+    });
+
+    // Convert canvas to image and create a download link
+    const imgData = canvas.toDataURL('image/jpeg');
+
+    // Create an anchor tag to trigger download
+    const a = document.createElement('a');
+    a.href = imgData;
+    a.download = `${formData.sliper_name}-${formData.receipt_no}.jpg`;
+    a.click(); // Trigger the download
+  };
+
+  const handleAmountNumber = (e) => {
+    const { name, value } = e.target;
+
+    // Remove any non-numeric characters (except commas)
+    let formattedValue = value.replace(/[^\d]/g, '');
+
+    // Format the number with commas as a thousand separator
+    formattedValue = formattedValue.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+    // Update the form state with the formatted value
+    setFormData((prevData) => ({
+      ...prevData,
+      [name]: formattedValue
+    }));
+  };
+  const handleMobileNumber = (e) => {
+    const { name, value } = e.target;
+    let formattedValue = value.replace(/\D/g, '');
+    if (formattedValue.length <= 11 && /^03/.test(formattedValue)) {
+      setFormData({ ...formData, [name]: formattedValue });
+    } else if (formattedValue.length <= 11) {
+      setFormData({ ...formData, [name]: formattedValue });
+    }
+  };
+
+  const handleChange = async (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const form = new FormData();
+    Object.entries(formData).forEach(([key, value]) => {
+      if (value !== null && value !== undefined) {
+        form.append(key, String(value));
+      }
+    });
+
+    try {
+      const response = await fetch("/portal/api/finance/slips", {
+        method: 'PUT',
+        body: JSON.stringify(formData),
+      });
+
+      // Get the response as JSON
+      const responseJson = await response.json();  // This will parse the response as JSON
+      console.log("Response JSON:", responseJson);
+
+      if (!response.ok) {
+        let msg = "Failed to submit form";
+        try {
+          msg = responseJson?.message || msg;
+        } catch (_) { }
+        throw new Error(msg);
+      }
+
+      const result = responseJson; // Use the parsed response
+      console.log("result--->", result);
+
+      setPopupMessage("Slip Updated successfully!");
+      setPopupType("success");
+      setPopupVisible(true);
+
+      handleSaveJPG()
+
+      setTimeout(() => {
+        setPopupVisible(false);
+        router.back();
+      }, 2000);
+
+    } catch (error) {
+      console.log("error-3-->", error);
+      setPopupMessage(error.message || "Something went wrong");
+      setPopupType("error");
+      setPopupVisible(true);
+
+      setTimeout(() => {
+        setPopupVisible(false);
+      }, 3000);
+    }
+  };
+
+
+  const viewslipfunction = async (e) => {
+    e.preventDefault();
+    // Show the receipt after form submission
+    setShowReceipt(!showReceipt);
+    // router.back();
+  };
+
+  const AmountPurposeArray = {
+    madarsa_jamia_ali: [
+      { value: "Flour (Atta) آٹا", label: "Flour (Atta) آٹا" },
+      { value: "Hafiz/Student Fee حافظ فیس", label: "Hafiz/Student Fee حافظ فیس" },
+      { value: "Nazra/Student Fee ناظرہ فیس", label: "Nazra/Student Fee ناظرہ فیس" },
+      { value: "Alim  عالم فنڈ", label: "Alim  عالم فنڈ" },
+      { value: "Food راشن", label: "Food راشن" },
+      { value: "Fitrah/Fidyah فطرہ/فدیہ", label: "Fitrah/Fidyah فطرہ/فدیہ" },
+      { value: "Furniture/Desk فرنیچر", label: "Furniture/Desk فرنیچر" },
+      { value: "Jamia Ali مدرسی اخراجات", label: "Jamia Ali مدرسی اخراجات" },
+      { value: "Salaries تنخواہیں", label: "Salaries تنخواہیں" },
+      { value: "Sadqa Bakra/بکرا صدقہ", label: "Sadqa Bakra/بکرا صدقہ" },
+      { value: "Qurbani/khalin قربانی کی کھالیں", label: "Qurbani/khalin قربانی کی کھالیں" },
+      { value: "Others/Adjust.  متفرق", label: "Others/Adjust.  متفرق" },
+      { value: "Takmeel Bukari تکمیل بخآری شریف", label: "Takmeel Bukari تکمیل بخآری شریف" },
+      { value: "Col Box / چندہ باکس", label: "Col Box / چندہ باکس" },
+      { value: "Aitakaf / عطیہ برائے معتکفین", label: "Aitakaf / عطیہ برائے معتکفین" },
+    ],
+    complex_jamia_ali: [
+      { value: "Land / زمین", label: "Land / زمین" },
+      { value: "Construction / تعمیرات", label: "Construction / تعمیرات" },
+      { value: "Cement / سیمنٹ", label: "Cement / سیمنٹ" },
+      { value: "Labour / مزدوری", label: "Labour / مزدوری" },
+      { value: "Crush / کرش", label: "Crush / کرش" },
+      { value: "Iron-rod / سریا", label: "Iron-rod / سریا" },
+      { value: "Water Profing / واٹر پروفنگ-ڈامر", label: "Water Profing / واٹر پروفنگ-ڈامر" },
+      { value: "Salaries", label: "Salaries" },
+    ],
+    fikreakhirat_welfare: [
+      { value: "Flour (Atta) / آٹا", label: "Flour (Atta) / آٹا" },
+      { value: "Food / راشن", label: "Food / راشن" },
+      { value: "Salaries / تنخواہیں", label: "Salaries / تنخواہیں" },
+      { value: "Fitrah/Fidyah فطرہ/فدیہ", label: "Fitrah/Fidyah فطرہ/فدیہ" },
+      { value: "Furniture(Desk) / فرنیچر", label: "Furniture(Desk) / فرنیچر" },
+      { value: "yatim kf/zk یتیم کفالت", label: "yatim kf/zk یتیم کفالت" },
+      { value: "winter relief سردیوں کا سامان", label: "winter relief سردیوں کا سامان" },
+      { value: "1 time food / ایک وقت کا کھانا", label: "1 time food / ایک وقت کا کھانا" },
+      { value: "makatib / مکتب", label: "makatib / مکتب" },
+      { value: "ghazzah/Fls غزہ / فلسطین", label: "ghazzah/Fls غزہ / فلسطین" },
+      { value: "rozgar روزگار", label: "rozgar روزگار" },
+      { value: "others متفرق", label: "others متفرق" },
+      { value: "for weddings شادی فنڈ", label: "for weddings شادی فنڈ" },
+      { value: "Fridge/Chairs ریفریجریٹر/کرسیاں", label: "Fridge/Chairs ریفریجریٹر/کرسیاں" },
+      { value: "Col Box / چندہ باکس", label: "Col Box / چندہ باکس" },
+      { value: "Aitakaf / عطیہ برائے معتکفین", label: "Aitakaf / عطیہ برائے معتکفین" },
+    ]
+  };
+
+  const payTermArray = [
+    { value: "Zakat / زکوۃ", label: "Zakat / زکوۃ" },
+    { value: "Sadqah / صدقہ", label: "Sadqah / صدقہ" },
+    { value: "Nafli-Sadqah / نفلی صدقہ", label: "Nafli-Sadqah / نفلی صدقہ" },
+    { value: "Hadiya / ہدیہ", label: "Hadiya / ہدیہ" },
+    { value: "Fitrah / فطرہ", label: "Fitrah / فطرہ" },
+    { value: "Donation / عطیہ", label: "Donation / عطیہ" },
+  ];
+  const slips = [
+    { value: 'Madarsa Jamia Ali', label: 'Madarsa Jamia Ali', slipColor: '3px solid #11790a', slipPicture: 'madarsa_jamia_ali', slipReceipt: '2072', slipBook: '23' },
+    { value: 'Complex Jamia Ali', label: 'Complex Jamia Ali', slipColor: '3px solid #134b9e', slipPicture: 'complex_jamia_ali', slipReceipt: '1672', slipBook: '30' },
+    { value: 'Fikreakhirat Welfare', label: 'Fikreakhirat Welfare', slipColor: '3px solid #7b3b56', slipPicture: 'fikreakhirat_welfare', slipReceipt: '2000', slipBook: '40' },
+  ];
+
+  const selectedSlip = slips.find((slip) => slip.value === formData.slip_method);
+  const slip_picture = selectedSlip ? selectedSlip.slipPicture : 'madarsa_jamia_ali'; // Default value if no match
+  const slip_Receipt = selectedSlip ? selectedSlip.slipReceipt : '2072'; // Default value if no match
+  const slip_Book = selectedSlip ? selectedSlip.slipBook : '23'; // Default value if no match
+
+
+  return (
+    <SessionGuard
+      userRoll={ShowFinPageTo}
+    >
+      <Suspense>
+        {/* Custom Popup */}
+        {popupVisible && (
+          <div className={styles.popupOverlay}>
+            <div className={`${styles.popupBox} ${popupType === 'error' ? styles.errorBox : styles.successBox}`}>
+              {popupType === 'success' && <div className={styles.icon}>✅</div>}
+              {popupType === 'error' && <div className={styles.icon}>❌</div>}
+              <p>{popupMessage}</p>
+            </div>
+          </div>
+        )}
+
+        <h2 className={styles.heading}>Update Receipt</h2>
+        <form className={styles.container} onSubmit={handleSubmit}>
+
+          <div className={styles.formGrid}>
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="slip_method" className={styles.InputLabel}>
+                Select Slip:
+              </label>
+              <select
+                className={styles.InputField}
+                name="slip_method"
+                value={formData.slip_method}
+                onChange={handleChange}
+              >
+                {slips.map((slip) => (
+                  <option key={slip.value} value={slip.value}>
+                    {slip.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="receipt_no" className={styles.InputLabel}>Receipt Number:</label>
+              <input
+                type="text"
+                className={styles.InputField}
+                placeholder="Receipt Number"
+                name="receipt_no"
+                value={formData.receipt_no}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="book_no" className={styles.InputLabel}>Book Number:</label>
+              <input
+                type="text"
+                className={styles.InputField}
+                placeholder="Book Number"
+                name="book_no"
+                value={formData.book_no}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="slip_date" className={styles.InputLabel}>Current Date:</label>
+              <input
+                type="date"
+                className={styles.InputField}
+                name="slip_date"
+                value={formData.slip_date}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="Person_gender" className={styles.InputLabel}>Gender:</label>
+              <select
+                className={styles.InputField}
+                name="Person_gender"
+                value={formData.Person_gender}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
+                <option value="Mr.">Mr</option>
+                <option value="Mrs.">Mrs</option>
+                <option value="Miss.">Miss</option>
+                <option value="M/s.">M/s</option>
+
+              </select>
+            </div>
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="sliper_name" className={styles.InputLabel}>Person Name:</label>
+              <input
+                type="text"
+                className={styles.InputField}
+                placeholder="Person Name"
+                name="sliper_name"
+                value={formData.sliper_name}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="sliper_phone" className={styles.InputLabel}>Person Phone Number:</label>
+              <input
+                type="text"
+                className={styles.InputField}
+                placeholder="Person Phone Number"
+                name="sliper_phone"
+                value={formData.sliper_phone}
+                onChange={handleMobileNumber}
+              />
+            </div>
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="sliper_amount" className={styles.InputLabel}>Amount:</label>
+              <input
+                type="text"
+                className={styles.InputField}
+                placeholder="Donor Amount"
+                name="sliper_amount"
+                value={formData.sliper_amount}
+                onChange={handleAmountNumber}
+              />
+            </div>
+
+            {/* <div className={styles.DevInputField}>
+              <label htmlFor="amount_purpose" className={styles.InputLabel}>Amount Purpose:</label>
+              <input
+                type="text"
+                className={styles.InputField}
+                placeholder="Amount Purpose"
+                name="amount_purpose"
+                value={formData.amount_purpose}
+                onChange={handleChange}
+              />
+            </div> */}
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="amount_purpose" className={styles.InputLabel}>Amount Purpose:</label>
+              <select
+                className={styles.InputField}
+                name="amount_purpose"
+                value={formData.amount_purpose}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
+                {AmountPurposeArray[slip_picture].map((term) => (
+                  <option key={term.value} value={term.value}>
+                    {term.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="amount_term" className={styles.InputLabel}>Payment Term:</label>
+              <select
+                className={styles.InputField}
+                name="amount_term"
+                value={formData.amount_term}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
+                {payTermArray.map((payTermArray) => (
+                  <option key={payTermArray.value} value={payTermArray.value}>
+                    {payTermArray.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* <div className={styles.DevInputField}>
+              <label htmlFor="amount_term" className={styles.InputLabel}>Payment Term:</label>
+              <select
+                className={styles.InputField}
+                name="amount_term"
+                value={formData.amount_term}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
+                {payTermArray[slip_picture].map((term) => (
+                  <option key={term.value} value={term.value}>
+                    {term.label}
+                  </option>
+                ))}
+              </select>
+            </div> */}
+
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="transac_method" className={styles.InputLabel}>Payment Method:</label>
+              <select
+                className={styles.InputField}
+                name="transac_method"
+                value={formData.transac_method}
+                onChange={handleChange}>
+                <option value=" ">Select</option>
+                <option value="FK Faysal Account">FK Faysal Account</option>
+                <option value="Meezan Account (4157)">Meezan Account (4157)</option>
+                <option value="Ub Faysal Account">Ub Faysal Account</option>
+                <option value="Ab Faysal Account">Ab Faysal Account</option>
+                <option value="Cash">Cash</option>
+                <option value="Cheque">Cheque</option>
+              </select>
+            </div>
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="signature" className={styles.InputLabel}>signature:</label>
+              <select
+                className={styles.InputField}
+                name="signature"
+                value={formData.signature}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
+                <option value="Aqeel Ahmed">Aqeel Ahmed</option>
+                <option value="Manzoor Ahmed">Manzoor Ahmed</option>
+                <option value="Ubaid Ur Rehman">Ubaid Ur Rehman</option>
+              </select>
+            </div>
+
+            {/* <div className={styles.DevInputField}>
+              <label htmlFor="Feedback" className={styles.InputLabel}>Feedback</label>
+              <input
+                style={{ textAlign: 'right' }}
+                type="text"
+                className={[styles.InputField]}
+                placeholder="Feedback"
+                name="Feedback"
+                value={formData.Feedback}
+                onChange={handleChange}
+              />
+            </div> */}
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="Feedback" className={styles.InputLabel}>Feedback:</label>
+              <select
+                className={styles.InputField}
+                name="Feedback"
+                value={formData.Feedback}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
+                <option value="اللہ تبارک تعالیٰ قبول فرمائیں">اللہ تبارک تعالیٰ قبول فرمائیں</option>
+                <option value="جزاکم اللہ خیرا">جزاکم اللہ خیرا</option>
+                <option value="دین دنیا کی ترقی عطا فرمائیں">دین دنیا کی ترقی عطا فرمائیں</option>
+                <option value="اولاد میں رزق میں برکتیں عطا فرمائیں">اولاد میں رزق میں برکتیں عطا فرمائیں</option>
+                <option value="آخرت میں نجات کا ذریعہ بنائیں">آخرت میں نجات کا ذریعہ بنائیں</option>
+                <option value="آخرت میں نجات کا ذریعہ بنائیں">آخرت میں نجات کا ذریعہ بنائیں</option>
+                <option value="آپکا/آپکے اپنوں کے حق میں صدقہ جاریہ قبول فرمائیں">آپکا/آپکے اپنوں کے حق میں صدقہ جاریہ قبول فرمائیں</option>
+                <option value="JAZAKALLAH">JAZAKALLAH</option>
+                <option value="SHUKRIA">SHUKRIA</option>
+                <option value="THANK YOU">THANK YOU</option>
+              </select>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+            <div style={{ display: 'flex', marginTop: '20px', justifyContent: 'space-around', alignItems: 'center', width: '30%' }}>
+
+              <div className={styles.formActions}>
+                <button
+                  type="button"
+                  className={styles.viewButton}
+                  onClick={viewslipfunction}  // Separate the function for "View Slip"
+                >
+                  {showReceipt ? 'View Slip' : 'Hide Slip'}
+                </button>
+              </div>
+
+
+              <div className={styles.formActions}>
+                <button
+                  type="submit"
+                  className={styles.submitButton}
+                >
+                  Update Slip
+                </button>
+              </div>
+            </div>
+          </div>
+
+
+        </form>
+
+        {/* Display the receipt data after the form is submitted */}
+        {!showReceipt && (
+          // {showReceipt && (
+          <div id="receiptSheet" style={{
+            ...containerStyle,
+            backgroundImage: `url(/portal/${slip_picture}.jpg)`,
+            backgroundRepeat: 'no-repeat',
+            // backgroundSize: 'cover',
+            backgroundSize: '100%',
+            // width: '80%',
+            // height:'400px',
+            // height: '550px',
+            // margin:'30px',
+            // padding: '45mm 10mm 5mm 10mm',
+            padding: '13% 3% 1% 3%',
+
+          }}>
+
+            <div style={{
+              width: formData.slip_method == 'Complex Jamia Ali' ? '80%' : '100%'
+              // backgroundPosition: 'center',
+              // border: borderColor,
+              // backgroundColor: 'red',
+              // width: '100%', // Set width explicitly
+            }}>
+
+              <div style={{
+                // backgroundColor: 'yellow',
+                // margin: '150px 10px 0px 10px',
+                // width: formData.slip_method == 'complex_jamia_ali' ? '80%' : '100%'
+
+              }}>
+
+                <div style={{ display: 'flex', justifyContent: 'space-around' }}>
+
+                  <div style={{ display: 'flex', alignItems: 'center', width: '30%' }}>
+                    <p style={{ ...CommanTextHeading }}>Receipt No.</p>
+                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
+                      {formData.receipt_no ? formData.receipt_no : '─'}
+                    </p>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', width: '35%' }}>
+                    <p style={{ ...CommanTextHeading }}>Book No.</p>
+                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
+                      {formData.book_no ? formData.book_no : '─'}
+                    </p>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', width: '35%' }}>
+                    <p style={{ ...CommanTextHeading }}>Date:</p>
+                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '80%', textAlign: 'center' }}>
+                      {formData.slip_date ? new Date(formData.slip_date).toLocaleDateString('en-GB') : '─'}
+                    </p>
+                    <p style={{ ...CommanTextHeading }}>{':' + 'تاریخ'}</p>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
+
+                  <div style={{ display: 'flex', alignItems: 'center', width: '50%', }}>
+                    <p style={{ ...CommanTextHeading }}>Name:</p>
+                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '90%', textAlign: 'center' }}>
+                      {formData.sliper_name ? formData.Person_gender + ' ' + formData.sliper_name : '─'}
+                      {/* {formData.sliper_name} */}
+                    </p>
+                    <p style={{ ...CommanTextHeading }} >{':' + 'نام'}</p>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end', width: '45%', }}>
+
+                    <p style={{ ...CommanTextHeading }}>Ph:</p>
+                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '75%', textAlign: 'center' }}>
+                      {formData.sliper_phone ? formData.sliper_phone : '─'}
+                    </p>
+                    <p style={{ ...CommanTextHeading }}>{':' + 'فون نمبر'}</p>
+                  </div>
+
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
+                  <div style={{ display: 'flex', alignItems: 'center', width: '40%' }}>
+                    <p style={{ ...CommanTextHeading }}>Amount:</p>
+                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
+                      {formData.sliper_amount + '/- PKR'}
+                    </p>
+                    <p style={{ ...CommanTextHeading }}>{':' + 'رقم'} </p>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', width: '60%', justifyContent: 'flex-end', }}>
+                    <p style={{ ...CommanTextHeading }}>Purpose:</p>
+                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '90%', textAlign: 'center' }}>
+                      {formData.amount_purpose ? formData.amount_purpose : '─'}
+                    </p>
+                    <p style={{ ...CommanTextHeading }}>{':' + 'مقصد'}</p>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm' }}>
+
+                  <div style={{ display: 'flex', alignItems: 'center', width: '50%', }}>
+                    <p style={{ ...CommanTextHeading }}>Term: </p>
+                    <p style={{ ...CommanText, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
+                      {formData.amount_term ? formData.amount_term : '─'}
+                    </p>
+                    <p style={{ ...CommanTextHeading }}>{':' + 'مد'}</p>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: '60%', }}>
+                    <p style={{ ...CommanTextHeading }}>Payment Mode:</p>
+                    <p style={{ ...CommanText, borderBottom: '2px solid black', width: '45%', textAlign: 'center' }}>
+                      {formData.transac_method ? formData.transac_method : '─'}
+                    </p>
+                    <p style={{ ...CommanTextHeading }}> {':' + 'ادائیگی کا طریقہ'}</p>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      width: '55%',
+                      borderBottom: formData.Feedback ? '2px solid black' : 'none'
+                    }}
+                  >
+                    <p style={{ ...CommanTextHeading, width: '100%', textAlign: 'center' }}> {formData.Feedback} </p>
+
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: '40%' }}>
+                    <p style={{ ...CommanTextHeading }}>Executor:</p>
+                    <p style={{ ...CommanText, borderBottom: '2px solid black', width: '45%', textAlign: 'center' }}>
+                      {formData.signature ? formData.signature : "─"}
+                    </p>
+                    <p style={{ ...CommanTextHeading }}> {':' + 'اجراء کنندہ'}</p>
+
+                  </div>
+
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '5mm' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      width: '100%',
+                    }}
+                  >
+                    <p style={{ fontSize: '14px', width: '100%', textAlign: 'center' }}> This is computer generated receipt, therefore, no signature is required. </p>
+
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        )}
+
+        {!showReceipt && (
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', margin: '20px' }}>
+            <button onClick={handleSavePDF} style={{ ...btnStyle, backgroundColor: '#f39c12' }}>💾 Save as PDF</button>
+            <button onClick={handleSaveJPG} style={{ ...btnStyle, backgroundColor: '#3498db' }}>📸 Save as JPG</button>
+            <button onClick={() => window.print()} style={{ ...btnStyle, backgroundColor: '#16a085' }}>🖨️ Print</button>
+          </div>
+        )
+
+        }
+      </Suspense>
+    </SessionGuard>
+  );
+}
+
+const containerStyle = {
+  width: '90vw', // 90% of the viewport width
+  maxWidth: '350mm', // Set max width to A4 size
+  // height: '140mm', // Let the height adjust dynamically
+  height: 'auto', // Let the height adjust dynamically
+  padding: '20px', // Adjust padding to make it look good
+  margin: '20px auto', // Center the container
+  boxShadow: '0 10px 25px rgba(0,0,0,0.2)', // Keep the shadow
+  fontFamily: 'Segoe UI, sans-serif',
+  backgroundColor: 'white', // Clean background
+  boxSizing: 'border-box', // Ensure padding doesn't overflow the container
+  overflow: 'hidden', // Hide overflow if content exceeds
+};
+
+const btnStyle = {
+  backgroundColor: '#3498db',
+  color: 'white',
+  padding: '10px 20px',
+  fontSize: '16px',
+  border: 'none',
+  borderRadius: '6px',
+  cursor: 'pointer',
+};
+
+const CommanTextHeading = {
+  fontSize: '18px',
+  fontWeight: 'bold'
+};
+const CommanText = {
+  fontSize: '16px',
+  fontWeight: 'bold'
+};

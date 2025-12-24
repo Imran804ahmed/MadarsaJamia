@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import styles from './Finances.module.css';
 import { useRouter } from 'next/navigation';
 import SessionGuard from '../components/SessionGuard';
-import { ShowMornPageTo } from '../utils/constants'
+import { ShowFinPageTo } from '../utils/constants'
 
 export default function Finances() {
     const router = useRouter();
@@ -35,9 +35,24 @@ export default function Finances() {
 
     useEffect(() => {
         // initial load (all students)
-        fetchFiltered();
+        // fetchFiltered();
+        fetchData()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    const fetchData = async () => {
+        try {
+            const data = await fetch(`api/finance/slips`)
+            const response = await data.json()
+            setStudents(response.data)
+            console.log("response--->", response)
+
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+
 
     const fetchFiltered = async () => {
         try {
@@ -85,15 +100,15 @@ export default function Finances() {
     const handleDelete = async (student) => {
         console.log("student---->", student)
 
-        if (!confirm(`Are you sure you want to delete student ID: ${student.roll_number}?`)) {
+        if (!confirm(`Are you sure you want to delete receipt Id: ${student?.receipt_no} , ${student?.sliper_name} ?`)) {
             return; // user cancelled
         }
 
         try {
-            const response = await fetch('api/morn_stds', {
+            const response = await fetch('api/finance/slips', {
                 method: 'DELETE',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ roll_number: student.roll_number, std_class: student.std_class }),
+                body: JSON.stringify({ id: student.id }),
             });
 
             if (!response.ok) {
@@ -104,7 +119,7 @@ export default function Finances() {
             const result = await response.json();
 
             if (result.success) {
-                setPopupMessage(`Successfully Deleted student ID ${student.roll_number}`);
+                setPopupMessage(`Successfully Deleted Receipt ID ${student.receipt_no}`);
                 setPopupType('success');
                 setPopupVisible(true);
 
@@ -129,7 +144,8 @@ export default function Finances() {
 
     const handleAddNewStudent = () => {
         console.log("Add New Student button clicked");
-        router.push(`/Finances/AddNewReceipt/`);
+        // router.push(`/Finances/AddNewReceipt/`);
+        router.push(`/Finances/GenerateReceipt`);
         // router.push(`/Finances/AddNewStdForm/${'Newstd'}`);
     };
 
@@ -151,9 +167,9 @@ export default function Finances() {
     // };
 
     const handleEdit = (student) => {
-        const userData = { id: student.roll_number };
+        const userData = { id: student.id };
         const queryParams = new URLSearchParams(userData).toString(); // Convert object to query string
-        router.push(`/Finances/EditProfile?${queryParams}`);
+        router.push(`/Finances/EditSlip?${queryParams}`);
     };
 
     const handleGenerateCard = (student) => {
@@ -179,7 +195,7 @@ export default function Finances() {
 
     return (
         <SessionGuard
-            userRoll={ShowMornPageTo}
+            userRoll={ShowFinPageTo}
         >
             {popupVisible && (
                 <div className={styles.popupOverlay}>
@@ -196,11 +212,12 @@ export default function Finances() {
                     onClick={handleAddNewStudent}
                     className={styles.addButton}
                 >
-                    Add New Student
+                    Create Online Slip
                 </button>
-                <h1 className={styles.heading}>Morning Students</h1>
-                <div className={styles.formGrid}>
-                    {/* Class Dropdown */}
+                <h1 className={styles.heading}>Donors</h1>
+
+                {/* <div className={styles.formGrid}>
+                   
                     <select
                         className={styles.dropdown}
                         value={selectedClass}
@@ -217,7 +234,7 @@ export default function Finances() {
                         <option value="Dorah">Dorah (Eighth Year)</option>
                     </select>
 
-                    {/* Resident Dropdown */}
+                 
                     <select
                         className={styles.dropdown}
                         name="std_resident"
@@ -229,7 +246,7 @@ export default function Finances() {
                         <option value="Non-Resident">Non-Resident</option>
                     </select>
 
-                    {/* Year Dropdown */}
+                 
                     <select
                         className={styles.dropdown}
                         value={selectedYear}
@@ -241,26 +258,20 @@ export default function Finances() {
                         ))}
                     </select>
 
-                    {/* <button className={styles.clearButton} 
-                    onClick={clearFilters}
-                    >
-                        Clear Filters
-                    </button> */}
+                   
 
                     <dev>
-                        {/* Search Button */}
+                    
                         <button className={styles.searchButton} onClick={handleSearch}>
                             Search
                         </button>
-
-                        {/* Clear Button */}
                         <button
                             className={styles.ClearButton}
                             onClick={clearFilters}>
                             Clear All
                         </button>
                     </dev>
-                </div>
+                </div> */}
 
 
                 {
@@ -279,18 +290,20 @@ export default function Finances() {
                         <table className={styles.table}>
                             <thead>
                                 <tr>
-                                    <th>Roll No.</th>
+                                    <th>Receipt No.</th>
+                                    <th>Book No.</th>
+                                    <th>Slip Method</th>
+                                    <th>Date</th>
                                     <th>Full Name</th>
-                                    <th>Father Name</th>
-                                    <th>Class</th>
-                                    <th>Phone Number</th>
-                                    <th>Age</th>
-                                    <th>Residential</th>
-                                    <th>Year</th>
-                                    <th>Status</th>
-                                    <th>View</th>
+                                    {/* <th>Phone Number</th> */}
+                                    <th>Amount</th>
+                                    <th>Amount Purpose</th>
+                                    <th>Amount Term</th>
+                                    <th>Payment Method</th>
+                                    <th>Receiver</th>
+                                    {/* <th>View</th> */}
                                     <th>Edit</th>
-                                    <th>ID Card</th>
+                                    {/* <th>View</th> */}
                                     <th>Delete</th>
                                 </tr>
                             </thead>
@@ -299,15 +312,20 @@ export default function Finances() {
                                     .reverse()    // Reverse the copy of the array
                                     .map((student) => (
                                         <tr key={student.id}>
-                                            <td>{student.roll_number}</td>
-                                            <td>{student.std_name}</td>
-                                            <td>{student.std_fname}</td>
-                                            <td>{student.std_class}</td>
-                                            <td>{student.std_fphone}</td>
-                                            <td>{student.std_age}</td>
-                                            <td>{student.std_resident}</td>
-                                            <td>{new Date(student.std_Adm_date).getFullYear()}</td>
-                                            <td>{student.std_status == 1 ? 'Active' : 'Inactive'}</td>
+                                            <td>{student.receipt_no}</td>
+                                            <td>{student.book_no}</td>
+                                            <td>{student.slip_method
+                                            }</td>
+                                            <td>{student.slip_date ? new Date(student.slip_date).toLocaleDateString('en-GB') : '-'}</td>
+                                            <td>{student.sliper_name}</td>
+                                            {/* <td>{student.sliper_phone}</td> */}
+                                            <td>{student.sliper_amount}</td>
+                                            <td>{student.amount_purpose}</td>
+                                            <td>{student.amount_term}</td>
+                                            <td>{student.transac_method}</td>
+                                            <td>{student.signature
+                                            }</td>
+                                            {/* 
                                             <td>
                                                 <button
                                                     onClick={() => handleView(student)}
@@ -316,7 +334,7 @@ export default function Finances() {
                                                 >
                                                     💼
                                                 </button>
-                                            </td>
+                                            </td> */}
                                             <td>
                                                 <button
                                                     onClick={() => handleEdit(student)}
@@ -326,7 +344,7 @@ export default function Finances() {
                                                     ✏️
                                                 </button>
                                             </td>
-                                            <td>
+                                            {/* <td>
                                                 <button
                                                     onClick={() => handleGenerateCard(student)}
                                                     title="GenerateCard"
@@ -334,7 +352,7 @@ export default function Finances() {
                                                 >
                                                     🆔
                                                 </button>
-                                            </td>
+                                            </td> */}
                                             <td>
                                                 <button
                                                     onClick={() => handleDelete(student)}

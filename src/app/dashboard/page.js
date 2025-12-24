@@ -64,8 +64,8 @@ export default function DashboardPage() {
     };
     const GotoFinances = (e) => {
         e.preventDefault();
-        router.push('/Finances/GenerateReceipt');
-        // router.push('/Finances');
+        // router.push('/Finances/GenerateReceipt');
+        router.push('/Finances');
     };
 
     const handleLogout = () => {
@@ -220,7 +220,7 @@ export default function DashboardPage() {
 
                     <div className={styles.cardsContainer}>
 
-                        <div className={styles.card} onClick={GotoAdmissionForms} style={{ cursor: 'pointer' }}>
+                        {/* <div className={styles.card} onClick={GotoAdmissionForms} style={{ cursor: 'pointer' }}>
                             <div className={styles.cardImage} style={{
                                 backgroundImage: "url(https://icons.veryicon.com/png/o/education-technology/education-5/admission-4.png)",
                                 backgroundSize: "60%",
@@ -228,7 +228,7 @@ export default function DashboardPage() {
                                 borderBottom: "5px solid #f5b041",
                             }}></div>
                             <p className={styles.cardTitle} style={{ color: '#f5b041' }}>Admission Form</p>
-                        </div>
+                        </div> */}
 
                         <div className={styles.card} onClick={GotoNazraStudents}>
                             <div className={styles.cardImage} style={{

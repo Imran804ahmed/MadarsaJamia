@@ -208,6 +208,7 @@ export default function AddUserProfile() {
         setFormData({ ...formData, [name]: value });
       }
     };
+    
   const handleSubmit = async (e) => {
     e.preventDefault();
 

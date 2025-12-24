@@ -3,6 +3,7 @@ import { useParams } from 'next/navigation';
 import styles from './GenerateReceipt.module.css';
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowFinPageTo } from '../../utils/constants';
 
@@ -16,6 +17,7 @@ export default function GenerateReceiptLayout() {
 }
 
 function GenerateReceipt() {
+  const router = useRouter();
   const [student, setStudent] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const searchParams = useSearchParams();
@@ -27,18 +29,18 @@ function GenerateReceipt() {
   const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
 
   const [formData, setFormData] = useState({
-    Select_slip: "jamiaphase01",
-    Receipt_Number: "",
-    Book_Number: "",
-    Current_Date: "",
+    slip_method: "Madarsa Jamia Ali",
+    receipt_no: "",
+    book_no: "",
+    slip_date: "",
     Person_gender: "",
-    Person_Name: "",
-    Person_phone_num: "",
-    Person_Amount: "",
-    Amount_Purpose: "",
-    Payment_Term: "",
-    Payment_Method: "",
-    Signature: "",
+    sliper_name: "",
+    sliper_phone: "",
+    sliper_amount: "",
+    amount_purpose: "",
+    amount_term: "",
+    transac_method: "",
+    signature: "",
     Feedback: "",
   });
 
@@ -58,9 +60,9 @@ function GenerateReceipt() {
     const imgData = canvas.toDataURL('image/jpeg');
 
     const pdf = new jsPDF({
-      orientation: 'portrait',
+      orientation: 'landscape',
       unit: 'mm',
-      format: 'a4',
+      format: [210, 90] // Custom size in mm (width x height for landscape A5)
     });
 
     const pageWidth = pdf.internal.pageSize.getWidth();
@@ -68,7 +70,7 @@ function GenerateReceipt() {
     const imgHeight = (canvas.height * pageWidth) / canvas.width;
 
     pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, imgHeight);
-    pdf.save(`${formData.Person_Name}.pdf`);
+    pdf.save(`${formData.sliper_name}-${formData.receipt_no}.pdf`);
   };
 
   const handleSaveJPG = async () => {
@@ -93,7 +95,7 @@ function GenerateReceipt() {
     // Create an anchor tag to trigger download
     const a = document.createElement('a');
     a.href = imgData;
-    a.download = `${formData.Person_Name}.jpg`;
+    a.download = `${formData.sliper_name}-${formData.receipt_no}.jpg`;
     a.click(); // Trigger the download
   };
 
@@ -129,25 +131,187 @@ function GenerateReceipt() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // Show the receipt after form submission
-    // setShowReceipt(true);
+
+    const form = new FormData();
+    Object.entries(formData).forEach(([key, value]) => {
+      if (value !== null && value !== undefined) {
+        form.append(key, String(value));
+      }
+    });
+
+    try {
+      const response = await fetch("/portal/api/finance/slips", {
+        method: "POST",
+        body: JSON.stringify(formData),
+      });
+
+      // Get the response as JSON
+      const responseJson = await response.json();  // This will parse the response as JSON
+      console.log("Response JSON:", responseJson);
+
+      if (!response.ok) {
+        let msg = "Failed to submit form";
+        try {
+          msg = responseJson?.message || msg;
+        } catch (_) { }
+        throw new Error(msg);
+      }
+
+      const result = responseJson; // Use the parsed response
+      console.log("result--->", result);
+
+      setPopupMessage("Slip created successfully!");
+      setPopupType("success");
+      setPopupVisible(true);
+      
+      handleSaveJPG()
+
+      setTimeout(() => {
+        setPopupVisible(false);
+        router.back();
+      }, 2000);
+    } catch (error) {
+      console.log("error-3-->", error);
+      setPopupMessage(error.message || "Something went wrong");
+      setPopupType("error");
+      setPopupVisible(true);
+
+      setTimeout(() => {
+        setPopupVisible(false);
+      }, 3000);
+    }
   };
+
+
   const viewslipfunction = async (e) => {
     e.preventDefault();
     // Show the receipt after form submission
     setShowReceipt(!showReceipt);
+    // router.back();
   };
 
+  const AmountPurposeArray = {
+    madarsa_jamia_ali: [
+      { value: "Flour (Atta) آٹا", label: "Flour (Atta) آٹا" },
+      { value: "Hafiz/Student Fee حافظ فیس", label: "Hafiz/Student Fee حافظ فیس" },
+      { value: "Nazra/Student Fee ناظرہ فیس", label: "Nazra/Student Fee ناظرہ فیس" },
+      { value: "Alim  عالم فنڈ", label: "Alim  عالم فنڈ" },
+      { value: "Food راشن", label: "Food راشن" },
+      { value: "Fitrah/Fidyah فطرہ/فدیہ", label: "Fitrah/Fidyah فطرہ/فدیہ" },
+      { value: "Furniture/Desk فرنیچر", label: "Furniture/Desk فرنیچر" },
+      { value: "Jamia Ali مدرسی اخراجات", label: "Jamia Ali مدرسی اخراجات" },
+      { value: "Salaries تنخواہیں", label: "Salaries تنخواہیں" },
+      { value: "Sadqa Bakra/بکرا صدقہ", label: "Sadqa Bakra/بکرا صدقہ" },
+      { value: "Qurbani/khalin قربانی کی کھالیں", label: "Qurbani/khalin قربانی کی کھالیں" },
+      { value: "Others/Adjust.  متفرق", label: "Others/Adjust.  متفرق" },
+      { value: "Takmeel Bukari تکمیل بخآری شریف", label: "Takmeel Bukari تکمیل بخآری شریف" },
+      { value: "Col Box / چندہ باکس", label: "Col Box / چندہ باکس" },
+      { value: "Aitakaf / عطیہ برائے معتکفین", label: "Aitakaf / عطیہ برائے معتکفین" },
+    ],
+    complex_jamia_ali: [
+      { value: "Land / زمین", label: "Land / زمین" },
+      { value: "Construction / تعمیرات", label: "Construction / تعمیرات" },
+      { value: "Cement / سیمنٹ", label: "Cement / سیمنٹ" },
+      { value: "Labour / مزدوری", label: "Labour / مزدوری" },
+      { value: "Crush / کرش", label: "Crush / کرش" },
+      { value: "Iron-rod / سریا", label: "Iron-rod / سریا" },
+      { value: "Water Profing / واٹر پروفنگ-ڈامر", label: "Water Profing / واٹر پروفنگ-ڈامر" },
+      { value: "Salaries", label: "Salaries" },
+    ],
+    fikreakhirat_welfare: [
+      { value: "Flour (Atta) / آٹا", label: "Flour (Atta) / آٹا" },
+      { value: "Food / راشن", label: "Food / راشن" },
+      { value: "Salaries / تنخواہیں", label: "Salaries / تنخواہیں" },
+      { value: "Fitrah/Fidyah فطرہ/فدیہ", label: "Fitrah/Fidyah فطرہ/فدیہ" },
+      { value: "Furniture(Desk) / فرنیچر", label: "Furniture(Desk) / فرنیچر" },
+      { value: "yatim kf/zk یتیم کفالت", label: "yatim kf/zk یتیم کفالت" },
+      { value: "winter relief سردیوں کا سامان", label: "winter relief سردیوں کا سامان" },
+      { value: "1 time food / ایک وقت کا کھانا", label: "1 time food / ایک وقت کا کھانا" },
+      { value: "makatib / مکتب", label: "makatib / مکتب" },
+      { value: "ghazzah/Fls غزہ / فلسطین", label: "ghazzah/Fls غزہ / فلسطین" },
+      { value: "rozgar روزگار", label: "rozgar روزگار" },
+      { value: "others متفرق", label: "others متفرق" },
+      { value: "for weddings شادی فنڈ", label: "for weddings شادی فنڈ" },
+      { value: "Fridge/Chairs ریفریجریٹر/کرسیاں", label: "Fridge/Chairs ریفریجریٹر/کرسیاں" },
+      { value: "Col Box / چندہ باکس", label: "Col Box / چندہ باکس" },
+      { value: "Aitakaf / عطیہ برائے معتکفین", label: "Aitakaf / عطیہ برائے معتکفین" },
+    ]
+  };
+
+  const payTermArray = [
+    { value: "Zakat / زکوۃ", label: "Zakat / زکوۃ" },
+    { value: "Sadqah / صدقہ", label: "Sadqah / صدقہ" },
+    { value: "Nafli-Sadqah / نفلی صدقہ", label: "Nafli-Sadqah / نفلی صدقہ" },
+    { value: "Hadiya / ہدیہ", label: "Hadiya / ہدیہ" },
+    { value: "Fitrah / فطرہ", label: "Fitrah / فطرہ" },
+    { value: "Donation / عطیہ", label: "Donation / عطیہ" },
+  ];
   const slips = [
-    { value: 'jamiaphase01', label: 'Madarsa Jamia Ali', slipColor: '3px solid #11790aff' },
-    { value: 'jamiaphase02', label: 'Complex Jamia Ali', slipColor: '3px solid #134b9eff' },
-    { value: 'fikreakhiratWelfare1', label: 'Fikreakhirat Welfare', slipColor: '3px solid #7b3b56ff' },
-    // { value: 'fikreakhiratWelfare', label: 'Fikreakhirat Welfare', slipColor: '3px solid #96a00bff' },
-    // { value: 'Hadiya', label: 'Qurbani' }, // Uncomment if needed
+    { value: 'Madarsa Jamia Ali', label: 'Madarsa Jamia Ali', slipColor: '3px solid #11790a', slipPicture: 'madarsa_jamia_ali', slipReceipt: '2072', slipBook: '23' },
+    { value: 'Complex Jamia Ali', label: 'Complex Jamia Ali', slipColor: '3px solid #134b9e', slipPicture: 'complex_jamia_ali', slipReceipt: '1672', slipBook: '30' },
+    { value: 'Fikreakhirat Welfare', label: 'Fikreakhirat Welfare', slipColor: '3px solid #7b3b56', slipPicture: 'fikreakhirat_welfare', slipReceipt: '2000', slipBook: '40' },
   ];
 
-  const selectedSlip = slips.find((slip) => slip.value === formData.Select_slip);
-  const borderColor = selectedSlip ? selectedSlip.slipColor : '3px solid #ccc'; // Default border if no slip selected
+  const selectedSlip = slips.find((slip) => slip.value === formData.slip_method);
+  const slip_picture = selectedSlip ? selectedSlip.slipPicture : 'madarsa_jamia_ali'; // Default value if no match
+  const slip_Receipt = selectedSlip ? selectedSlip.slipReceipt : '2072'; // Default value if no match
+  const slip_Book = selectedSlip ? selectedSlip.slipBook : '23'; // Default value if no match
+
+  useEffect(() => {
+    // setFormData((prevFormData) => ({
+    //   ...prevFormData,
+    //   receipt_no: slip_Receipt,
+    //   book_no: slip_Book,
+    // }));
+
+    fetchData(formData.slip_method)
+
+  }, [slip_picture, slip_Receipt, slip_Book]);
+
+
+  // useEffect(() => {
+  //       // initial load (all students)
+  //       // fetchFiltered();
+  //       fetchData()
+  //       // eslint-disable-next-line react-hooks/exhaustive-deps
+  //   }, []);
+
+  const fetchData = async (search) => {
+    try {
+      const data = await fetch(`/portal/api/finance/slips?dept=${search}`);
+      const response = await data.json();
+
+      // Check if we have any slips in the response
+      if (response.data && response.data.length > 0) {
+        // Get the latest receipt number by finding the max receipt number
+        console.log("response.data---->: ", response.data);
+        const latestReceiptNo = Math.max(...response.data.map(item => item.receipt_no));
+        const latestBookNo = Math.max(...response.data.map(item => item.book_no));
+
+        // Increment the receipt number
+        const newReceiptNo = latestReceiptNo + 1;
+
+        // console.log("Latest Receipt No: ", latestReceiptNo);
+        console.log("New Receipt No--->: ", newReceiptNo);
+        console.log("Book No---->: ", latestBookNo);
+
+        setFormData((prevFormData) => ({
+          ...prevFormData,
+          receipt_no: newReceiptNo,
+          book_no: latestBookNo,
+        }));
+      } else {
+        console.log("No slips found.");
+        setFormData((prevFormData) => ({
+          ...prevFormData,
+          receipt_no: '',
+          book_no: '',
+        }));
+      }
+    } catch (error) {
+      console.log("Error fetching data:", error);
+    }
+  }
 
   return (
     <SessionGuard
@@ -171,13 +335,13 @@ function GenerateReceipt() {
           <div className={styles.formGrid}>
 
             <div className={styles.DevInputField}>
-              <label htmlFor="Select_slip" className={styles.InputLabel}>
+              <label htmlFor="slip_method" className={styles.InputLabel}>
                 Select Slip:
               </label>
               <select
                 className={styles.InputField}
-                name="Select_slip"
-                value={formData.Select_slip}
+                name="slip_method"
+                value={formData.slip_method}
                 onChange={handleChange}
               >
                 {slips.map((slip) => (
@@ -189,36 +353,36 @@ function GenerateReceipt() {
             </div>
 
             <div className={styles.DevInputField}>
-              <label htmlFor="Receipt_Number" className={styles.InputLabel}>Receipt Number:</label>
+              <label htmlFor="receipt_no" className={styles.InputLabel}>Receipt Number:</label>
               <input
                 type="text"
                 className={styles.InputField}
                 placeholder="Receipt Number"
-                name="Receipt_Number"
-                value={formData.Receipt_Number}
+                name="receipt_no"
+                value={formData.receipt_no}
                 onChange={handleChange}
               />
             </div>
 
             <div className={styles.DevInputField}>
-              <label htmlFor="Book_Number" className={styles.InputLabel}>Book Number:</label>
+              <label htmlFor="book_no" className={styles.InputLabel}>Book Number:</label>
               <input
                 type="text"
                 className={styles.InputField}
                 placeholder="Book Number"
-                name="Book_Number"
-                value={formData.Book_Number}
+                name="book_no"
+                value={formData.book_no}
                 onChange={handleChange}
               />
             </div>
 
             <div className={styles.DevInputField}>
-              <label htmlFor="Current_Date" className={styles.InputLabel}>Current Date:</label>
+              <label htmlFor="slip_date" className={styles.InputLabel}>Current Date:</label>
               <input
                 type="date"
                 className={styles.InputField}
-                name="Current_Date"
-                value={formData.Current_Date}
+                name="slip_date"
+                value={formData.slip_date}
                 onChange={handleChange}
               />
             </div>
@@ -241,107 +405,115 @@ function GenerateReceipt() {
             </div>
 
             <div className={styles.DevInputField}>
-              <label htmlFor="Person_Name" className={styles.InputLabel}>Person Name:</label>
+              <label htmlFor="sliper_name" className={styles.InputLabel}>Person Name:</label>
               <input
                 type="text"
                 className={styles.InputField}
                 placeholder="Person Name"
-                name="Person_Name"
-                value={formData.Person_Name}
+                name="sliper_name"
+                value={formData.sliper_name}
                 onChange={handleChange}
               />
             </div>
 
             <div className={styles.DevInputField}>
-              <label htmlFor="Person_phone_num" className={styles.InputLabel}>Person Phone Number:</label>
+              <label htmlFor="sliper_phone" className={styles.InputLabel}>Person Phone Number:</label>
               <input
                 type="text"
                 className={styles.InputField}
                 placeholder="Person Phone Number"
-                name="Person_phone_num"
-                value={formData.Person_phone_num}
+                name="sliper_phone"
+                value={formData.sliper_phone}
                 onChange={handleMobileNumber}
               />
             </div>
 
             <div className={styles.DevInputField}>
-              <label htmlFor="Person_Amount" className={styles.InputLabel}>Amount:</label>
+              <label htmlFor="sliper_amount" className={styles.InputLabel}>Amount:</label>
               <input
                 type="text"
                 className={styles.InputField}
-                placeholder="Person Amount"
-                name="Person_Amount"
-                value={formData.Person_Amount}
+                placeholder="Donor Amount"
+                name="sliper_amount"
+                value={formData.sliper_amount}
                 onChange={handleAmountNumber}
               />
             </div>
 
             {/* <div className={styles.DevInputField}>
-              <label htmlFor="Amount_Purpose" className={styles.InputLabel}>Amount Purpose:</label>
+              <label htmlFor="amount_purpose" className={styles.InputLabel}>Amount Purpose:</label>
               <input
                 type="text"
                 className={styles.InputField}
                 placeholder="Amount Purpose"
-                name="Amount_Purpose"
-                value={formData.Amount_Purpose}
+                name="amount_purpose"
+                value={formData.amount_purpose}
                 onChange={handleChange}
               />
             </div> */}
 
             <div className={styles.DevInputField}>
-              <label htmlFor="Amount_Purpose" className={styles.InputLabel}>Amount Purpose:</label>
+              <label htmlFor="amount_purpose" className={styles.InputLabel}>Amount Purpose:</label>
               <select
                 className={styles.InputField}
-                name="Amount_Purpose"
-                value={formData.Amount_Purpose}
+                name="amount_purpose"
+                value={formData.amount_purpose}
                 onChange={handleChange}
               >
                 <option value=" ">Select</option>
-                <option value="Land">Land</option>
-                <option value="Construction">Construction</option>
-                <option value="Cement">Cement</option>
-                <option value="Labour">Labour</option>
-                <option value="Crush">Crush</option>
-                <option value="Saria">Saria</option>
-                <option value="Water Profing">Water Profing</option>
-                <option value="Salaries">Salaries</option>
-                <option value="Foods">Foods</option>
-                <option value="Education Sport">Education Sport</option>
-                <option value="Rashan">Rashan</option>
-                <option value="Books">Books</option>
-                <option value="Quran">Quran</option>
-                {/* <option value="Hadiya">Qurbani</option> */}
+                {AmountPurposeArray[slip_picture].map((term) => (
+                  <option key={term.value} value={term.value}>
+                    {term.label}
+                  </option>
+                ))}
               </select>
             </div>
 
             <div className={styles.DevInputField}>
-              <label htmlFor="Payment_Term" className={styles.InputLabel}>Payment Term:</label>
+              <label htmlFor="amount_term" className={styles.InputLabel}>Payment Term:</label>
               <select
                 className={styles.InputField}
-                name="Payment_Term"
-                value={formData.Payment_Term}
+                name="amount_term"
+                value={formData.amount_term}
                 onChange={handleChange}
               >
                 <option value=" ">Select</option>
-                <option value="Zakat / زکوۃ">Zakat / زکوۃ</option>
-                <option value="Sadqah / صدقہ">Sadqah / صدقہ</option>
-                <option value="Fitrah / فطرہ">Fitrah / فطرہ</option>
-                <option value="Donation / عطیہ">Donation / عطیہ</option>
-                <option value="Hadiya / ہدیہ">Hadiya / ہدیہ</option>
+                {payTermArray.map((payTermArray) => (
+                  <option key={payTermArray.value} value={payTermArray.value}>
+                    {payTermArray.label}
+                  </option>
+                ))}
               </select>
             </div>
 
-            <div className={styles.DevInputField}>
-              <label htmlFor="Payment_Method" className={styles.InputLabel}>Payment Method:</label>
+            {/* <div className={styles.DevInputField}>
+              <label htmlFor="amount_term" className={styles.InputLabel}>Payment Term:</label>
               <select
                 className={styles.InputField}
-                name="Payment_Method"
-                value={formData.Payment_Method}
+                name="amount_term"
+                value={formData.amount_term}
                 onChange={handleChange}
               >
+                <option value=" ">Select</option>
+                {payTermArray[slip_picture].map((term) => (
+                  <option key={term.value} value={term.value}>
+                    {term.label}
+                  </option>
+                ))}
+              </select>
+            </div> */}
+
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="transac_method" className={styles.InputLabel}>Payment Method:</label>
+              <select
+                className={styles.InputField}
+                name="transac_method"
+                value={formData.transac_method}
+                onChange={handleChange}>
                 <option value=" ">Select</option>
                 <option value="FK Faysal Account">FK Faysal Account</option>
-                <option value="Meezan Account">Meezan Account</option>
+                <option value="Meezan Account (4157)">Meezan Account (4157)</option>
                 <option value="Ub Faysal Account">Ub Faysal Account</option>
                 <option value="Ab Faysal Account">Ab Faysal Account</option>
                 <option value="Cash">Cash</option>
@@ -350,11 +522,11 @@ function GenerateReceipt() {
             </div>
 
             <div className={styles.DevInputField}>
-              <label htmlFor="Signature" className={styles.InputLabel}>Signature:</label>
+              <label htmlFor="signature" className={styles.InputLabel}>signature:</label>
               <select
                 className={styles.InputField}
-                name="Signature"
-                value={formData.Signature}
+                name="signature"
+                value={formData.signature}
                 onChange={handleChange}
               >
                 <option value=" ">Select</option>
@@ -364,7 +536,7 @@ function GenerateReceipt() {
               </select>
             </div>
 
-            <div className={styles.DevInputField}>
+            {/* <div className={styles.DevInputField}>
               <label htmlFor="Feedback" className={styles.InputLabel}>Feedback</label>
               <input
                 type="text"
@@ -374,7 +546,29 @@ function GenerateReceipt() {
                 value={formData.Feedback}
                 onChange={handleChange}
               />
-            </div>
+            </div> */}
+
+            <div className={styles.DevInputField}>
+                          <label htmlFor="Feedback" className={styles.InputLabel}>Feedback:</label>
+                          <select
+                            className={styles.InputField}
+                            name="Feedback"
+                            value={formData.Feedback}
+                            onChange={handleChange}
+                          >
+                            <option value=" ">Select</option>
+                            <option value="اللہ تبارک تعالیٰ قبول فرمائیں">اللہ تبارک تعالیٰ قبول فرمائیں</option>
+                            <option value="جزاکم اللہ خیرا">جزاکم اللہ خیرا</option>
+                            <option value="دین دنیا کی ترقی عطا فرمائیں">دین دنیا کی ترقی عطا فرمائیں</option>
+                            <option value="اولاد میں رزق میں برکتیں عطا فرمائیں">اولاد میں رزق میں برکتیں عطا فرمائیں</option>
+                            <option value="آخرت میں نجات کا ذریعہ بنائیں">آخرت میں نجات کا ذریعہ بنائیں</option>
+                            <option value="آخرت میں نجات کا ذریعہ بنائیں">آخرت میں نجات کا ذریعہ بنائیں</option>
+                            <option value="آپکا/آپکے اپنوں کے حق میں صدقہ جاریہ قبول فرمائیں">آپکا/آپکے اپنوں کے حق میں صدقہ جاریہ قبول فرمائیں</option>
+                            <option value="JAZAKALLAH">JAZAKALLAH</option>
+                            <option value="SHUKRIA">SHUKRIA</option>
+                            <option value="THANK YOU">THANK YOU</option>
+                          </select>
+                        </div>
 
           </div>
 
@@ -411,7 +605,7 @@ function GenerateReceipt() {
           // {showReceipt && (
           <div id="receiptSheet" style={{
             ...containerStyle,
-            backgroundImage: `url(/portal/${formData.Select_slip}.jpg)`,
+            backgroundImage: `url(/portal/${slip_picture}.jpg)`,
             backgroundRepeat: 'no-repeat',
             // backgroundSize: 'cover',
             backgroundSize: '100%',
@@ -425,7 +619,7 @@ function GenerateReceipt() {
           }}>
 
             <div style={{
-              width: formData.Select_slip == 'jamiaphase02' ? '80%' : '100%'
+              width: formData.slip_method == 'Complex Jamia Ali' ? '80%' : '100%'
               // backgroundPosition: 'center',
               // border: borderColor,
               // backgroundColor: 'red',
@@ -435,7 +629,7 @@ function GenerateReceipt() {
               <div style={{
                 // backgroundColor: 'yellow',
                 // margin: '150px 10px 0px 10px',
-                // width: formData.Select_slip == 'jamiaphase02' ? '80%' : '100%'
+                // width: formData.slip_method == 'complex_jamia_ali' ? '80%' : '100%'
 
               }}>
 
@@ -444,21 +638,21 @@ function GenerateReceipt() {
                   <div style={{ display: 'flex', alignItems: 'center', width: '30%' }}>
                     <p style={{ ...CommanTextHeading }}>Receipt No.</p>
                     <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
-                      {formData.Receipt_Number ? formData.Receipt_Number : '─'}
+                      {formData.receipt_no ? formData.receipt_no : '─'}
                     </p>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', width: '35%' }}>
                     <p style={{ ...CommanTextHeading }}>Book No.</p>
                     <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
-                      {formData.Book_Number ? formData.Book_Number : '─'}
+                      {formData.book_no ? formData.book_no : '─'}
                     </p>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', width: '35%' }}>
                     <p style={{ ...CommanTextHeading }}>Date:</p>
                     <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '80%', textAlign: 'center' }}>
-                      {formData.Current_Date ? new Date(formData.Current_Date).toLocaleDateString('en-GB') : '─'}
+                      {formData.slip_date ? new Date(formData.slip_date).toLocaleDateString('en-GB') : '─'}
                     </p>
                     <p style={{ ...CommanTextHeading }}>{':' + 'تاریخ'}</p>
                   </div>
@@ -466,29 +660,31 @@ function GenerateReceipt() {
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
 
-                  <div style={{ display: 'flex', alignItems: 'center', width: '40%', }}>
+                  <div style={{ display: 'flex', alignItems: 'center', width: '50%', }}>
+                    <p style={{ ...CommanTextHeading }}>Name:</p>
+                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '90%', textAlign: 'center' }}>
+                      {formData.sliper_name ? formData.Person_gender + ' ' + formData.sliper_name : '─'}
+                      {/* {formData.sliper_name} */}
+                    </p>
+                    <p style={{ ...CommanTextHeading }} >{':' + 'نام'}</p>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end', width: '45%', }}>
+
                     <p style={{ ...CommanTextHeading }}>Ph:</p>
-                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
-                      {formData.Person_phone_num ? formData.Person_phone_num : '─'}
+                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '75%', textAlign: 'center' }}>
+                      {formData.sliper_phone ? formData.sliper_phone : '─'}
                     </p>
                     <p style={{ ...CommanTextHeading }}>{':' + 'فون نمبر'}</p>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', width: '55%', }}>
-                    <p style={{ ...CommanTextHeading }}>Name:</p>
-                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '90%', textAlign: 'center' }}>
-                      {formData.Person_Name ? formData.Person_gender + ' ' + formData.Person_Name : '─'}
-                      {/* {formData.Person_Name} */}
-                    </p>
-                    <p style={{ ...CommanTextHeading }} >{':' + 'نام'}</p>
-                  </div>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
                   <div style={{ display: 'flex', alignItems: 'center', width: '40%' }}>
                     <p style={{ ...CommanTextHeading }}>Amount:</p>
                     <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
-                      {formData.Person_Amount + '/- PKR'}
+                      {formData.sliper_amount + '/- PKR'}
                     </p>
                     <p style={{ ...CommanTextHeading }}>{':' + 'رقم'} </p>
                   </div>
@@ -496,26 +692,26 @@ function GenerateReceipt() {
                   <div style={{ display: 'flex', alignItems: 'center', width: '60%', justifyContent: 'flex-end', }}>
                     <p style={{ ...CommanTextHeading }}>Purpose:</p>
                     <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '90%', textAlign: 'center' }}>
-                      {formData.Amount_Purpose ? formData.Amount_Purpose : '─'}
+                      {formData.amount_purpose ? formData.amount_purpose : '─'}
                     </p>
                     <p style={{ ...CommanTextHeading }}>{':' + 'مقصد'}</p>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm' }}>
 
-                  <div style={{ display: 'flex', alignItems: 'center', width: '40%', }}>
+                  <div style={{ display: 'flex', alignItems: 'center', width: '50%', }}>
                     <p style={{ ...CommanTextHeading }}>Term: </p>
-                    <p style={{ ...CommanText, borderBottom: '2px solid black', width: '40%', textAlign: 'center' }}>
-                      {formData.Payment_Term ? formData.Payment_Term : '─'}
+                    <p style={{ ...CommanText, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
+                      {formData.amount_term ? formData.amount_term : '─'}
                     </p>
                     <p style={{ ...CommanTextHeading }}>{':' + 'مد'}</p>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: '70%', }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: '60%', }}>
                     <p style={{ ...CommanTextHeading }}>Payment Mode:</p>
                     <p style={{ ...CommanText, borderBottom: '2px solid black', width: '45%', textAlign: 'center' }}>
-                      {formData.Payment_Method ? formData.Payment_Method : '─'}
+                      {formData.transac_method ? formData.transac_method : '─'}
                     </p>
                     <p style={{ ...CommanTextHeading }}> {':' + 'ادائیگی کا طریقہ'}</p>
                   </div>
@@ -538,7 +734,7 @@ function GenerateReceipt() {
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: '40%' }}>
                     <p style={{ ...CommanTextHeading }}>Executor:</p>
                     <p style={{ ...CommanText, borderBottom: '2px solid black', width: '45%', textAlign: 'center' }}>
-                      {formData.Signature ? formData.Signature : "─"}
+                      {formData.signature ? formData.signature : "─"}
                     </p>
                     <p style={{ ...CommanTextHeading }}> {':' + 'اجراء کنندہ'}</p>
 

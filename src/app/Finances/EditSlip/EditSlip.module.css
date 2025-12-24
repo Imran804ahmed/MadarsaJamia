@@ -1,0 +1,297 @@
+/* Ensure the receipt container is responsive */
+#receiptSheet {
+  width: 50%;
+  padding: 20px;
+  background-color: white;
+  margin: 50px auto;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 14px;
+  box-sizing: border-box;
+  overflow-x: auto;
+}
+
+/* Flexbox for responsiveness */
+.receipt-header,
+.receipt-details {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+/* Adjusting the width of elements inside the flex containers */
+.receipt-header div,
+.receipt-details div {
+  flex: 1;
+  min-width: 250px;
+}
+
+/* Adjusting font sizes for small screens */
+@media (max-width: 768px) {
+  #receiptSheet {
+    width: 95%;
+    margin: 20px auto;
+  }
+
+  .receipt-header,
+  .receipt-details {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .receipt-header div,
+  .receipt-details div {
+    width: 100%;
+  }
+
+  .receipt-header h3,
+  .receipt-details h3 {
+    font-size: 18px;
+  }
+
+  .receipt-header p,
+  .receipt-details p {
+    font-size: 16px;
+  }
+
+  .btnStyle {
+    font-size: 14px;
+    padding: 8px 16px;
+  }
+}
+
+/* Adjusting for mobile screens */
+@media (max-width: 480px) {
+  .receipt-header h3,
+  .receipt-details h3 {
+    font-size: 16px;
+  }
+
+  .receipt-header p,
+  .receipt-details p {
+    font-size: 14px;
+  }
+
+  .btnStyle {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+}
+
+
+
+/* For large screens like desktops */
+@media (min-width: 1200px) {
+  #receiptSheet {
+    width: 70%;
+  }
+
+  .receipt-header h3,
+  .receipt-details h3 {
+    font-size: 20px;
+  }
+
+  .receipt-header p,
+  .receipt-details p {
+    font-size: 18px;
+  }
+}
+
+.dashboard {
+  flex-grow: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cardsContainerTop {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* Three columns */
+  gap: 50px;
+  width: 100%;
+  /* max-width: 1400px; */
+  /* margin: 20px 30px; */
+   padding: 20px 40px 0px 40px;
+ 
+}
+
+.cardTop {
+  border-radius: 10px;
+  overflow: hidden;
+  text-align: center;
+  color: white;
+  font-family: Arial, sans-serif;
+  box-shadow: 0px 6px 20px rgba(0, 0, 0, 0.1);
+  /* flex-direction: row-reverse; */
+}
+
+/* .cardImageTop {
+  height: 50px;
+  background-size: 60px;
+  background-repeat: no-repeat;
+  background-position: center;
+  margin-top: 20px;
+} */
+
+
+
+/* .cardContentTop h3 {
+  font-size: 1.2rem;
+  margin: 10px 0 5px;
+}
+
+.cardContentTop p {
+  font-size: 2rem;
+  font-weight: bold;
+} */
+
+.container {
+  padding: 20px 40px 20px 40px;
+ 
+}
+
+.sectionTitle {
+  background-color: #e9edf4;
+  padding: 10px;
+  font-size: 20px;
+  font-weight: bold;
+  color: #3498db;
+  margin-top: 20px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 25px;
+  margin-top: 15px;
+}
+
+.formGrid :global(input),
+.formGrid :global(select) {
+  padding: 12px;
+  border: 2px solid #ccc;
+  border-radius: 4px;
+}
+
+.formGrid label {
+  display: block;
+  /* margin-bottom: 6px; */
+  font-weight: 400;
+  /* color: #333; */
+}
+
+.submitButton {
+    background-color: #2e86c1;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 20px;
+}
+
+.submitButton:hover {
+    background-color: #0f6096;
+}
+
+.viewButton {
+    background-color: #1b9506;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 20px;
+}
+
+.viewButton:hover {
+     background-color: #115c04;
+}
+
+.formActions {
+    text-align: center;
+}
+
+.DevInputField {
+  display: flex;
+  flex-direction: column;
+}
+
+.InputField {
+  font-size: 16px;
+  border-radius: 4px;
+}
+
+.InputLabel {
+  color: #0f6096;
+  font-size: 14px;
+}
+
+.heading {
+  text-align: center;
+  font-size: 36px;
+  font-weight: bold;
+  color: #3498db;;
+  margin-top: 40px;
+  border-bottom: 2px solid #ddd;
+  padding-bottom: 10px;
+}
+
+.inputLabel {
+  display: block;
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 4px;
+}
+
+.popupOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 100vw;
+  background-color: rgba(0, 0, 0, 0.3);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popupBox {
+  background-color: #fff;
+  padding: 30px 40px;
+  border-radius: 10px;
+  text-align: center;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  animation: fadeInUp 0.3s ease;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.successBox {
+  border-top: 6px solid #28a745;
+}
+
+.errorBox {
+  border-top: 6px solid #dc3545;
+}
+
+.icon {
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
