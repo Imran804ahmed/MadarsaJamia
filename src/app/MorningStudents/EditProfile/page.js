@@ -153,63 +153,77 @@ function EditProfile() {
 
   const classSubjects = {
     Oula: [
-      { name: "subj1", placeholder: "Arabic Grammar (Sarf and Nahv)" },
-      { name: "subj2", placeholder: "Arabic Rhetoric (Bayan, Ma'ani, and Badī')" },
-      { name: "subj3", placeholder: "Logic (Mantiq)" },
-      { name: "subj4", placeholder: "Islamic Studies (Aqa'id and Fiqh)" },
-      { name: "subj5", placeholder: "History (Tarikh)" },
-      { name: "subj6", placeholder: "Quranic Exegesis (Tafsir)" },
-      { name: "subj7", placeholder: "Principles of Jurisprudence (Usul al-Fiqh)" },
-      { name: "subj8", placeholder: "Theology (Ilm al-Kalam)" }
+      { name: "subj1", placeholder: "Irshad-us-Sarf / ارشاد الصرف" },
+      { name: "subj2", placeholder: "Jamal-ul-Quran / جمال القرآن" },
+      { name: "subj3", placeholder: "Tamreen-un-Nahw / تمرین النحو" },
+      { name: "subj4", placeholder: "Iqna-ud-Dameer / اقناع الضمیر" },
+      { name: "subj5", placeholder: "Tamreen-us-Sarf / تمرین الصرف" },
+      { name: "subj6", placeholder: "Al-Fiqh-ul-Muyassar / الفقہ المیسر" },
+      { name: "subj7", placeholder: "At-Tariqat-ul-Asriyyah / الطریقۃ العصریہ" }
     ],
     Sania: [
-      { name: "subj1", placeholder: "Tafsir" },
-      { name: "subj2", placeholder: "Hadith" },
-      { name: "subj3", placeholder: "Fiqh" },
-      { name: "subj4", placeholder: "Aqa'id" },
-      { name: "subj5", placeholder: "Arabic Grammar" }
+      { name: "subj1", placeholder: "Tafseer-ul-Quran / تفسیر القرآن" },
+      { name: "subj2", placeholder: "Quduri Awwal / قدوری اول" },
+      { name: "subj3", placeholder: "Fawaid-e-Makkiyah / Tajweed / Imla / Khushkhatti / فوائد مکیہ / تجوید / املا / خوشخطی" },
+      { name: "subj4", placeholder: "Ilm-us-Sighah / علم الصیغہ" },
+      { name: "subj5", placeholder: "Hidayat-un-Nahw / ھدایۃ النحو" },
+      { name: "subj6", placeholder: "Taisir-ul-Mantiq / تیسیر المنطق" },
+      { name: "subj7", placeholder: "Al-Qiraat-ur-Rashidah / Muallim-ul-Insha / لقراءۃ الراشدہ / معلم الانشاء" },
     ],
     Salisa: [
-      { name: "subj1", placeholder: "Tafsir" },
-      { name: "subj2", placeholder: "Hadith" },
-      { name: "subj3", placeholder: "Fiqh" },
-      { name: "subj4", placeholder: "Aqa'id" },
-      { name: "subj5", placeholder: "Arabic Grammar" }
+      { name: "subj1", placeholder: "Kafiya / کافیہ" },
+      { name: "subj2", placeholder: "Quduri Sani / قدوری ثانی" },
+      { name: "subj3", placeholder: "Usul-ush-Shashi / اصول الشاشی" },
+      { name: "subj4", placeholder: "Tafseer-ul-Quran / تفسیر القرآن" },
+      { name: "subj5", placeholder: "Nafhat-ul-Arab / نفحۃ العرب" },
+      { name: "subj6", placeholder: "Sharh-ut-Tahzeeb / شرح التہذیب" },
+      { name: "subj7", placeholder: "Sharh-e-Mi’at-e-Abd-ur-Rasool / شرح مائۃ عبد الرسول" }
     ],
     Rabia: [
-      { name: "subj1", placeholder: "Tafsir" },
-      { name: "subj2", placeholder: "Hadith" },
-      { name: "subj3", placeholder: "Fiqh" },
-      { name: "subj4", placeholder: "Aqa'id" },
-      { name: "subj5", placeholder: "Arabic Grammar" }
+      { name: "subj1", placeholder: "Tafseer-ul-Quran / تفسیر القرآن" },
+      { name: "subj2", placeholder: "Kanz Jild Sani / کنز جلد ثانی" },
+      { name: "subj3", placeholder: "Maqamat / مقامات" },
+      { name: "subj4", placeholder: "Qutbi / قطبی" },
+      { name: "subj5", placeholder: "Noor-ul-Anwar / نور الانوار" },
+      { name: "subj6", placeholder: "Sharh-e-Jami / شرح جامی" },
+      { name: "subj7", placeholder: "Kanz Jild Awwal / کنز جلد اول" },
     ],
     Khamisa: [
-      { name: "subj1", placeholder: "Tafsir" },
-      { name: "subj2", placeholder: "Hadith" },
-      { name: "subj3", placeholder: "Fiqh" },
-      { name: "subj4", placeholder: "Aqa'id" },
-      { name: "subj5", placeholder: "Arabic Grammar" }
+      { name: "subj1", placeholder: "Tafseer-ul-Quran / تفسیر القرآن" },
+      { name: "subj2", placeholder: "Hidayah Jild Awwal / ھدایہ جلد اول" },
+      { name: "subj3", placeholder: "Mukhtasar-ul-Maani Awwal / مختصر المعانی اول" },
+      { name: "subj4", placeholder: "Diwan-e-Mutanabbi / دیوان متنبی" },
+      { name: "subj5", placeholder: "Mukhtasar-ul-Maani Sani / مختصر المعانی ثانی" },
+      { name: "subj6", placeholder: "Mueen-ul-Falsafa / معین الفلسفہ" },
+      { name: "subj7", placeholder: "Hasami / حسامی" }
     ],
     Sadisa: [
-      { name: "subj1", placeholder: "Tafsir" },
-      { name: "subj2", placeholder: "Hadith" },
-      { name: "subj3", placeholder: "Fiqh" },
-      { name: "subj4", placeholder: "Aqa'id" },
-      { name: "subj5", placeholder: "Arabic Grammar" }
+      { name: "subj1", placeholder: "Al-Fauz-ul-Kabeer / Siraji / الفوز الکبیر / سراجی" },
+      { name: "subj2", placeholder: "Tauzeeh / توضیح" },
+      { name: "subj3", placeholder: "Hidayah Jild Sani / ھدایہ جلد ثانی" },
+      { name: "subj4", placeholder: "Jalalain Jild Awwal / جلالین جلد اول" },
+      { name: "subj5", placeholder: "Jalalain Jild Sani / جلالین جلد ثانی" },
+      { name: "subj6", placeholder: "Sharh-ul-Aqaid wa Fahm-e-Falakiyaat / شرح العقائد و فہم فلکیات" },
+      { name: "subj7", placeholder: "Diwan-e-Hamasah / دیوان حماسہ" }
     ],
     Sabia: [
-      { name: "subj1", placeholder: "Tafsir" },
-      { name: "subj2", placeholder: "Hadith" },
-      { name: "subj3", placeholder: "Fiqh" },
-      { name: "subj4", placeholder: "Aqa'id" },
-      { name: "subj5", placeholder: "Arabic Grammar" }
+      { name: "subj1", placeholder: "Tafseer Baidawi / تفسیر بیضاوی" },
+      { name: "subj2", placeholder: "Hidayah Jild Suwwam / ھدایہ جلد سوم" },
+      { name: "subj3", placeholder: "Mishkat Jild Duwam / مشکوۃ جلد دوم" },
+      { name: "subj4", placeholder: "Al-Tibyan / Aaina-e-Qadiyaniyat / التبیان / آئینہ قادیانیت" },
+      { name: "subj5", placeholder: "Nukhbat-ul-Fikr / Taisir Mustalah-ul-Hadith / نخبۃالفکر / تیسیر مصطلح الحدیث" },
+      { name: "subj6", placeholder: "Mishkat Jild Awwal / مشکوۃ جلد اول" },
+      { name: "subj7", placeholder: "Hidayah Jild Chaharam / ھدایہ جلد چہارم" },
     ],
     Dorah: [
-      { name: "subj1", placeholder: "Sahih-al-Bukhari" },
-      { name: "subj2", placeholder: "Sahih Muslim" },
-      { name: "subj3", placeholder: "Sunan Abu Dawood" },
-      { name: "subj4", placeholder: "Tirmidhi" },
-      { name: "subj5", placeholder: "Nasai" }
+      { name: "subj1", placeholder: "Bukhari Awwal / بخاری اول" },
+      { name: "subj2", placeholder: "Bukhari Sani / بخاری ثانی" },
+      { name: "subj3", placeholder: "Tirmizi Awwal / ترمذی اول" },
+      { name: "subj4", placeholder: "Tirmizi Sani / ترمذی ثانی" },
+      { name: "subj5", placeholder: "Muslim / مسلم" },
+      { name: "subj6", placeholder: "Sunan Nasai / Ibn Majah / سنن نسائی و ابن ماجہ" },
+      { name: "subj7", placeholder: "Sunan Abu Dawood / سنن ابو داؤد" },
+      { name: "subj8", placeholder: "Tahawi Sharif / طحاوی شریف" },
     ]
   };
 

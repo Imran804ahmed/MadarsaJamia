@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowFinPageTo } from '../../utils/constants';
+import { Inter, Lora, JameelNooriNastaleeqKasheeda } from 'next/font/google';
 
 export default function GenerateReceiptLayout() {
   return (
@@ -29,7 +30,7 @@ function GenerateReceipt() {
   const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
 
   const [formData, setFormData] = useState({
-    slip_method: "Madarsa Jamia Ali",
+    slip_method: "Complex Jamia Ali",
     receipt_no: "",
     book_no: "",
     slip_date: "",
@@ -163,7 +164,7 @@ function GenerateReceipt() {
       setPopupMessage("Slip created successfully!");
       setPopupType("success");
       setPopupVisible(true);
-      
+
       handleSaveJPG()
 
       setTimeout(() => {
@@ -192,19 +193,19 @@ function GenerateReceipt() {
 
   const AmountPurposeArray = {
     madarsa_jamia_ali: [
-      { value: "Flour (Atta) آٹا", label: "Flour (Atta) آٹا" },
-      { value: "Hafiz/Student Fee حافظ فیس", label: "Hafiz/Student Fee حافظ فیس" },
-      { value: "Nazra/Student Fee ناظرہ فیس", label: "Nazra/Student Fee ناظرہ فیس" },
-      { value: "Alim  عالم فنڈ", label: "Alim  عالم فنڈ" },
-      { value: "Food راشن", label: "Food راشن" },
+      { value: "Flour(Atta) / آٹا", label: "Flour(Atta) / آٹا" },
+      { value: "Hafiz/Student Fee / حافظ فیس", label: "Hafiz/Student Fee / حافظ فیس" },
+      { value: "Nazra/Student Fee / ناظرہ فیس", label: "Nazra/Student Fee / ناظرہ فیس" },
+      { value: "Alim / عالم فنڈ", label: "Alim / عالم فنڈ" },
+      { value: "Food / راشن", label: "Food / راشن" },
       { value: "Fitrah/Fidyah فطرہ/فدیہ", label: "Fitrah/Fidyah فطرہ/فدیہ" },
       { value: "Furniture/Desk فرنیچر", label: "Furniture/Desk فرنیچر" },
       { value: "Jamia Ali مدرسی اخراجات", label: "Jamia Ali مدرسی اخراجات" },
-      { value: "Salaries تنخواہیں", label: "Salaries تنخواہیں" },
-      { value: "Sadqa Bakra/بکرا صدقہ", label: "Sadqa Bakra/بکرا صدقہ" },
+      { value: "Salaries / تنخواہیں", label: "Salaries / تنخواہیں" },
+      { value: "Sadqa Bakra /بکرا صدقہ", label: "Sadqa Bakra /بکرا صدقہ" },
       { value: "Qurbani/khalin قربانی کی کھالیں", label: "Qurbani/khalin قربانی کی کھالیں" },
       { value: "Others/Adjust.  متفرق", label: "Others/Adjust.  متفرق" },
-      { value: "Takmeel Bukari تکمیل بخآری شریف", label: "Takmeel Bukari تکمیل بخآری شریف" },
+      { value: "Takmeel Bukari / تکمیل بخآری شریف", label: "Takmeel Bukari / تکمیل بخآری شریف" },
       { value: "Col Box / چندہ باکس", label: "Col Box / چندہ باکس" },
       { value: "Aitakaf / عطیہ برائے معتکفین", label: "Aitakaf / عطیہ برائے معتکفین" },
     ],
@@ -216,10 +217,10 @@ function GenerateReceipt() {
       { value: "Crush / کرش", label: "Crush / کرش" },
       { value: "Iron-rod / سریا", label: "Iron-rod / سریا" },
       { value: "Water Profing / واٹر پروفنگ-ڈامر", label: "Water Profing / واٹر پروفنگ-ڈامر" },
-      { value: "Salaries", label: "Salaries" },
+      { value: "Salaries / تنخواہیں", label: "Salaries / تنخواہیں" },
     ],
     fikreakhirat_welfare: [
-      { value: "Flour (Atta) / آٹا", label: "Flour (Atta) / آٹا" },
+      { value: "Flour(Atta) / آٹا", label: "Flour(Atta) / آٹا" },
       { value: "Food / راشن", label: "Food / راشن" },
       { value: "Salaries / تنخواہیں", label: "Salaries / تنخواہیں" },
       { value: "Fitrah/Fidyah فطرہ/فدیہ", label: "Fitrah/Fidyah فطرہ/فدیہ" },
@@ -247,8 +248,8 @@ function GenerateReceipt() {
     { value: "Donation / عطیہ", label: "Donation / عطیہ" },
   ];
   const slips = [
-    { value: 'Madarsa Jamia Ali', label: 'Madarsa Jamia Ali', slipColor: '3px solid #11790a', slipPicture: 'madarsa_jamia_ali', slipReceipt: '2072', slipBook: '23' },
     { value: 'Complex Jamia Ali', label: 'Complex Jamia Ali', slipColor: '3px solid #134b9e', slipPicture: 'complex_jamia_ali', slipReceipt: '1672', slipBook: '30' },
+    { value: 'Madarsa Jamia Ali', label: 'Madarsa Jamia Ali', slipColor: '3px solid #11790a', slipPicture: 'madarsa_jamia_ali', slipReceipt: '2072', slipBook: '23' },
     { value: 'Fikreakhirat Welfare', label: 'Fikreakhirat Welfare', slipColor: '3px solid #7b3b56', slipPicture: 'fikreakhirat_welfare', slipReceipt: '2000', slipBook: '40' },
   ];
 
@@ -353,7 +354,7 @@ function GenerateReceipt() {
             </div>
 
             <div className={styles.DevInputField}>
-              <label htmlFor="receipt_no" className={styles.InputLabel}>Receipt Number:</label>
+              <label htmlFor="receipt_no" className={styles.InputLabel} >Receipt Number:</label>
               <input
                 type="text"
                 className={styles.InputField}
@@ -400,6 +401,7 @@ function GenerateReceipt() {
                 <option value="Mrs.">Mrs</option>
                 <option value="Miss.">Miss</option>
                 <option value="M/s.">M/s</option>
+                <option value="Mohtarma.">Mohtarma</option>
 
               </select>
             </div>
@@ -512,7 +514,7 @@ function GenerateReceipt() {
                 value={formData.transac_method}
                 onChange={handleChange}>
                 <option value=" ">Select</option>
-                <option value="FK Faysal Account">FK Faysal Account</option>
+                <option value="FK Faysal Account (1482)">Faysal Account (1482)</option>
                 <option value="Meezan Account (4157)">Meezan Account (4157)</option>
                 <option value="Ub Faysal Account">Ub Faysal Account</option>
                 <option value="Ab Faysal Account">Ab Faysal Account</option>
@@ -522,7 +524,7 @@ function GenerateReceipt() {
             </div>
 
             <div className={styles.DevInputField}>
-              <label htmlFor="signature" className={styles.InputLabel}>signature:</label>
+              <label htmlFor="signature" className={styles.InputLabel}>Signature:</label>
               <select
                 className={styles.InputField}
                 name="signature"
@@ -549,26 +551,26 @@ function GenerateReceipt() {
             </div> */}
 
             <div className={styles.DevInputField}>
-                          <label htmlFor="Feedback" className={styles.InputLabel}>Feedback:</label>
-                          <select
-                            className={styles.InputField}
-                            name="Feedback"
-                            value={formData.Feedback}
-                            onChange={handleChange}
-                          >
-                            <option value=" ">Select</option>
-                            <option value="اللہ تبارک تعالیٰ قبول فرمائیں">اللہ تبارک تعالیٰ قبول فرمائیں</option>
-                            <option value="جزاکم اللہ خیرا">جزاکم اللہ خیرا</option>
-                            <option value="دین دنیا کی ترقی عطا فرمائیں">دین دنیا کی ترقی عطا فرمائیں</option>
-                            <option value="اولاد میں رزق میں برکتیں عطا فرمائیں">اولاد میں رزق میں برکتیں عطا فرمائیں</option>
-                            <option value="آخرت میں نجات کا ذریعہ بنائیں">آخرت میں نجات کا ذریعہ بنائیں</option>
-                            <option value="آخرت میں نجات کا ذریعہ بنائیں">آخرت میں نجات کا ذریعہ بنائیں</option>
-                            <option value="آپکا/آپکے اپنوں کے حق میں صدقہ جاریہ قبول فرمائیں">آپکا/آپکے اپنوں کے حق میں صدقہ جاریہ قبول فرمائیں</option>
-                            <option value="JAZAKALLAH">JAZAKALLAH</option>
-                            <option value="SHUKRIA">SHUKRIA</option>
-                            <option value="THANK YOU">THANK YOU</option>
-                          </select>
-                        </div>
+              <label htmlFor="Feedback" className={styles.InputLabel}>Feedback:</label>
+              <select
+                className={styles.InputField}
+                name="Feedback"
+                value={formData.Feedback}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
+                <option style={{ ...CommanTextHeadingUrdu }} value="اللہ تبارک تعالیٰ قبول فرمائیں">اللہ تبارک تعالیٰ قبول فرمائیں</option>
+                <option style={{ ...CommanTextHeadingUrdu }} value="جزاکم اللہ خیرا">جزاکم اللہ خیرا</option>
+                <option style={{ ...CommanTextHeadingUrdu }} value="دین دنیا کی ترقیاں عطا ہوں">دین دنیا کی ترقیاں عطا ہوں</option>
+                <option style={{ ...CommanTextHeadingUrdu }} value="اولاد میں رزق میں برکتیں عطا ہوں">اولاد میں رزق میں برکتیں عطا ہوں</option>
+                <option style={{ ...CommanTextHeadingUrdu }} value="آخرت میں نجات کا ذریعہ بنائیں">آخرت میں نجات کا ذریعہ بنائیں</option>
+                <option style={{ ...CommanTextHeadingUrdu }} value="عطیات آخرت میں نجات کا ذریعہ بنیں">عطیات آخرت میں نجات کا ذریعہ بنیں</option>
+                <option style={{ ...CommanTextHeadingUrdu }} value="آپکا / آپکے اپنوں کے حق میں صدقہ جاریہ قبول ہو">آپکا / آپکے اپنوں کے حق میں صدقہ جاریہ قبول ہو</option>
+                <option value="JAZAKALLAH">JAZAKALLAH</option>
+                <option value="SHUKRIA">SHUKRIA</option>
+                <option value="THANK YOU">THANK YOU</option>
+              </select>
+            </div>
 
           </div>
 
@@ -654,7 +656,7 @@ function GenerateReceipt() {
                     <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '80%', textAlign: 'center' }}>
                       {formData.slip_date ? new Date(formData.slip_date).toLocaleDateString('en-GB') : '─'}
                     </p>
-                    <p style={{ ...CommanTextHeading }}>{':' + 'تاریخ'}</p>
+                    <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'تاریخ'}</p>
                   </div>
                 </div>
 
@@ -666,7 +668,7 @@ function GenerateReceipt() {
                       {formData.sliper_name ? formData.Person_gender + ' ' + formData.sliper_name : '─'}
                       {/* {formData.sliper_name} */}
                     </p>
-                    <p style={{ ...CommanTextHeading }} >{':' + 'نام'}</p>
+                    <p style={{ ...CommanTextHeadingUrdu }} >{':' + 'نام'}</p>
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end', width: '45%', }}>
@@ -675,7 +677,7 @@ function GenerateReceipt() {
                     <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '75%', textAlign: 'center' }}>
                       {formData.sliper_phone ? formData.sliper_phone : '─'}
                     </p>
-                    <p style={{ ...CommanTextHeading }}>{':' + 'فون نمبر'}</p>
+                    <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'فون نمبر'}</p>
                   </div>
 
                 </div>
@@ -684,9 +686,9 @@ function GenerateReceipt() {
                   <div style={{ display: 'flex', alignItems: 'center', width: '40%' }}>
                     <p style={{ ...CommanTextHeading }}>Amount:</p>
                     <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
-                      {formData.sliper_amount + '/- PKR'}
+                      {'Rs.' + formData.sliper_amount + '/-'}
                     </p>
-                    <p style={{ ...CommanTextHeading }}>{':' + 'رقم'} </p>
+                    <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'رقم'} </p>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', width: '60%', justifyContent: 'flex-end', }}>
@@ -694,7 +696,7 @@ function GenerateReceipt() {
                     <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '90%', textAlign: 'center' }}>
                       {formData.amount_purpose ? formData.amount_purpose : '─'}
                     </p>
-                    <p style={{ ...CommanTextHeading }}>{':' + 'مقصد'}</p>
+                    <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'مقصد'}</p>
                   </div>
                 </div>
 
@@ -705,7 +707,7 @@ function GenerateReceipt() {
                     <p style={{ ...CommanText, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
                       {formData.amount_term ? formData.amount_term : '─'}
                     </p>
-                    <p style={{ ...CommanTextHeading }}>{':' + 'مد'}</p>
+                    <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'مد'}</p>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: '60%', }}>
@@ -713,7 +715,7 @@ function GenerateReceipt() {
                     <p style={{ ...CommanText, borderBottom: '2px solid black', width: '45%', textAlign: 'center' }}>
                       {formData.transac_method ? formData.transac_method : '─'}
                     </p>
-                    <p style={{ ...CommanTextHeading }}> {':' + 'ادائیگی کا طریقہ'}</p>
+                    <p style={{ ...CommanTextHeadingUrdu }}> {':' + 'ادائیگی کا طریقہ'}</p>
                   </div>
                 </div>
 
@@ -727,7 +729,7 @@ function GenerateReceipt() {
                       borderBottom: formData.Feedback ? '2px solid black' : 'none'
                     }}
                   >
-                    <p style={{ ...CommanTextHeading, width: '100%', textAlign: 'center' }}> {formData.Feedback} </p>
+                    <p style={{ ...CommanTextHeadingUrdu, width: '100%', textAlign: 'center' }}> {formData.Feedback} </p>
 
                   </div>
 
@@ -736,7 +738,7 @@ function GenerateReceipt() {
                     <p style={{ ...CommanText, borderBottom: '2px solid black', width: '45%', textAlign: 'center' }}>
                       {formData.signature ? formData.signature : "─"}
                     </p>
-                    <p style={{ ...CommanTextHeading }}> {':' + 'اجراء کنندہ'}</p>
+                    <p style={{ ...CommanTextHeadingUrdu, }}> {':' + 'اجراء کنندہ'}</p>
 
                   </div>
 
@@ -800,7 +802,15 @@ const btnStyle = {
 
 const CommanTextHeading = {
   fontSize: '18px',
-  fontWeight: 'bold'
+  fontFamily: 'lora',
+  // fontWeight: 'bold'
+};
+const CommanTextHeadingUrdu = {
+  fontSize: '20px',
+  // fontFamily: 'Jameel',
+  // fontFamily: 'Faiz',
+  fontFamily: 'Jameel Noori Nastaleeq Kasheeda',
+  // fontWeight: 'bold'
 };
 const CommanText = {
   fontSize: '16px',

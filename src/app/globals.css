@@ -1,3 +1,35 @@
+/* src/app/globals.css */
+/* @font-face {
+  font-family: 'Jameel Noori Nastaleeq Kasheeda';
+  src: url('/fonts/jameel-noori-nastaleeq-kasheeda.woff2') format('woff2'),
+       url('/fonts/jameel-noori-nastaleeq-kasheeda.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+} */
+
+@font-face {
+  font-family: 'Lora-Regular';
+  /* src: url('/public/Lora-Regular.ttf'), */
+  src: url('../../public/fonts/Lora Regular.ttf'),
+}
+@font-face {
+  font-family: 'Lora';
+  /* src: url('/public/Lora-Regular.ttf'), */
+  src: url('../../public/fonts/Lora-Bold.ttf'),
+}
+
+@font-face {
+  font-family: 'Jameel';
+  /* src: url('/public/Lora-Regular.ttf'), */
+  src: url('../../public/fonts/Jameel Noori Nastaleeq Regular.ttf'),
+}
+@font-face {
+  font-family: 'Faiz';
+  /* src: url('/public/Lora-Regular.ttf'), */
+  src: url('../../public/fonts/Faiz Lahori Nastaleeq Regular.ttf'),
+}
+
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -16,6 +48,7 @@ body {
   overflow-x: hidden;
 }
 
+
 body {
   color: var(--foreground);
   background: var(--background);
@@ -23,6 +56,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
 
 * {
   box-sizing: border-box;
@@ -40,6 +74,7 @@ a {
     color-scheme: dark;
   }
 }
+
 /* === Global Reset and Light Mode Enforcement === */
 
 * {
@@ -49,7 +84,8 @@ a {
 }
 
 html {
-  color-scheme: light; /* Prevent system dark mode */
+  color-scheme: light;
+  /* Prevent system dark mode */
   background-color: #ffffff;
   scroll-behavior: smooth;
 }
@@ -69,7 +105,9 @@ a {
 
 /* Optional: Override system-level dark mode styles */
 @media (prefers-color-scheme: dark) {
-  html, body {
+
+  html,
+  body {
     background-color: #ffffff !important;
     color: #000000 !important;
   }

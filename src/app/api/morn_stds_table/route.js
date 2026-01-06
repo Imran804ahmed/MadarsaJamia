@@ -103,23 +103,23 @@ export async function PUT(request) {
       return NextResponse.json({ success: false, error: 'roll_number is required for update' });
     }
 
-    const sql_oulastd_m1 = `UPDATE oulastd_m1 SET subj1 = ?, subj2 = ?, subj3 = ?, subj4 = ?, subj5 = ?, subj6 = ?, subj7 = ?, subj8 = ? WHERE roll_number = ?`;
-    const sql_saniastd_m2 = `UPDATE saniastd_m2 SET subj1 = ?, subj2 = ?, subj3 = ?, subj4 = ?, subj5 = ? WHERE roll_number = ?`;
-    const sql_salisastd_m3 = `UPDATE salisastd_m3 SET subj1 = ?, subj2 = ?, subj3 = ?, subj4 = ?, subj5 = ? WHERE roll_number = ?`;
-    const sql_rabiastd_m4 = `UPDATE rabiastd_m4 SET subj1 = ?, subj2 = ?, subj3 = ?, subj4 = ?, subj5 = ? WHERE roll_number = ?`;
-    const sql_khamisastd_m5 = `UPDATE khamisastd_m5 SET subj1 = ?, subj2 = ?, subj3 = ?, subj4 = ?, subj5 = ? WHERE roll_number = ?`;
-    const sql_sadisastd_m6 = `UPDATE sadisastd_m6 SET subj1 = ?, subj2 = ?, subj3 = ?, subj4 = ?, subj5 = ? WHERE roll_number = ?`;
-    const sql_sabiastd_m7 = `UPDATE sabiastd_m7 SET subj1 = ?, subj2 = ?, subj3 = ?, subj4 = ?, subj5 = ? WHERE roll_number = ?`;
-    const sql_dorahstd_m8 = `UPDATE dorahstd_m8 SET subj1 = ?, subj2 = ?, subj3 = ?, subj4 = ?, subj5 = ? WHERE roll_number = ?`;
+    const sql_oulastd_m1 = `UPDATE oulastd_m1 SET subj1 = ?, subj2 = ?, subj3 = ?, subj4 = ?, subj5 = ?, subj6 = ?, subj7 = ? WHERE roll_number = ?`;
+    const sql_saniastd_m2 = `UPDATE saniastd_m2 SET subj1 = ?, subj2 = ?, subj3 = ?, subj4 = ?, subj5 = ?, subj6 = ?, subj7 = ? WHERE roll_number = ?`;
+    const sql_salisastd_m3 = `UPDATE salisastd_m3 SET subj1 = ?, subj2 = ?, subj3 = ?, subj4 = ?, subj5 = ?, subj6 = ?, subj7 = ? WHERE roll_number = ?`;
+    const sql_rabiastd_m4 = `UPDATE rabiastd_m4 SET subj1 = ?, subj2 = ?, subj3 = ?, subj4 = ?, subj5 = ?, subj6 = ?, subj7 = ? WHERE roll_number = ?`;
+    const sql_khamisastd_m5 = `UPDATE khamisastd_m5 SET subj1 = ?, subj2 = ?, subj3 = ?, subj4 = ?, subj5 = ?, subj6 = ?, subj7 = ? WHERE roll_number = ?`;
+    const sql_sadisastd_m6 = `UPDATE sadisastd_m6 SET subj1 = ?, subj2 = ?, subj3 = ?, subj4 = ?, subj5 = ?, subj6 = ?, subj7 = ? WHERE roll_number = ?`;
+    const sql_sabiastd_m7 = `UPDATE sabiastd_m7 SET subj1 = ?, subj2 = ?, subj3 = ?, subj4 = ?, subj5 = ?, subj6 = ?, subj7 = ? WHERE roll_number = ?`;
+    const sql_dorahstd_m8 = `UPDATE dorahstd_m8 SET subj1 = ?, subj2 = ?, subj3 = ?, subj4 = ?, subj5 = ?, subj6 = ?, subj7 = ?, subj8 = ? WHERE roll_number = ?`;
 
-    const values_oulastd_m1 = [subj1, subj2, subj3, subj4, subj5, subj6, subj7, subj8, roll_number];
-    const values_saniastd_m2 = [subj1, subj2, subj3, subj4, subj5, roll_number];
-    const values_salisastd_m3 = [subj1, subj2, subj3, subj4, subj5, roll_number];
-    const values_rabiastd_m4 = [subj1, subj2, subj3, subj4, subj5, roll_number];
-    const values_khamisastd_m5 = [subj1, subj2, subj3, subj4, subj5, roll_number];
-    const values_sadisastd_m6 = [subj1, subj2, subj3, subj4, subj5, roll_number];
-    const values_sabiastd_m7 = [subj1, subj2, subj3, subj4, subj5, roll_number];
-    const values_dorahstd_m8 = [subj1, subj2, subj3, subj4, subj5, roll_number];
+    const values_oulastd_m1 = [subj1, subj2, subj3, subj4, subj5, subj6, subj7, roll_number];
+    const values_saniastd_m2 = [subj1, subj2, subj3, subj4, subj5, subj6, subj7, roll_number];
+    const values_salisastd_m3 = [subj1, subj2, subj3, subj4, subj5, subj6, subj7, roll_number];
+    const values_rabiastd_m4 = [subj1, subj2, subj3, subj4, subj5, subj6, subj7, roll_number];
+    const values_khamisastd_m5 = [subj1, subj2, subj3, subj4, subj5, subj6, subj7, roll_number];
+    const values_sadisastd_m6 = [subj1, subj2, subj3, subj4, subj5, subj6, subj7, roll_number];
+    const values_sabiastd_m7 = [subj1, subj2, subj3, subj4, subj5, subj6, subj7, roll_number];
+    const values_dorahstd_m8 = [subj1, subj2, subj3, subj4, subj5, subj6, subj7, subj8, roll_number];
 
     let result;
 

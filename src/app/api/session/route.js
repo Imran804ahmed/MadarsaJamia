@@ -17,10 +17,17 @@ export async function POST(request) {
 
     const db = await createConnection();
 
-    // 1) Validate email + session match, and fetch session_status
+    const user_email = email_id; // or rename your function param to user_email
+
     const [rows] = await db.execute(
-      "SELECT session_id, user_email, created_at, session_status, user_roll FROM sessions WHERE session_id = ? AND user_email = ? LIMIT 1",
-      [session_id, email_id]
+      `
+  SELECT session_id, user_email, created_at, session_status, user_roll
+  FROM sessions
+  WHERE user_email = ?
+  ORDER BY created_at DESC
+  LIMIT 1
+  `,
+      [user_email]
     );
 
     if (rows.length === 0) {
@@ -36,6 +43,13 @@ export async function POST(request) {
 
     const session = rows[0];
     const session_status = session.session_status; // Retrieve session_status from the row
+
+
+    const session_New_id = session.session_id;
+
+
+    const session_ID = session.session_id == session_id // Retrieve session_status from the row
+    console.log("session_ID--->", session_ID)
 
     const userRoll = rows[0];
     const user_roll = userRoll.user_roll; // Retrieve session_status from the row
@@ -54,19 +68,20 @@ export async function POST(request) {
       {
         correct_user: true,
         timeout, // true if expired
+        session_ID, // Include session_status in the response
         session_status, // Include session_status in the response
         user_roll, // Include user_roll in the response
         remainingSeconds,
         session_info: {
           email_id,
-          session_id,
+          session_New_id,
           created_at: createdAt.toISOString(),
           expires_at: new Date(
             createdAt.getTime() + SESSION_LIFETIME_MS
           ).toISOString(),
         },
       },
-      { status: timeout ? 401 : 200 }
+      { status: timeout ? 402 : 200 }
     );
   } catch (error) {
     console.error(error);

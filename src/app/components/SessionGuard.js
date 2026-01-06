@@ -13,7 +13,7 @@ export default function SessionGuard({ children, userRoll }) {
         const checkSession = async () => {
             try {
                 const local = localStorage.getItem("userDetails");
-
+                console.log("local--->", local)
                 // No local data -> clear and go to login
                 if (!local) {
                     localStorage.clear();
@@ -34,6 +34,13 @@ export default function SessionGuard({ children, userRoll }) {
 
                 // Invalid user
                 if (!data.correct_user) {
+                    localStorage.clear();
+                    router.push("/");
+                    return;
+                }
+
+
+                if (!data.session_ID) {
                     localStorage.clear();
                     router.push("/");
                     return;

@@ -12,8 +12,12 @@ export async function GET(request) {
     // Get query parameters from the URL
     const url = new URL(request.url);
     const deptFilter = url.searchParams.get('dept');
+    const paytermFilter = url.searchParams.get('payterm');
+    const yearFilter = url.searchParams.get('year');
 
     console.log("deptFilter--->", deptFilter);
+    console.log("paytermFilter--->", paytermFilter);
+    console.log("yearFilter--->", yearFilter);
 
     // Start building the SQL query with JOIN
     let sql = `SELECT * FROM finances_slip f WHERE 1=1`;  // Start with WHERE 1=1
@@ -24,6 +28,18 @@ export async function GET(request) {
     if (deptFilter) {
       sql += " AND f.slip_method = ?";
       queryParams.push(deptFilter);
+    }
+
+    if (paytermFilter) {
+      sql += " AND f.amount_term = ?";
+      queryParams.push(paytermFilter);
+    }
+
+    if (yearFilter) {
+      const startDate = `${yearFilter}-01-01`;
+      const endDate = `${parseInt(yearFilter) + 1}-01-01`;
+      sql += " AND f.slip_date BETWEEN ? AND ?";
+      queryParams.push(startDate, endDate);
     }
 
     // Execute the query with dynamic filters

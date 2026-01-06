@@ -148,10 +148,10 @@ export async function POST(request) {
 
     // Define the SQL queries for each class table
     const insertClassTableSql = {
-      'Oula': `INSERT INTO oulastd_m1 (roll_number, subj1, subj2, subj3, subj4, subj5, subj6, subj7, subj8)
-               VALUES (?, 0, 0, 0, 0, 0, 0, 0, 0)`,
-      'Sania': `INSERT INTO saniastd_m2 (roll_number, subj1, subj2, subj3, subj4, subj5)
-                VALUES (?, 0, 0, 0, 0, 0)`,
+      'Oula': `INSERT INTO oulastd_m1 (roll_number, subj1, subj2, subj3, subj4, subj5, subj6, subj7)
+               VALUES (?, 0, 0, 0, 0, 0, 0, 0)`,
+      'Sania': `INSERT INTO saniastd_m2 (roll_number, subj1, subj2, subj3, subj4, subj5, subj6, subj7)
+                VALUES (?, 0, 0, 0, 0, 0, 0, 0)`,
       'Salisa': `INSERT INTO salisastd_m3 (roll_number, subj1, subj2, subj3, subj4, subj5)
                  VALUES (?, 0, 0, 0, 0, 0)`,
       'Rabia': `INSERT INTO rabiastd_m4 (roll_number, subj1, subj2, subj3, subj4, subj5)

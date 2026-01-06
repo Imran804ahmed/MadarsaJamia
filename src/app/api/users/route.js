@@ -9,20 +9,15 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
   try {
-    const db = await createConnection();
-
+    const db = await createConnection(); // Use connection pool
     const url = new URL(request.url);
     const residentFilter = url.searchParams.get("resident"); // e.g. "Hostel", "Day"
     const yearFilter = url.searchParams.get("year");         // e.g. "2024"
 
-    let sql = `
-      SELECT *
-      FROM hifzstd
-      WHERE 1
-    `;
+    let sql = `SELECT * FROM hifzstd WHERE 1`;
     const params = [];
 
-    // optional: ignore "all"
+    // Optional filtering
     if (residentFilter && residentFilter.toLowerCase() !== "all") {
       sql += " AND std_resident = ?";
       params.push(residentFilter);
@@ -33,14 +28,10 @@ export async function GET(request) {
       if (!Number.isNaN(y)) {
         const start = `${y}-01-01`;
         const end = `${y + 1}-01-01`;
-        // use half-open range (>= start AND < next-year-01-01)
         sql += " AND std_Adm_date >= ? AND std_Adm_date < ?";
         params.push(start, end);
       }
     }
-
-    // optional ordering
-    // sql += " ORDER BY std_Adm_date DESC";
 
     const [rows] = await db.query(sql, params);
     return NextResponse.json({ data: rows });
@@ -52,39 +43,31 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
-    const db = await createConnection();
+    const db = await createConnection(); // Use connection pool
     const formData = await request.formData();
 
     const [rollRows] = await db.execute('SELECT MAX(roll_number) AS lastRoll FROM hifzstd');
-    let lastRoll = rollRows[0]?.lastRoll || "JAM-H-0000"; // Default to "JAM-H-0000" if no roll number is found
+    let lastRoll = rollRows[0]?.lastRoll || "JAM-H-0000";
 
-    // Extract the numeric part of the roll number
-    const rollNumberMatch = lastRoll.match(/\d+$/); // Matches the last digits
+    // Extract numeric part and increment
+    const rollNumberMatch = lastRoll.match(/\d+$/);
     let numericPart = rollNumberMatch ? parseInt(rollNumberMatch[0], 10) : 0;
+    let nextRoll = `JAM-H-${(numericPart + 1).toString().padStart(4, '0')}`;
 
-    // Increment the numeric part
-    let nextRoll = numericPart + 1;
-
-    // Format the next roll number
-    nextRoll = `JAM-H-${nextRoll.toString().padStart(4, '0')}`; // Format to "JAM-H-0001", "JAM-H-0002", etc.
-
-    // Helper function to get field values safely
     const get = (key) => formData.get(key) ?? '';
 
-    // Handle std_picture upload
+    // Handle file upload
     let picturePath = '';
     const file = formData.get('std_picture');
     if (file && typeof file === 'object' && file.size > 0) {
       const buffer = Buffer.from(await file.arrayBuffer());
       const fileName = `${randomUUID()}_${file.name}`;
       const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-
-      // Save file to /public/uploads
       await writeFile(path.join(uploadDir, fileName), buffer);
       picturePath = `/uploads/${fileName}`;
     }
 
-    // Build SQL and values
+    // Build SQL statement
     const sql = `
       INSERT INTO hifzstd (
         roll_number, std_Adm_date, std_name, std_fname, std_fcnic, std_fphone, std_em_phone, std_foccupation,
@@ -99,42 +82,14 @@ export async function POST(request) {
     `;
 
     const values = [
-      nextRoll,
-      get('std_Adm_date'),
-      get('std_name'),
-      get('std_fname'),
-      get('std_fcnic'),
-      get('std_fphone'),
-      get('std_em_phone'),
-      get('std_foccupation'),
-      get('std_fcurrentaddress'),
-      get('std_gd_name'),
-      get('std_gd_cnic'),
-      get('std_gd_phone'),
-      get('std_gd_emphone'),
-      get('std_gd_occupation'),
-      get('std_gd_currentaddress'),
-      get('std_class'),
-      get('std_status'),
-      get('std_age'),
-      get('std_resident'),
-      get('std_tutorname'),
-      get('std_sponser'),
-      get('std_flom'),
-      get('std_floj'),
-      get('std_flov'),
-      get('std_llom'),
-      get('std_lloj'),
-      get('std_llov'),
-      get('std_daysofeducation'),
-      get('std_daysofleave'),
-      get('std_dayofabsence'),
-      get('std_absenceoflesson'),
-      get('std_puntualstatus'),
-      get('std_condofoutfit'),
-      get('std_tutorfeedback'),
-      get('std_supervisorfeedback'),
-      picturePath // 👈 Save picture path in DB
+      nextRoll, get('std_Adm_date'), get('std_name'), get('std_fname'), get('std_fcnic'), get('std_fphone'),
+      get('std_em_phone'), get('std_foccupation'), get('std_fcurrentaddress'), get('std_gd_name'),
+      get('std_gd_cnic'), get('std_gd_phone'), get('std_gd_emphone'), get('std_gd_occupation'),
+      get('std_gd_currentaddress'), get('std_class'), get('std_status'), get('std_age'), get('std_resident'),
+      get('std_tutorname'), get('std_sponser'), get('std_flom'), get('std_floj'), get('std_flov'),
+      get('std_llom'), get('std_lloj'), get('std_llov'), get('std_daysofeducation'), get('std_daysofleave'),
+      get('std_dayofabsence'), get('std_absenceoflesson'), get('std_puntualstatus'), get('std_condofoutfit'),
+      get('std_tutorfeedback'), get('std_supervisorfeedback'), picturePath
     ];
 
     const [result] = await db.execute(sql, values);
@@ -154,7 +109,7 @@ export async function POST(request) {
 
 export async function DELETE(request) {
   try {
-    const db = await createConnection();
+    const db = await createConnection(); // Use connection pool
     const body = await request.json();
 
     const { roll_number } = body;
@@ -163,6 +118,25 @@ export async function DELETE(request) {
       return NextResponse.json({ success: false, error: 'roll_number is required to delete a record' });
     }
 
+    // Check if the record exists before attempting to delete
+    const [existingRows] = await db.execute('SELECT std_picture FROM hifzstd WHERE roll_number = ? LIMIT 1', [roll_number]);
+
+    if (existingRows.length === 0) {
+      return NextResponse.json({ success: false, error: 'No record found with the given roll_number' });
+    }
+
+    // If there's a picture, remove it from the filesystem
+    const picturePath = existingRows[0].std_picture;
+    if (picturePath && picturePath.startsWith('/uploads/')) {
+      const fullPath = path.join(process.cwd(), 'public', picturePath);
+      try {
+        await fs.promises.unlink(fullPath); // Delete the old picture
+      } catch (err) {
+        console.error('Error deleting picture file:', err);
+      }
+    }
+
+    // Delete the record
     const sql = 'DELETE FROM hifzstd WHERE roll_number = ?';
     const [result] = await db.execute(sql, [roll_number]);
 
@@ -177,10 +151,9 @@ export async function DELETE(request) {
   }
 }
 
-
 export async function PUT(request) {
   try {
-    const db = await createConnection();
+    const db = await createConnection(); // Use connection pool
 
     const contentType = request.headers.get('content-type') || '';
     let payload = {};
@@ -329,5 +302,6 @@ export async function PUT(request) {
     return NextResponse.json({ success: false, error: error.message });
   }
 }
+
 
 

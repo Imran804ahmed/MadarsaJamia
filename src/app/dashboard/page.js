@@ -276,9 +276,9 @@ export default function DashboardPage() {
                                 backgroundImage: "url(https://png.pngtree.com/png-vector/20231111/ourmid/pngtree-muslim-islamic-teacher-teaching-student-png-image_10559403.png)",
                                 backgroundSize: "50%",
                                 backgroundRepeat: 'no-repeat',
-                                borderBottom: "5px solid rgba(240, 131, 41, 0.94)",
+                                borderBottom: "5px solid rgba(199, 102, 23, 0.94)",
                             }}></div>
-                            <p className={styles.cardTitle} style={{ color: 'rgba(240, 131, 41, 0.94)' }}>Teachers</p>
+                            <p className={styles.cardTitle} style={{ color: 'rgba(199, 102, 23, 0.94)' }}>Teachers</p>
                         </div>
 
                         <div className={styles.card} onClick={GotoFinances}>
@@ -290,11 +290,6 @@ export default function DashboardPage() {
                             }}></div>
                             <p className={styles.cardTitle} style={{ color: 'rgba(240, 131, 41, 0.94)' }}>Finances</p>
                         </div>
-
-
-
-
-
 
 
                     </div>

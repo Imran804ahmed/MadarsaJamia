@@ -13,9 +13,15 @@ export default function Finances() {
     const [popupMessage, setPopupMessage] = useState('');
     const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
 
-    const [selectedClass, setSelectedClass] = useState('');
+    const [selectedDept, setSelectedDept] = useState('');
     const [selectedYear, setSelectedYear] = useState('');
-    const [selectedResident, setSelectedResident] = useState('');
+    const [selectedPayTerm, setSelectedPayTerm] = useState('');
+    const [complexJamiaAliTotal, setComplexJamiaAliTotal] = useState('');
+    const [complexJamiaAliTotalSubTotal, setComplexJamiaAliTotalSubTotal] = useState(null);
+    const [madarsaJamiaAliTotal, setMadarsaJamiaAliTotal] = useState('');
+    const [madarsaJamiaAliSubTotal, setMadarsaJamiaAliSubTotal] = useState(null);
+    const [fikreakhiratTotal, setFikreakhiratTotal] = useState('');
+    const [fikreakhiratSubTotal, setFikreakhiratSubTotal] = useState(null);
     const [loading, setLoading] = useState(false);
 
     // useEffect(() => {
@@ -33,6 +39,36 @@ export default function Finances() {
     //     fetchData();
     // }, []);
 
+    // useEffect(() => {
+    //     // setSubTotal(null)
+    //     fetchFiltered();
+
+    // }, [selectedPayTerm]);
+
+    // useEffect(() => {
+    //     // setSubTotal(null)
+    //     fetchFiltered();
+
+    // }, [selectedDept]);
+
+    // useEffect(() => {
+    //     // setSubTotal(null)
+    //     fetchFiltered();
+
+    // }, [selectedYear]);
+
+    useEffect(() => {
+        // setSubTotal(null)
+        if (selectedDept) {
+
+            fetchFiltered();
+        }
+        else if (selectedPayTerm) {
+            fetchFiltered();
+        }
+
+    }, [selectedDept, selectedPayTerm, selectedYear]);
+
     useEffect(() => {
         // initial load (all students)
         // fetchFiltered();
@@ -44,6 +80,52 @@ export default function Finances() {
         try {
             const data = await fetch(`api/finance/slips`)
             const response = await data.json()
+
+            // Filter entries where slip_method is "Complex Jamia Ali"
+            const complexJamiaAliEntries = response.data.filter(entry => entry.slip_method === 'Complex Jamia Ali');
+
+            // Calculate the total amount
+            const totalAmount = complexJamiaAliEntries.reduce((total, entry) => {
+                // Clean up the amount, remove commas if any, then convert to float
+                const amount = parseFloat(entry.sliper_amount.replace(/,/g, '')); // Remove commas before parsing
+                return total + (isNaN(amount) ? 0 : amount); // Add to total, checking if it's a valid number
+            }, 0); // Initial total value is 0
+
+            // Pass the formatted amount to setComplexJamiaAliTotal
+            setComplexJamiaAliTotal(new Intl.NumberFormat().format(totalAmount));
+
+
+
+            // Filter entries where slip_method is "Complex Jamia Ali"
+            const madarsaJamiaAliEntries = response.data.filter(entry => entry.slip_method === 'Madarsa Jamia Ali');
+
+            // Calculate the total amount
+            const total_Amount_Jamia = madarsaJamiaAliEntries.reduce((total, entry) => {
+                // Convert sliper_amount to integer and add to total
+                const amount = parseFloat(entry.sliper_amount.replace(/,/g, '')); // Remove commas before parsing
+                return total + (isNaN(amount) ? 0 : amount); // Add to total, checking if it's a valid number
+            }, 0); // Initial total value is 0
+
+            // console.log("Total madarsaJamiaAliEntries:", total_Amount_Jamia);
+            setMadarsaJamiaAliTotal(new Intl.NumberFormat().format(total_Amount_Jamia))
+
+
+            // Filter entries where slip_method is "Complex Jamia Ali"
+            const fikreakhiratEntries = response.data.filter(entry => entry.slip_method === 'Fikreakhirat Welfare');
+
+            // Calculate the total amount
+            const total_Amount_Fik = fikreakhiratEntries.reduce((total, entry) => {
+                // Convert sliper_amount to integer and add to total
+                const amount = parseFloat(entry.sliper_amount.replace(/,/g, '')); // Remove commas before parsing
+                return total + (isNaN(amount) ? 0 : amount); // Add to total, checking if it's a valid number
+            }, 0); // Initial total value is 0
+
+            // console.log("Total fikreakhiratEntries:", total_Amount_Jamia);
+            setFikreakhiratTotal(new Intl.NumberFormat().format(total_Amount_Fik))
+
+
+
+
             setStudents(response.data)
             console.log("response--->", response)
 
@@ -58,16 +140,67 @@ export default function Finances() {
         try {
             const params = new URLSearchParams();
 
-            if (selectedClass) params.set('class', selectedClass);
-            if (selectedResident) params.set('resident', selectedResident);
+            if (selectedDept) params.set('dept', selectedDept);
+            if (selectedPayTerm) params.set('payterm', selectedPayTerm);
             if (selectedYear) params.set('year', selectedYear); // e.g. "2025"
-            console.log('selectedClass--->', selectedClass)
+            console.log('selectedDept--->', selectedDept)
             console.log("params.toString()--->", params.toString())
             setLoading(true);
-            const res = await fetch(`api/morn_stds?${params.toString()}`);
+            const res = await fetch(`api/finance/slips?${params.toString()}`);
             const json = await res.json();
             console.log('json.data-->', json.data)
             setStudents(json.data ?? []);
+
+            const complexJamiaAliEntries = json.data.filter(entry => entry.slip_method === 'Complex Jamia Ali');
+            const madarsaJamiaAliEntries = json.data.filter(entry => entry.slip_method === 'Madarsa Jamia Ali');
+            const fikreakhiratEntries = json.data.filter(entry => entry.slip_method === 'Fikreakhirat Welfare');
+            console.log("complexJamiaAliEntries---->", complexJamiaAliEntries)
+            if (selectedDept == 'Complex Jamia Ali' && complexJamiaAliEntries && selectedPayTerm) {
+
+                // Calculate the total amount
+                const totalAmount = complexJamiaAliEntries.reduce((total, entry) => {
+                    // Clean up the amount, remove commas if any, then convert to float
+                    const amount = parseFloat(entry.sliper_amount.replace(/,/g, '')); // Remove commas before parsing
+                    return total + (isNaN(amount) ? 0 : amount); // Add to total, checking if it's a valid number
+                }, 0); // Initial total value is 0
+
+                // Pass the formatted amount to setComplexJamiaAliTotal
+                console.log("complexJamiaAliEntriesAmount--->", totalAmount)
+                setComplexJamiaAliTotalSubTotal(new Intl.NumberFormat().format(totalAmount));
+            }
+            else if (selectedDept == 'Madarsa Jamia Ali' && madarsaJamiaAliEntries && selectedPayTerm) {
+
+                // Calculate the total amount
+                const totalAmount = madarsaJamiaAliEntries.reduce((total, entry) => {
+                    // Clean up the amount, remove commas if any, then convert to float
+                    const amount = parseFloat(entry.sliper_amount.replace(/,/g, '')); // Remove commas before parsing
+                    return total + (isNaN(amount) ? 0 : amount); // Add to total, checking if it's a valid number
+                }, 0); // Initial total value is 0
+
+                console.log("madarsaJamiaAliEntriestotalAmount--->", totalAmount)
+                // Pass the formatted amount to setComplexJamiaAliTotal
+                setMadarsaJamiaAliSubTotal(new Intl.NumberFormat().format(totalAmount));
+            }
+            else if (selectedDept == 'Fikreakhirat Welfare' && fikreakhiratEntries && selectedPayTerm) {
+
+                // Calculate the total amount
+                const totalAmount = fikreakhiratEntries.reduce((total, entry) => {
+                    // Clean up the amount, remove commas if any, then convert to float
+                    const amount = parseFloat(entry.sliper_amount.replace(/,/g, '')); // Remove commas before parsing
+                    return total + (isNaN(amount) ? 0 : amount); // Add to total, checking if it's a valid number
+                }, 0); // Initial total value is 0
+
+                console.log("fikreakhiratEntriestotalAmount--->", totalAmount)
+                // Pass the formatted amount to setComplexJamiaAliTotal
+                setFikreakhiratSubTotal(new Intl.NumberFormat().format(totalAmount));
+            }
+
+            else {
+                setComplexJamiaAliTotalSubTotal(null)
+                setMadarsaJamiaAliSubTotal(null)
+                setFikreakhiratSubTotal(null)
+            }
+
             setLoading(false);
         } catch (err) {
             console.error(err);
@@ -80,19 +213,20 @@ export default function Finances() {
 
     const clearFilters = async () => {
         // Clear filters
-        setSelectedClass('');
+        setSelectedDept('');
         setSelectedYear('');
-        setSelectedResident('');
+        setSelectedPayTerm('');
 
         // Trigger fetch with the cleared filters
         setTimeout(async () => {
             try {
-                const res = await fetch(`api/morn_stds`);
-                const json = await res.json();
-                console.log('json.data-->', json.data)
-                setStudents(json.data ?? []);
-            } catch (err) {
-                console.error(err);
+                const data = await fetch(`api/finance/slips`)
+                const response = await data.json()
+                setStudents(response.data)
+                console.log("response--->", response)
+
+            } catch (error) {
+                console.log(error)
             }
         }, 100);
     };
@@ -181,15 +315,15 @@ export default function Finances() {
         router.push(`/Finances/GenerateReceipt?${queryParams}`);
     };
 
-    const handleClassChange = (e) => {
-        setSelectedClass(e.target.value);
+    const handleDeptChange = (e) => {
+        setSelectedDept(e.target.value);
     };
 
     const handleYearChange = (e) => {
         setSelectedYear(e.target.value);
     };
-    const handleResidentChange = (e) => {
-        setSelectedResident(e.target.value);
+    const handlePayTermChange = (e) => {
+        setSelectedPayTerm(e.target.value);
     };
 
 
@@ -208,60 +342,288 @@ export default function Finances() {
             )}
 
             <div className={styles.container}>
-                <button
+                {/* <button
                     onClick={handleAddNewStudent}
                     className={styles.addButton}
                 >
                     Create Online Slip
-                </button>
-                <h1 className={styles.heading}>Donors</h1>
+                </button> */}
+                {/* <h1 className={styles.heading}>Donors</h1> */}
 
-                {/* <div className={styles.formGrid}>
-                   
+                <div className={styles.cardsContainerTop}>
+                    <div
+                        className={styles.cardTop}
+                        style={{
+                            width: '100%',
+                            backgroundColor: '#c0392b',
+                        }}
+                    >
+                        <div
+                            className={styles.cardContentTop}
+                            style={{ color: 'white', padding: '0px', backgroundColor: '#791105ff', padding: '5px' }}
+                        >
+                            <h3>Complex Jamia Ali</h3>
+                        </div>
+
+                        <div style={{ padding: '10px' }}>
+
+                            <div className={styles.cardContentTop}
+                                style={{ display: 'flex', color: 'white', padding: '0px', alignItems: 'center', justifyContent: 'center' }}>
+
+                                <div style={{ width: '50%' }}>
+                                    <h2>Grand Total:</h2>
+                                </div>
+
+                                <div style={{ width: '50%' }}>
+                                    <p>{complexJamiaAliTotal}</p>
+                                </div>
+
+                            </div>
+
+                            {complexJamiaAliTotalSubTotal && selectedDept == 'Complex Jamia Ali' && selectedPayTerm ?
+                                <div
+                                    style={{ borderTop: '2px solid #ddd', paddingTop: '10px', display: 'flex', color: 'white', alignItems: 'center', justifyContent: 'center' }}>
+
+                                    <div style={{ width: '50%' }}>
+                                          <h4>{'Total '+ selectedPayTerm}:</h4>
+                                    </div>
+
+                                    <div style={{ width: '50%' }}>
+                                        <p>{complexJamiaAliTotalSubTotal}</p>
+                                    </div>
+
+                                </div>
+                                : null}
+                        </div>
+                    </div>
+
+                    {/* Second Card */}
+                    <div
+                        className={styles.cardTop}
+                        style={{
+                            width: '100%',
+                            backgroundColor: '#f5b041',
+                        }}
+                    >
+                        <div
+                            className={styles.cardContentTop}
+                            style={{ color: 'white', padding: '0px', backgroundColor: '#a56909ff', padding: '5px' }}
+                        >
+                            <h3>Madarsa Jamia Ali</h3>
+                        </div>
+
+                        <div style={{ padding: '10px' }}>
+
+                            <div className={styles.cardContentTop}
+                                style={{ display: 'flex', color: 'white', padding: '0px', alignItems: 'center', justifyContent: 'center' }}>
+
+                                <div style={{ width: '50%' }}>
+                                    <h2>Grand Total:</h2>
+                                </div>
+
+                                <div style={{ width: '50%' }}>
+                                    <p>{madarsaJamiaAliTotal}</p>
+                                </div>
+
+                            </div>
+
+                            {madarsaJamiaAliSubTotal && selectedDept == 'Madarsa Jamia Ali' && selectedPayTerm ?
+                                <div
+                                     style={{ borderTop: '2px solid #ddd', paddingTop: '10px', display: 'flex', color: 'white', alignItems: 'center', justifyContent: 'center' }}>
+
+                                    <div style={{ width: '50%' }}>
+                                          <h4>{'Total '+ selectedPayTerm}:</h4>
+                                    </div>
+
+                                    <div style={{ width: '50%' }}>
+                                        <p>{madarsaJamiaAliSubTotal}</p>
+                                    </div>
+
+                                </div>
+                                : null}
+                        </div>
+                    </div>
+                    {/* <div
+                        className={styles.cardTop}
+                        style={{
+                            // backgroundColor: 'green',
+                            backgroundColor: '#f5b041',
+                            display: 'flex',          // Enables flex layout
+                            justifyContent: 'space-around', // Optional: space between text and image
+                            alignItems: 'center',     // Optional: vertically center items
+                            padding: '20px'           // Optional: spacing
+                        }}
+                    >
+                        <div
+                            className={styles.cardImageTop}
+                            style={{
+                                // backgroundColor: 'red',
+
+                                backgroundImage: "url('/portal/teacher-icon.png')",
+                                // backgroundImage: "url('https://cdn-icons-png.flaticon.com/512/1995/1995574.png')",
+                                backgroundSize: 'contain',
+                                backgroundRepeat: 'no-repeat',
+                                backgroundPosition: 'center',
+                                width: '50%', // adjust as needed
+                                height: '100%' // adjust as needed
+                            }}
+                        ></div>
+                        <div
+                            className={styles.cardContentTop}
+                            style={{ color: 'white', padding: '0px' }}
+                        >
+                            <h3>Madarsa Jamia Ali</h3>
+                            <p>{madarsaJamiaAliTotal}</p>
+
+                        </div>
+                    </div> */}
+
+                    {/* Third Card */}
+                    <div
+                        className={styles.cardTop}
+                        style={{
+                            width: '100%',
+                            backgroundColor: '#2e86c1',
+                        }}
+                    >
+                        <div
+                            className={styles.cardContentTop}
+                            style={{ color: 'white', padding: '0px', backgroundColor: '#0b5384ff', padding: '5px' }}
+                        >
+                            <h3>Fikreakhirat Welfare</h3>
+                        </div>
+
+                        <div style={{ padding: '10px' }}>
+
+                            <div className={styles.cardContentTop}
+                                style={{ display: 'flex', color: 'white', padding: '0px', alignItems: 'center', justifyContent: 'center' }}>
+
+                                <div style={{ width: '50%' }}>
+                                    <h2>Grand Total:</h2>
+                                </div>
+
+                                <div style={{ width: '50%' }}>
+                                    <p>{fikreakhiratTotal}</p>
+                                </div>
+
+                            </div>
+
+                            {fikreakhiratSubTotal && selectedDept == 'Fikreakhirat Welfare' && selectedPayTerm ?
+                                <div
+                                     style={{ borderTop: '2px solid #ddd', paddingTop: '10px', display: 'flex', color: 'white', alignItems: 'center', justifyContent: 'center' }}>
+
+                                    <div style={{ width: '50%' }}>
+                                        <h4>{'Total '+ selectedPayTerm}:</h4>
+                                    </div>
+
+                                    <div style={{ width: '50%' }}>
+                                        <p>{fikreakhiratSubTotal}</p>
+                                    </div>
+
+                                </div>
+                                : null}
+                        </div>
+                    </div>
+
+                    {/* <div
+                        className={styles.cardTop}
+                        style={{
+                            // backgroundColor: 'green',
+                            backgroundColor: '#2e86c1',
+                            display: 'flex',          // Enables flex layout
+                            justifyContent: 'space-around', // Optional: space between text and image
+                            alignItems: 'center',     // Optional: vertically center items
+                            padding: '20px'           // Optional: spacing
+                        }}
+                    >
+                        <div
+                            className={styles.cardImageTop}
+                            style={{
+                                // backgroundColor: 'red',
+                                backgroundImage: "url('/portal/chest-icon.png')",
+                                // backgroundImage: "url('https://www.pngmart.com/files/23/Gift-Icon-PNG-Isolated-HD.png')",
+                                backgroundSize: 'contain',
+                                backgroundRepeat: 'no-repeat',
+                                backgroundPosition: 'center',
+                                width: '50%', // adjust as needed
+                                height: '120%' // adjust as needed
+                            }}
+                        ></div>
+                        <div
+                            className={styles.cardContentTop}
+                            style={{ color: 'white', padding: '0px' }}
+                        >
+                            <h3>Fikreakhirat Welfare</h3>
+                            <p>{fikreakhiratTotal}</p>
+
+                        </div>
+                    </div> */}
+
+                </div>
+
+
+                <div className={styles.formGrid}>
+
+                    <button
+                        onClick={handleAddNewStudent}
+                        className={styles.addButton}
+                    // style={{
+                    //     backgroundColor:'#41709f',
+                    //     color:'white'
+                    // }}
+                    >
+
+                        {/* { 'Create New Slip'} */}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-evenly', width: '90%' }}>
+
+                            <p style={{ fontSize: '22px' }}>✚</p>
+                            <p>Create New Slip</p>
+                        </div>
+                    </button>
+
                     <select
                         className={styles.dropdown}
-                        value={selectedClass}
-                        onChange={handleClassChange}
+                        value={selectedDept}
+                        onChange={handleDeptChange}
                     >
-                        <option value="">Select Darja</option>
-                        <option value="Oula">Oula (First Year)</option>
-                        <option value="Sania">Sania (Second Year)</option>
-                        <option value="Salisa">Salisa (Third Year)</option>
-                        <option value="Rabia">Rabia (Fourth Year)</option>
-                        <option value="Khamisa">Khamisa (Fifth Year)</option>
-                        <option value="Sadisa">Sadisa (Sixth Year)</option>
-                        <option value="Sabia">Sabia (Seventh Year)</option>
-                        <option value="Dorah">Dorah (Eighth Year)</option>
+                        <option value="">Select Dept</option>
+                        <option value="Complex Jamia Ali">Complex Jamia Ali</option>
+                        <option value="Madarsa Jamia Ali">Madarsa Jamia Ali</option>
+                        <option value="Fikreakhirat Welfare">Fikreakhirat Welfare</option>
                     </select>
 
-                 
+
                     <select
                         className={styles.dropdown}
                         name="std_resident"
-                        value={selectedResident}
-                        onChange={handleResidentChange}
+                        value={selectedPayTerm}
+                        onChange={handlePayTermChange}
                     >
-                        <option value="">Select Resident Status</option>
-                        <option value="Resident">Resident</option>
-                        <option value="Non-Resident">Non-Resident</option>
+                        <option value="">Select Pay Term</option>
+                        <option value="Zakat / زکوۃ">Zakat / زکوۃ</option>
+                        <option value="Sadqah / صدقہ">Sadqah / صدقہ</option>
+                        <option value="Nafli-Sadqah / نفلی صدقہ">Nafli-Sadqah / نفلی صدقہ</option>
+                        <option value="Hadiya / ہدیہ">Hadiya / ہدیہ</option>
+                        <option value="Fitrah / فطرہ">Fitrah / فطرہ</option>
+                        <option value="Donation / عطیہ">Donation / عطیہ</option>
                     </select>
 
-                 
+
                     <select
                         className={styles.dropdown}
                         value={selectedYear}
                         onChange={handleYearChange}
                     >
                         <option value="">Select Year</option>
-                        {['2021', '2022', '2023', '2024', '2025'].map((year) => (
+                        {['2021', '2022', '2023', '2024', '2025', '2026'].map((year) => (
                             <option key={year} value={year}>{year}</option>
                         ))}
                     </select>
 
-                   
+
 
                     <dev>
-                    
+
                         <button className={styles.searchButton} onClick={handleSearch}>
                             Search
                         </button>
@@ -271,7 +633,7 @@ export default function Finances() {
                             Clear All
                         </button>
                     </dev>
-                </div> */}
+                </div>
 
 
                 {
@@ -292,6 +654,7 @@ export default function Finances() {
                                 <tr>
                                     <th>Receipt No.</th>
                                     <th>Book No.</th>
+                                    <th>C/D</th>
                                     <th>Slip Method</th>
                                     <th>Date</th>
                                     <th>Full Name</th>
@@ -307,64 +670,50 @@ export default function Finances() {
                                     <th>Delete</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                {[...students]  // Create a shallow copy of the students array
-                                    .reverse()    // Reverse the copy of the array
-                                    .map((student) => (
-                                        <tr key={student.id}>
-                                            <td>{student.receipt_no}</td>
-                                            <td>{student.book_no}</td>
-                                            <td>{student.slip_method
-                                            }</td>
-                                            <td>{student.slip_date ? new Date(student.slip_date).toLocaleDateString('en-GB') : '-'}</td>
-                                            <td>{student.sliper_name}</td>
-                                            {/* <td>{student.sliper_phone}</td> */}
-                                            <td>{student.sliper_amount}</td>
-                                            <td>{student.amount_purpose}</td>
-                                            <td>{student.amount_term}</td>
-                                            <td>{student.transac_method}</td>
-                                            <td>{student.signature
-                                            }</td>
-                                            {/* 
-                                            <td>
-                                                <button
-                                                    onClick={() => handleView(student)}
-                                                    title="View"
-                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                                >
-                                                    💼
-                                                </button>
-                                            </td> */}
-                                            <td>
-                                                <button
-                                                    onClick={() => handleEdit(student)}
-                                                    title="Edit"
-                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                                >
-                                                    ✏️
-                                                </button>
-                                            </td>
-                                            {/* <td>
-                                                <button
-                                                    onClick={() => handleGenerateCard(student)}
-                                                    title="GenerateCard"
-                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                                >
-                                                    🆔
-                                                </button>
-                                            </td> */}
-                                            <td>
-                                                <button
-                                                    onClick={() => handleDelete(student)}
-                                                    title="Delete"
-                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                                >
-                                                    🗑️
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-                            </tbody>
+                          <tbody>
+    {students.length === 0 ? (
+        <tr>
+            <td colSpan="11" style={{ textAlign: 'center' }}>No data found</td>
+        </tr>
+    ) : (
+        [...students] // Create a shallow copy of the students array
+            .reverse() // Reverse the copy of the array
+            .map((student) => (
+                <tr key={student.id}>
+                    <td>{student.receipt_no}</td>
+                    <td>{student.book_no}</td>
+                    <td>{student.Pay_mode}</td>
+                    <td>{student.slip_method}</td>
+                    <td>{student.slip_date ? new Date(student.slip_date).toLocaleDateString('en-GB') : '-'}</td>
+                    <td>{student.sliper_name}</td>
+                    <td>{student.sliper_amount}</td>
+                    <td>{student.amount_purpose}</td>
+                    <td>{student.amount_term}</td>
+                    <td>{student.transac_method}</td>
+                    <td>{student.signature}</td>
+                    <td>
+                        <button
+                            onClick={() => handleEdit(student)}
+                            title="Edit"
+                            style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                        >
+                            ✏️
+                        </button>
+                    </td>
+                    <td>
+                        <button
+                            onClick={() => handleDelete(student)}
+                            title="Delete"
+                            style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                        >
+                            🗑️
+                        </button>
+                    </td>
+                </tr>
+            ))
+    )}
+</tbody>
+
                         </table>
                 }
             </div>
