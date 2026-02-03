@@ -12,12 +12,18 @@ export async function GET(request) {
     // Get query parameters from the URL
     const url = new URL(request.url);
     const deptFilter = url.searchParams.get('dept');
+    const payModeFilter = url.searchParams.get('payMode');
     const paytermFilter = url.searchParams.get('payterm');
     const yearFilter = url.searchParams.get('year');
+    const bankFilter = url.searchParams.get('bank');
+    const purposeFilter = url.searchParams.get('purpose');
 
     console.log("deptFilter--->", deptFilter);
     console.log("paytermFilter--->", paytermFilter);
     console.log("yearFilter--->", yearFilter);
+    console.log("payModeFilter--->", payModeFilter);
+    console.log("bankFilter--->", bankFilter);
+    console.log("purposeFilter--->", purposeFilter);
 
     // Start building the SQL query with JOIN
     let sql = `SELECT * FROM finances_slip f WHERE 1=1`;  // Start with WHERE 1=1
@@ -33,6 +39,21 @@ export async function GET(request) {
     if (paytermFilter) {
       sql += " AND f.amount_term = ?";
       queryParams.push(paytermFilter);
+    }
+
+    if (payModeFilter) {
+      sql += " AND f.Pay_mode = ?";
+      queryParams.push(payModeFilter);
+    }
+
+    if (bankFilter) {
+      sql += " AND f.transac_method = ?";
+      queryParams.push(bankFilter);
+    }
+
+    if (purposeFilter) {
+      sql += " AND f.amount_purpose = ?";
+      queryParams.push(purposeFilter);
     }
 
     if (yearFilter) {
@@ -69,6 +90,7 @@ export async function POST(request) {
       slip_method = null,
       receipt_no = null,
       book_no = null,
+      Pay_Mode = null,
       slip_date = null, // optional
       sliper_name = null,
       sliper_phone = null,
@@ -81,11 +103,11 @@ export async function POST(request) {
     } = body;
 
     // Minimal validation
-    if (!slip_method || !sliper_name || !sliper_amount) {
+    if (!Pay_Mode || !slip_method || !sliper_name || !sliper_amount) {
       return NextResponse.json(
         {
           status: false,
-          message: "slip_method, sliper_name, and sliper_amount are required.",
+          message: "Pay_Mode, slip_method, sliper_name, and sliper_amount are required.",
         },
         { status: 400 }
       );
@@ -97,13 +119,14 @@ export async function POST(request) {
 
     sql = `
         INSERT INTO finances_slip
-        (slip_method, receipt_no, book_no, slip_date, sliper_name, sliper_phone, sliper_amount, amount_purpose, amount_term, transac_method, signature, Feedback)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (slip_method, receipt_no, book_no, Pay_Mode, slip_date, sliper_name, sliper_phone, sliper_amount, amount_purpose, amount_term, transac_method, signature, Feedback)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `;
     params = [
       slip_method,
       receipt_no,
       book_no,
+      Pay_Mode,
       slip_date, // "2025-12-22 10:30:00"
       sliper_name,
       sliper_phone,

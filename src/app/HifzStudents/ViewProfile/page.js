@@ -87,45 +87,69 @@ function ViewProfile() {
   const currentMonthYear = date.toLocaleDateString('en-US', options).toUpperCase();
 
   return (
-     <SessionGuard
+    <SessionGuard
       userRoll={ShowHifzPageTo}
     >
-    <Suspense>
-      <div id="marksheet" style={containerStyle}>
-        <img
-          src="/portal/FormTopImg-01.jpg"
-          alt="Form Top"
-          style={{ width: '100%', height: 'auto' }}
-        />
-
-        <div style={{ borderTop: "5px solid #2980b9", marginBottom: 2 }}></div>
-
-        <div style={{ display: 'flex' }}>
-          <div style={{ textAlign: 'center', width: '80%', paddingRight: 1, borderRight: 1, borderColor: 'white' }}>
-            <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>Monthly Report of Students </h2>
-          </div>
-          <div style={{ textAlign: 'center', width: '20%' }}>
-            <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>{currentMonthYear}</h2>
-          </div>
-        </div>
-
-        <div style={{ borderBottom: "5px solid #2980b9", marginTop: 2 }}></div>
-
-        <h3 style={sectionHeader}>Student Details</h3>
-        <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}>
+      <Suspense>
+        <div id="marksheet" style={containerStyle}>
           <img
-            src={
-              student.std_picture
-                ? `/portal${student.std_picture}`
-                : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
-            }
-            alt="student"
-            style={imageStyle}
+            src="/portal/FormTopImg-01.jpg"
+            alt="Form Top"
+            style={{ width: '100%', height: 'auto' }}
           />
+
+          <div style={{ borderTop: "5px solid #2980b9", marginBottom: 2 }}></div>
+
+          <div style={{ display: 'flex' }}>
+            <div style={{ textAlign: 'center', width: '80%', paddingRight: 1, borderRight: 1, borderColor: 'white' }}>
+              <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>Monthly Report of Students </h2>
+            </div>
+            <div style={{ textAlign: 'center', width: '20%' }}>
+              <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>{currentMonthYear}</h2>
+            </div>
+          </div>
+
+          <div style={{ borderBottom: "5px solid #2980b9", marginTop: 2 }}></div>
+
+          <h3 style={sectionHeader}>Student Details</h3>
+          <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}>
+            <img
+              src={
+                student.std_picture
+                  ? `/portal${student.std_picture}`
+                  : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
+              }
+              alt="student"
+              style={imageStyle}
+            />
+            <table style={fancyTableStyle}>
+              <tbody>
+                {[['Student full name:', student.std_name + ' ' + `s/o` + ' ' + student.std_fname], ['Age:', `${student.std_age} Years`], ['Name of Tutor:', student.std_tutorname || '-'], ['Name of Sponsor:', student.std_sponser || '-'
+                ]].map((row, i) => (
+                  <tr key={i} style={getRowStyle(i)}>
+                    <td style={cellLeftStyle}>{row[0]}</td>
+                    <td style={cellRightStyle}>{row[1]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h3 style={sectionHeader}>Educational Details</h3>
           <table style={fancyTableStyle}>
             <tbody>
-              {[['Student full name:', student.std_name + ' ' + `s/o` + ' ' + student.std_fname], ['Age:', `${student.std_age} Years`], ['Name of Tutor:', student.std_tutorname], ['Name of Sponsor:', student.std_sponser
-              ]].map((row, i) => (
+              {[
+                ['First Lesson of Month (Surah):', student.std_flom || 'None'],
+                ['Juz #:', student.std_floj || '0'],
+                ['Verse #:', student.std_flov || '0'],
+                ['Last Lesson of Month (Surah):', student.std_llom || 'None'],
+                ['Juz #:', student.std_lloj || '0'],
+                ['Verse #:', student.std_llov || '0'],
+                ['Total days of Education:', student.std_daysofeducation || '0'],
+                ['Total days of Leave:', student.std_daysofleave || '0'],
+                ['Total days of Absent:', student.std_dayofabsence || '0'],
+                ['Absence of Lesson:', student.std_absenceoflesson || '0']
+              ].map((row, i) => (
                 <tr key={i} style={getRowStyle(i)}>
                   <td style={cellLeftStyle}>{row[0]}</td>
                   <td style={cellRightStyle}>{row[1]}</td>
@@ -133,65 +157,42 @@ function ViewProfile() {
               ))}
             </tbody>
           </table>
+
+          <h3 style={sectionHeader}>Performance and Appearance</h3>
+          <table style={fancyTableStyle}>
+            <tbody>
+              {[['Punctuality Status:', student.std_puntualstatus || 'None'], ['Condition of Outfit:', student.std_condofoutfit || 'None']].map((row, i) => (
+                <tr key={i} style={getRowStyle(i)}>
+                  <td style={cellLeftStyle}>{row[0]}</td>
+                  <td style={cellRightStyle}>{row[1]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <h3 style={sectionHeader}>Teaching Feedback</h3>
+          <table style={fancyTableStyle}>
+            <tbody>
+              {[['Tutor Feedback:', student.std_tutorfeedback || 'None'], ['Supervisor Feedback:', student.std_supervisorfeedback || 'None']].map((row, i) => (
+                <tr key={i} style={getRowStyle(i)}>
+                  <td style={cellLeftStyle}>{row[0]}</td>
+                  <td style={cellRightStyle}>{row[1]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <p style={{ textAlign: 'center', marginTop: '20px', fontStyle: 'italic', color: '#555' }}>
+            Generated on: {new Date().toLocaleDateString()}
+          </p>
         </div>
 
-        <h3 style={sectionHeader}>Educational Details</h3>
-        <table style={fancyTableStyle}>
-          <tbody>
-            {[['First Lesson of Month (Surah):', student.std_flom],
-            ['Juz #:', student.std_floj],
-            ['Verse #:', student.std_flov],
-            ['Last Lesson of Month (Surah):', student.std_llom],
-            ['Juz #:', student.std_lloj],
-            ['Verse #:', student.std_llov],
-            ['Total days of Education:', student.std_daysofeducation],
-            ['Total days of Leave:', student.std_daysofleave],
-            ['Total days of Absent:', student.std_dayofabsence],
-            ['Absence of Lesson:', student.std_absenceoflesson]
-            ].map((row, i) => (
-              <tr key={i} style={getRowStyle(i)}>
-                <td style={cellLeftStyle}>{row[0]}</td>
-                <td style={cellRightStyle}>{row[1]}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        <h3 style={sectionHeader}>Performance and Appearance</h3>
-        <table style={fancyTableStyle}>
-          <tbody>
-            {[['Punctuality Status:', student.std_puntualstatus], ['Condition of Outfit:', student.std_condofoutfit]].map((row, i) => (
-              <tr key={i} style={getRowStyle(i)}>
-                <td style={cellLeftStyle}>{row[0]}</td>
-                <td style={cellRightStyle}>{row[1]}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        <h3 style={sectionHeader}>Teaching Feedback</h3>
-        <table style={fancyTableStyle}>
-          <tbody>
-            {[['Tutor Feedback:', student.std_tutorfeedback], ['Supervisor Feedback:', student.std_supervisorfeedback]].map((row, i) => (
-              <tr key={i} style={getRowStyle(i)}>
-                <td style={cellLeftStyle}>{row[0]}</td>
-                <td style={cellRightStyle}>{row[1]}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        <p style={{ textAlign: 'center', marginTop: '20px', fontStyle: 'italic', color: '#555' }}>
-          Generated on: {new Date().toLocaleDateString()}
-        </p>
-      </div>
-
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', margin: '20px' }}>
-        <button onClick={handleSavePDF} style={btnStyle}>💾 Save as PDF</button>
-        <button onClick={() => window.print()} style={{ ...btnStyle, backgroundColor: '#16a085' }}>🖨️ Print</button>
-        <button onClick={handleClick} style={{ ...btnStyle, backgroundColor: '#16a085' }}>🖨️ Send to whatsapp</button>
-      </div>
-    </Suspense>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', margin: '20px' }}>
+          <button onClick={handleSavePDF} style={btnStyle}>💾 Save as PDF</button>
+          <button onClick={() => window.print()} style={{ ...btnStyle, backgroundColor: '#16a085' }}>🖨️ Print</button>
+          <button onClick={handleClick} style={{ ...btnStyle, backgroundColor: '#16a085' }}>🖨️ Send to whatsapp</button>
+        </div>
+      </Suspense>
     </SessionGuard>
   );
 }

@@ -4,7 +4,7 @@ import styles from './NazraStudents.module.css';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link'
 import SessionGuard from '../components/SessionGuard';
-import {ShowHifzPageTo} from '../utils/constants'
+import { ShowHifzPageTo } from '../utils/constants'
 
 export default function NazraStudents() {
     const router = useRouter();
@@ -14,6 +14,7 @@ export default function NazraStudents() {
     const [popupMessage, setPopupMessage] = useState('');
     const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
 
+    const [searchQuery, setSearchQuery] = useState("");  // For search input
     const [selectedYear, setSelectedYear] = useState('');
     const [selectedResident, setSelectedResident] = useState('');
     const [loading, setLoading] = useState(false);
@@ -153,6 +154,8 @@ export default function NazraStudents() {
             const params = new URLSearchParams();
             if (selectedResident) params.set('resident', selectedResident);
             if (selectedYear) params.set('year', selectedYear); // e.g. "2025"
+            // if (searchQueryByRollNo) params.set('byrollno', searchQueryByRollNo); // e.g. "2025"
+            // if (searchQueryByName) params.set('byName', searchQueryByName); // e.g. "2025"
 
             console.log("params.toString()--->", params.toString())
             const res = await fetch(`api/users?${params.toString()}`);
@@ -164,9 +167,29 @@ export default function NazraStudents() {
         }
     };
 
-    const handleSearch = () => {
+    useEffect(() => {
         fetchFiltered();
+    }, [selectedResident, selectedYear]);
+
+    // const handleSearch = () => {
+    //     fetchFiltered();
+    // };
+    // Handler for search input change
+    const handleSearchChange = (event) => {
+        const query = event.target.value;
+        setSearchQuery(query); // Update the local state with the search query
     };
+
+    // Filtered students based on the search query
+    const filteredStudents = students.filter((student) => {
+        const lowerCaseQuery = searchQuery.toLowerCase();
+        return (
+            student.std_name.toLowerCase().includes(lowerCaseQuery) || // Search by name
+            student.roll_number.toLowerCase().includes(lowerCaseQuery) // Search by roll number
+        );
+    });
+
+
 
     const handleYearChange = (e) => {
         setSelectedYear(e.target.value);
@@ -180,6 +203,7 @@ export default function NazraStudents() {
 
         setSelectedYear('');
         setSelectedResident('');
+        setSearchQuery('')
 
         // Trigger fetch with the cleared filters
         setTimeout(async () => {
@@ -217,8 +241,22 @@ export default function NazraStudents() {
                 >
                     Add New Student
                 </button>
-                <h1 className={styles.heading}>Hifz Students</h1>
+                <h1 className={styles.heading}>Hafiz Students</h1>
+                <h3 className={styles.Subheading} >Total Students: {students.length}</h3>
                 <div className={styles.formGrid}>
+
+
+
+                    <input
+                        type="text"
+                        className={styles.dropdown}
+                        style={{ width: '300px' }}
+                        placeholder="Search by name or roll number"
+                        value={searchQuery} // Default value
+                        onChange={(e) => handleSearchChange(e)} // Update the state on change
+                    />
+
+
 
 
                     {/* Resident Dropdown */}
@@ -240,34 +278,24 @@ export default function NazraStudents() {
                         onChange={handleYearChange}
                     >
                         <option value="">Select Year</option>
-                        {['2021', '2022', '2023', '2024', '2025'].map((year) => (
+                        {['2021', '2022', '2023', '2024', '2025', '2026'].map((year) => (
                             <option key={year} value={year}>{year}</option>
                         ))}
                     </select>
 
-                    {/* <button className={styles.clearButton} 
-                                    onClick={clearFilters}
-                                    >
-                                        Clear Filters
-                                    </button> */}
 
-                    <dev>
-                        {/* Search Button */}
-                        <button className={styles.searchButton}
-                            onClick={handleSearch}
-                        >
-                            Search
-                        </button>
 
-                        {/* Clear Button */}
+                    {/* Clear Button */}
+                    <div>
                         <button
                             className={styles.ClearButton}
                             onClick={clearFilters}
                         >
                             Clear All
                         </button>
-                    </dev>
+                    </div>
                 </div>
+
 
                 {
                     loading ?
@@ -285,14 +313,13 @@ export default function NazraStudents() {
                         <table className={styles.table}>
                             <thead>
                                 <tr>
-                                    {/* <th>#</th> */}
                                     <th>Roll No.</th>
                                     <th>Name</th>
                                     <th>Father Name</th>
                                     <th>Class</th>
-                                    <th>Phone Numer</th>
+                                    <th>Phone Number</th>
                                     <th>Age</th>
-                                    <th>Status</th>
+                                    <th>Last Update</th>
                                     <th>View</th>
                                     <th>Edit</th>
                                     <th>ID Card</th>
@@ -300,58 +327,72 @@ export default function NazraStudents() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {[...students]  // Create a shallow copy of the students array
-                                    .reverse()    // Reverse the copy of the array
-                                    .map((student) => (
-                                        <tr key={student.id}>
-                                            <td>{student.roll_number}</td>
-                                            <td>{student.std_name}</td>
-                                            <td>{student.std_fname}</td>
-                                            <td>{student.std_class}</td>
-                                            <td>{student.std_fphone}</td>
-                                            <td>{student.std_age}</td>
-                                            <td>{student.std_status == 1 ? 'Active' : 'Inactive'}</td>
-                                            <td>
-                                                <button
-                                                    onClick={() => handleView(student)}
-                                                    title="View"
-                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                                >
-                                                    💼
-                                                </button>
-                                            </td>
-                                            <td>
-                                                <button
-                                                    onClick={() => handleEdit(student)}
-                                                    title="Edit"
-                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                                >
-                                                    ✏️
-                                                </button>
-                                            </td>
-                                            <td>
-                                                <button
-                                                    onClick={() => handleGenerateCard(student)}
-                                                    title="Delete"
-                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                                >
-                                                    🆔
-                                                </button>
-                                            </td>
-                                            <td>
-                                                <button
-                                                    onClick={() => handleDelete(student)}
-                                                    title="Delete"
-                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                                >
-                                                    🗑️
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
+                                {filteredStudents // Use the filtered array here
+                                    .reverse()  // Reverse the filtered data if needed
+                                    .map((student) => {
+                                        // Extract day, month, and year from student.std_lastupdate
+                                        const date = new Date(student.std_lastupdate);
+                                        const day = String(date.getDate()).padStart(2, '0');
+                                        const month = String(date.getMonth() + 1).padStart(2, '0'); // getMonth() is zero-based
+                                        const year = date.getFullYear();
 
+                                        // Format as Day-Month-Year
+                                        const formattedDate = `${day}-${month}-${year}`;
+
+                                        return (
+                                            <tr key={student.id}>
+                                                <td>{student.roll_number}</td>
+                                                <td>{student.std_name}</td>
+                                                <td>{student.std_fname}</td>
+                                                <td>{student.std_class}</td>
+                                                <td>{student.std_fphone}</td>
+                                                <td>{student.std_age}</td>
+                                                <td>{formattedDate}</td>
+
+                                                {/* <td>{student.std_status == 1 ? 'Active' : 'Inactive'}</td> */}
+                                                <td>
+                                                    <button
+                                                        onClick={() => handleView(student)}
+                                                        title="View"
+                                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                                    >
+                                                        💼
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button
+                                                        onClick={() => handleEdit(student)}
+                                                        title="Edit"
+                                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                                    >
+                                                        ✏️
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button
+                                                        onClick={() => handleGenerateCard(student)}
+                                                        title="Delete"
+                                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                                    >
+                                                        🆔
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button
+                                                        onClick={() => handleDelete(student)}
+                                                        title="Delete"
+                                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
+                                                    >
+                                                        🗑️
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
                             </tbody>
+
                         </table>
+
 
                 }
 

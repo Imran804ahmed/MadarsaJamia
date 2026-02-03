@@ -704,12 +704,12 @@ function EditProfile() {
                 value={formData.std_floj}
                 onChange={handleChange}
               >
-                <option value=" ">Select</option>
+                <option value="0 ">Select</option>
 
                 {/* Generate numbers 0 to 30 */}
                 {[...Array(30).keys()].map((i) => (
-                  <option key={i + 1} value={i + 1}>
-                    {i + 1}
+                  <option key={i} value={i}>
+                    {i}
                   </option>
                 ))}
               </select>
@@ -738,12 +738,12 @@ function EditProfile() {
                 value={formData.std_flov}
                 onChange={handleChange}
               >
-                <option value=" ">Select</option>
+                <option value="0 ">Select</option>
 
                 {/* Generate numbers 0 to 30 */}
                 {[...Array(300).keys()].map((i) => (
-                  <option key={i + 1} value={i + 1}>
-                    {i + 1}
+                  <option key={i} value={i}>
+                    {i}
                   </option>
                 ))}
               </select>
@@ -815,12 +815,12 @@ function EditProfile() {
                 value={formData.std_lloj}
                 onChange={handleChange}
               >
-                <option value=" ">Select</option>
+                <option value="0 ">Select</option>
 
                 {/* Generate numbers 0 to 30 */}
                 {[...Array(30).keys()].map((i) => (
-                  <option key={i + 1} value={i + 1}>
-                    {i + 1}
+                  <option key={i} value={i}>
+                    {i}
                   </option>
                 ))}
               </select>
@@ -850,12 +850,12 @@ function EditProfile() {
                 value={formData.std_llov}
                 onChange={handleChange}
               >
-                <option value=" ">Select</option>
+                <option value="0 ">Select</option>
 
                 {/* Generate numbers 0 to 30 */}
-                {[...Array(300).keys()].map((i) => (
-                  <option key={i + 1} value={i + 1}>
-                    {i + 1}
+                {[...Array(30).keys()].map((i) => (
+                  <option key={i} value={i}>
+                    {i}
                   </option>
                 ))}
               </select>
@@ -883,12 +883,12 @@ function EditProfile() {
                 value={formData.std_daysofeducation}
                 onChange={handleChange}
               >
-                <option value=" ">Select</option>
+                <option value="0 ">Select</option>
 
                 {/* Generate numbers 0 to 30 */}
                 {[...Array(30).keys()].map((i) => (
-                  <option key={i + 1} value={i + 1}>
-                    {i + 1}
+                  <option key={i} value={i}>
+                    {i}
                   </option>
                 ))}
               </select>
@@ -917,12 +917,12 @@ function EditProfile() {
                 value={formData.std_daysofleave}
                 onChange={handleChange}
               >
-                <option value=" ">Select</option>
+                <option value="0 ">Select</option>
 
                 {/* Generate numbers 0 to 30 */}
                 {[...Array(30).keys()].map((i) => (
-                  <option key={i + 1} value={i + 1}>
-                    {i + 1}
+                  <option key={i} value={i}>
+                    {i}
                   </option>
                 ))}
               </select>
@@ -951,12 +951,12 @@ function EditProfile() {
                 value={formData.std_dayofabsence}
                 onChange={handleChange}
               >
-                <option value=" ">Select</option>
+                <option value="0 ">Select</option>
 
                 {/* Generate numbers 0 to 30 */}
                 {[...Array(30).keys()].map((i) => (
-                  <option key={i + 1} value={i + 1}>
-                    {i + 1}
+                  <option key={i} value={i}>
+                    {i}
                   </option>
                 ))}
               </select>
@@ -984,12 +984,12 @@ function EditProfile() {
                 value={formData.std_absenceoflesson}
                 onChange={handleChange}
               >
-                <option value=" ">Select</option>
+                <option value="0 ">Select</option>
 
                 {/* Generate numbers 0 to 30 */}
                 {[...Array(30).keys()].map((i) => (
-                  <option key={i + 1} value={i + 1}>
-                    {i + 1}
+                  <option key={i} value={i}>
+                    {i}
                   </option>
                 ))}
               </select>
@@ -1006,7 +1006,7 @@ function EditProfile() {
                 value={formData.std_puntualstatus}
                 onChange={handleChange}
               >
-                <option value=" ">Punctuality Status</option>
+                <option value="None">Punctuality Status</option>
                 <option value="Better">Better</option>
                 <option value="Not Better">Not Better</option>
               </select>
@@ -1020,7 +1020,7 @@ function EditProfile() {
                 value={formData.std_condofoutfit}
                 onChange={handleChange}
               >
-                <option value=" ">Condition of Outfit</option>
+                <option value="None">Condition of Outfit</option>
                 <option value="Appropriate">Appropriate</option>
                 <option value="Not Appropriate">Not Appropriate</option>
               </select>
@@ -1037,7 +1037,7 @@ function EditProfile() {
                 value={formData.std_tutorfeedback}
                 onChange={handleChange}
               >
-                <option value=" ">Tutor Feedback</option>
+                <option value="None">Tutor Feedback</option>
                 <option value="The performance is Good">The performance is Good</option>
                 <option value="The performance is not Good">The performance is not Good</option>
               </select>
@@ -1051,7 +1051,7 @@ function EditProfile() {
                 value={formData.std_supervisorfeedback}
                 onChange={handleChange}
               >
-                <option value=" ">Supervisor Feedback</option>
+                <option value="None">Supervisor Feedback</option>
                 <option value="The overall condition is satisfactory">The overall condition is satisfactory</option>
                 <option value="The overall condition is not satisfactory">The overall condition is not satisfactory</option>
               </select>
@@ -1063,7 +1063,7 @@ function EditProfile() {
           <div className={styles.formActions}>
             <button type="submit" className={styles.submitButton}>Update Form</button>
           </div>
-          
+
         </form>
       </Suspense>
     </SessionGuard>

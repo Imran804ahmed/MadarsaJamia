@@ -160,7 +160,7 @@ function ViewProfile() {
       { name: "subj5", subName: "Mukhtasar-ul-Maani Sani", subNameUr: "مختصر المعانی ثانی", totalNum: '100', obtNum: '80' },
       { name: "subj6", subName: "Mueen-ul-Falsafa", subNameUr: "معین الفلسفہ", totalNum: '100', obtNum: '80' },
       { name: "subj7", subName: "Hasami", subNameUr: "حسامی", totalNum: '100', obtNum: '80' },
-      
+
       { name: "subj8", subName: "Tafseer-ul-Quran", subNameUr: "تفسیر القرآن", totalNum: '100', obtNum: '80' },
       { name: "subj9", subName: "Hidayah Jild Awwal", subNameUr: "الفوز الکبیر / سراجی", totalNum: '100', obtNum: '80' },
       { name: "subj10", subName: "Mukhtasar-ul-Maani Awwal", subNameUr: "مختصر المعانی اول", totalNum: '100', obtNum: '80' },
@@ -177,7 +177,7 @@ function ViewProfile() {
       { name: "subj5", subName: "Jalalain Jild Sani", subNameUr: "جلالین جلد ثانی", totalNum: '100', obtNum: '80' },
       { name: "subj6", subName: "Sharh-ul-Aqaid wa Fahm-e-Falakiyaat", subNameUr: "شرح العقائد و فہم فلکیات", totalNum: '100', obtNum: '80' },
       { name: "subj7", subName: "Diwan-e-Hamasah", subNameUr: "دیوان حماسہ", totalNum: '100', obtNum: '80' },
-      
+
       { name: "subj8", subName: "Al-Fauz-ul-Kabeer / Siraji", subNameUr: "الفوز الکبیر / سراجی", totalNum: '100', obtNum: '80' },
       { name: "subj9", subName: "Tauzeeh", subNameUr: "توضیح", totalNum: '100', obtNum: '80' },
       { name: "subj10", subName: "Hidayah Jild Sani", subNameUr: "ھدایہ جلد ثانی", totalNum: '100', obtNum: '80' },
@@ -195,7 +195,7 @@ function ViewProfile() {
       { name: "subj5", subName: "Nukhbat-ul-Fikr / Taisir Mustalah-ul-Hadith", subNameUr: "نخبۃالفکر / تیسیر مصطلح الحدیث", totalNum: '100', obtNum: '80' },
       { name: "subj6", subName: "Mishkat Jild Awwal", subNameUr: "مشکوۃ جلد اول", totalNum: '100', obtNum: '80' },
       { name: "subj7", subName: "Hidayah Jild Chaharam", subNameUr: "ھدایہ جلد چہارم", totalNum: '100', obtNum: '80' },
-      
+
       { name: "subj8", subName: "Tafseer Baidawi", subNameUr: "تفسیر بیضاوی", totalNum: '100', obtNum: '80' },
       { name: "subj9", subName: "Hidayah Jild Suwwam", subNameUr: "ھدایہ جلد سوم", totalNum: '100', obtNum: '80' },
       { name: "subj10", subName: "Mishkat Jild Duwam", subNameUr: "مشکوۃ جلد دوم", totalNum: '100', obtNum: '80' },
@@ -334,8 +334,8 @@ function ViewProfile() {
 
         <div style={{ borderBottom: "5px solid #2980b9", marginTop: 2 }}></div>
 
-        <h3 style={sectionHeader}>Student Details</h3>
-        <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start', alignItems: 'center', justifyContent: 'center' }}>
+        <h3 dir="rtl" style={sectionHeader}>طلبہ علم کی تفصیلات</h3>
+        <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start', alignItems: 'center', justifyContent: 'center', flexDirection: 'row-reverse' }}>
           {/* <img src={student.picture} alt="student" style={imageStyle} /> */}
           <img
             src={
@@ -348,28 +348,33 @@ function ViewProfile() {
           />
 
           <table style={{ ...fancyTableStyle, width: '100%' }}>
+
             <tbody>
-              {[['Student Name:', student.std_name], ['Father Name:', student.std_fname], ['Age:', `${student.std_age} Years`], ['Name of Tutor:', student.std_tutorname], ['Name of Sponsor:', student.std_sponser
-              ]].slice(0, 4).map((row, i) => (
-                <tr key={i} style={getRowStyle(i)}>
-                  <td style={cellLeftStyle}>{row[0]}</td>
-                  <td style={cellRightStyle}>{row[1]}</td>
-                </tr>
-              ))}
+              {[['طالب علم کا نام', student.std_name], ['والد کا نام', student.std_fname], ['عمر', `  ${'سال' + student.std_age}`], ['نگران', student.std_tutorname]]
+                .slice(0, 4)
+                .map((row, i) => (
+                  <tr key={i} style={getRowStyle(i)}>
+                    <td style={{ padding: '6px', textAlign: 'right', }}>{row[1]}</td>  {/* Swap the order */}
+                    <td style={{ padding: '6px', textAlign: 'right', fontWeight: 'bold', }}>{row[0]}</td>   {/* Swap the order */}
+                  </tr>
+                ))}
             </tbody>
+
           </table>
 
-          <table style={{ ...fancyTableStyle, backgroundColor: 'yellow', width: '100%' }}>
 
-            <tbody >
-              {[['Roll Number:', student.roll_number], ['Phone Number:', student.std_fphone], ['Class:', `${student.std_class}`], ['Resident Status:', student.std_resident], ['Name of Sponsor:', student.std_sponser
+          <table style={{ ...fancyTableStyle, width: '100%' }}>
+
+            <tbody>
+              {[['رول نمبر', student.roll_number], ['فون نمبر', student.std_fphone], ['کلاس', `${student.std_class}`], ['رہائشی', student.std_resident], ['Name of Sponsor:', student.std_sponser
               ]].slice(0, 4).map((row, i) => (
                 <tr key={i} style={getRowStyle(i)}>
-                  <td style={cellLeftStyle}>{row[0]}</td>
-                  <td style={cellRightStyle}>{row[1]}</td>
+                  <td style={{ padding: '6px', textAlign: 'right' }}>{row[1]}</td>  {/* Swap the order */}
+                  <td style={{ padding: '6px', textAlign: 'right', fontWeight: 'bold' }}>{row[0]}</td>   {/* Swap the order */}
                 </tr>
               ))}
             </tbody>
+
           </table>
 
         </div>
@@ -401,7 +406,7 @@ function ViewProfile() {
                 </tr>
               </thead>
               <tbody>
-                 {classSubjects[student.std_class]?.slice(
+                {classSubjects[student.std_class]?.slice(
                   student.std_class === 'Dorah' ? 0 : 0,
                   student.std_class === 'Dorah' ? 8 : 7
                 ).map((subj, i) => (

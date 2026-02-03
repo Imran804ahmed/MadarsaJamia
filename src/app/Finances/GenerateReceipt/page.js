@@ -33,6 +33,7 @@ function GenerateReceipt() {
     slip_method: "Complex Jamia Ali",
     receipt_no: "",
     book_no: "",
+    Pay_Mode: "IN",
     slip_date: "",
     Person_gender: "",
     sliper_name: "",
@@ -165,7 +166,9 @@ function GenerateReceipt() {
       setPopupType("success");
       setPopupVisible(true);
 
-      handleSaveJPG()
+      if (formData.Pay_Mode == 'IN') {
+        handleSaveJPG()
+      }
 
       setTimeout(() => {
         setPopupVisible(false);
@@ -254,53 +257,91 @@ function GenerateReceipt() {
   ];
 
   const selectedSlip = slips.find((slip) => slip.value === formData.slip_method);
+  // console.log("selectedSlip--->", selectedSlip)
   const slip_picture = selectedSlip ? selectedSlip.slipPicture : 'madarsa_jamia_ali'; // Default value if no match
   const slip_Receipt = selectedSlip ? selectedSlip.slipReceipt : '2072'; // Default value if no match
   const slip_Book = selectedSlip ? selectedSlip.slipBook : '23'; // Default value if no match
 
+  const pay_mode_Array = [
+    { value: "IN", label: "IN" },
+    { value: "OUT", label: "OUT" }
+
+  ];
+
+  const selectedPayMode = pay_mode_Array.find((slip) => slip.value === formData.Pay_Mode);
+  console.log("selectedPayMode--->", selectedPayMode);
+
   useEffect(() => {
-    // setFormData((prevFormData) => ({
-    //   ...prevFormData,
-    //   receipt_no: slip_Receipt,
-    //   book_no: slip_Book,
-    // }));
+    // If Pay_Mode is 'OUT', reset receipt_no and book_no, otherwise fetch data
+    if (formData.Pay_Mode === 'OUT') {
+      // setFormData((prevFormData) => ({
+      //   ...prevFormData,
+      //   receipt_no: 'Internal',
+      //   book_no: 'Internal',
+      // }));
+      fetchData(formData.slip_method, formData.Pay_Mode);
+    } else if (formData.Pay_Mode !== 'OUT' && selectedPayMode) {
+      fetchData(formData.slip_method, formData.Pay_Mode);
+    }
+  }, [formData.Pay_Mode, formData.slip_method]);  // Dependencies are based on changes to Pay_Mode and slip_method
 
-    fetchData(formData.slip_method)
-
-  }, [slip_picture, slip_Receipt, slip_Book]);
-
-
-  // useEffect(() => {
-  //       // initial load (all students)
-  //       // fetchFiltered();
-  //       fetchData()
-  //       // eslint-disable-next-line react-hooks/exhaustive-deps
-  //   }, []);
-
-  const fetchData = async (search) => {
+  const fetchData = async (search1, search2) => {
     try {
-      const data = await fetch(`/portal/api/finance/slips?dept=${search}`);
+      const data = await fetch(`/portal/api/finance/slips?dept=${search1}&payMode=${search2}`);
       const response = await data.json();
+      console.log("response.data---->", response.data)
 
-      // Check if we have any slips in the response
       if (response.data && response.data.length > 0) {
         // Get the latest receipt number by finding the max receipt number
-        console.log("response.data---->: ", response.data);
-        const latestReceiptNo = Math.max(...response.data.map(item => item.receipt_no));
-        const latestBookNo = Math.max(...response.data.map(item => item.book_no));
+        if (search2 === 'OUT') {
+          // Get the alphabet part and the numeric part from receipt_no
+          const latestReceiptNo = Math.max(...response.data.map(item => {
+            // Split the receipt_no into the alphabet part and numeric part
+            const [alphaPart, numericPart] = item.receipt_no.split('-');
 
-        // Increment the receipt number
-        const newReceiptNo = latestReceiptNo + 1;
+            // Extract the numeric part before the '/'
+            const numericValue = numericPart.split('/')[0];
 
-        // console.log("Latest Receipt No: ", latestReceiptNo);
-        console.log("New Receipt No--->: ", newReceiptNo);
-        console.log("Book No---->: ", latestBookNo);
+            // Parse the numeric part and return the integer for comparison
+            return parseInt(numericValue, 10);
+          }));
 
-        setFormData((prevFormData) => ({
-          ...prevFormData,
-          receipt_no: newReceiptNo,
-          book_no: latestBookNo,
-        }));
+          // Extract the starting alphabet from one of the entries (assuming all start with the same letter)
+          const latestReceiptAlpha = response.data[0]?.receipt_no.split('-')[0]; // Assuming all are the same alphabet
+
+          // Handle the book_no logic, you can modify this part based on your needs
+          const latestBookNo = Math.max(...response.data.map(item => {
+            return item.book_no === '' ? 0 : 1; // Handling empty book_no
+          }));
+
+          console.log("latestReceiptNo--->: ", latestReceiptNo);
+          console.log("Starting Alphabet--->: ", latestReceiptAlpha);
+
+          const newReceiptNo = `${latestReceiptAlpha}-${String(latestReceiptNo + 1).padStart(2, '0')}/01`;
+          console.log("New Receipt No--->: ", newReceiptNo);
+          console.log("Book No---->: ", latestBookNo);
+
+          setFormData((prevFormData) => ({
+            ...prevFormData,
+            receipt_no: newReceiptNo,
+            book_no: latestBookNo,
+          }));
+        }
+
+        else {
+          const latestReceiptNo = Math.max(...response.data.map(item => item.receipt_no));
+          const latestBookNo = Math.max(...response.data.map(item => item.book_no));
+
+          const newReceiptNo = latestReceiptNo + 1;
+          console.log("New Receipt No--->: ", newReceiptNo);
+          console.log("Book No---->: ", latestBookNo);
+
+          setFormData((prevFormData) => ({
+            ...prevFormData,
+            receipt_no: newReceiptNo,
+            book_no: latestBookNo,
+          }));
+        }
       } else {
         console.log("No slips found.");
         setFormData((prevFormData) => ({
@@ -312,13 +353,14 @@ function GenerateReceipt() {
     } catch (error) {
       console.log("Error fetching data:", error);
     }
-  }
+  };
+
 
   return (
     <SessionGuard
       userRoll={ShowFinPageTo}
     >
-      <Suspense>
+      <Suspense >
         {/* Custom Popup */}
         {popupVisible && (
           <div className={styles.popupOverlay}>
@@ -334,6 +376,24 @@ function GenerateReceipt() {
         <form className={styles.container} onSubmit={handleSubmit}>
 
           <div className={styles.formGrid}>
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="Pay_Mode" className={styles.InputLabel}>Select Pay Mode:</label>
+              <select
+                className={styles.InputField}
+                name="Pay_Mode"
+                value={formData.Pay_Mode}
+                onChange={handleChange}
+              >
+                {/* <option value=" ">Select Pay Mode</option> */}
+                {pay_mode_Array.map((slip) => (
+                  <option key={slip.value} value={slip.value}>
+                    {slip.label}
+                  </option>
+                ))}
+
+              </select>
+            </div>
 
             <div className={styles.DevInputField}>
               <label htmlFor="slip_method" className={styles.InputLabel}>

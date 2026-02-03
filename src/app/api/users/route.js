@@ -11,35 +11,56 @@ export async function GET(request) {
   try {
     const db = await createConnection(); // Use connection pool
     const url = new URL(request.url);
+
+    // Extract the query parameters
     const residentFilter = url.searchParams.get("resident"); // e.g. "Hostel", "Day"
     const yearFilter = url.searchParams.get("year");         // e.g. "2024"
+    // const byRollno = url.searchParams.get("byrollno");         // e.g. "2024"
+    // const byName = url.searchParams.get("byName");         // e.g. "2024"
 
-    let sql = `SELECT * FROM hifzstd WHERE 1`;
+    // console.log('byName---->', byName);  // Log for debugging purposes
+
+    let sql = `SELECT * FROM hifzstd WHERE 1`;  // Base query
     const params = [];
 
-    // Optional filtering
+    // Apply optional filtering for resident type
     if (residentFilter && residentFilter.toLowerCase() !== "all") {
-      sql += " AND std_resident = ?";
+      sql += " AND std_resident = ?"; // Filter by resident type
       params.push(residentFilter);
     }
 
+    // Filter by roll number if provided
+    // if (byRollno) {
+    //   sql += " AND roll_number = ?";  // Filter by roll number
+    //   params.push(byRollno);
+    // }
+
+    // // Filter by name if provided
+    // if (byName) {
+    //   sql += " AND std_name = ?";  // Filter by roll number
+    //   params.push(byName);
+    // }
+
+    // Filter by year if provided
     if (yearFilter) {
       const y = parseInt(yearFilter, 10);
       if (!Number.isNaN(y)) {
-        const start = `${y}-01-01`;
-        const end = `${y + 1}-01-01`;
-        sql += " AND std_Adm_date >= ? AND std_Adm_date < ?";
+        const start = `${y}-01-01`;  // Start date of the year
+        const end = `${y + 1}-01-01`;  // Start date of the next year
+        sql += " AND std_Adm_date >= ? AND std_Adm_date < ?"; // Filter by admission date
         params.push(start, end);
       }
     }
 
+    // Execute the query with parameters
     const [rows] = await db.query(sql, params);
-    return NextResponse.json({ data: rows });
+    return NextResponse.json({ data: rows });  // Return the result as JSON
   } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error(error);  // Log the error for debugging
+    return NextResponse.json({ error: error.message }, { status: 500 });  // Return the error message in JSON
   }
 }
+
 
 export async function POST(request) {
   try {
@@ -172,6 +193,7 @@ export async function PUT(request) {
 
       payload = {
         roll_number,
+        std_lastupdate: new Date().toISOString(),  // Set current date here
         std_Issue_date: get('std_Issue_date'),
         std_Exp_date: get('std_Exp_date'),
         std_name: get('std_name'),
@@ -248,7 +270,7 @@ export async function PUT(request) {
 
     // Build dynamic update query
     const allowedFields = [
-      'std_Issue_date', 'std_Exp_date', 'std_name', 'std_name_urdu', 'std_fname_urdu', 'std_Address_urdu', 'std_fname', 'std_fphone', 'std_em_phone', 'std_class', 'std_age', 'std_resident', 'std_fcnic', 'std_foccupation', 'std_fcurrentaddress', 'std_tutorname', 'std_sponser',
+      'std_lastupdate', 'std_Issue_date', 'std_Exp_date', 'std_name', 'std_name_urdu', 'std_fname_urdu', 'std_Address_urdu', 'std_fname', 'std_fphone', 'std_em_phone', 'std_class', 'std_age', 'std_resident', 'std_fcnic', 'std_foccupation', 'std_fcurrentaddress', 'std_tutorname', 'std_sponser',
       'std_flom', 'std_floj', 'std_flov', 'std_llom', 'std_lloj', 'std_llov',
       'std_daysofeducation', 'std_daysofleave', 'std_dayofabsence', 'std_absenceoflesson',
       'std_puntualstatus', 'std_condofoutfit', 'std_tutorfeedback', 'std_supervisorfeedback',

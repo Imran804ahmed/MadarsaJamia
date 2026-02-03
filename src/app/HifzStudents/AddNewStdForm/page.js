@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import imageCompression from 'browser-image-compression'; // Import the library
 import SessionGuard from '../../components/SessionGuard';
+import { ShowHifzPageTo } from '../../utils/constants';
 
 export default function EditProfile({ params }) {
   const router = useRouter();
@@ -228,8 +229,7 @@ export default function EditProfile({ params }) {
 
   return (
     <SessionGuard
-      userRoll={'admin'}
-      // userRoll={ShowHifzPageTo}
+      userRoll={ShowHifzPageTo}
     >
       {/* Custom Popup */}
       {popupVisible && (

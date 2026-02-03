@@ -96,6 +96,15 @@ export default function DashboardPage() {
                         <li><a href="#EveningStd" className={styles.sidebarLink}>Evening Student</a></li>
                         <li><a href="#MorningTech" className={styles.sidebarLink}>Morning Teacher</a></li>
                         <li><a href="#EveningTech" className={styles.sidebarLink}>Evening Teacher</a></li>
+                        {/* <li>
+                            <a
+                                onClick={goToFinancesSummary}
+                                className={styles.sidebarLink}
+                                style={{ cursor: 'pointer' }}
+                            >
+                                Finances Summary
+                            </a>
+                        </li> */}
                         <li>
                             <a href="#" onClick={handleLogout} className={styles.sidebarLink}>
                                 Logout

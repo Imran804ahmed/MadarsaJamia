@@ -1,5 +1,8 @@
 .container {
-  padding: 40px 80px;
+  display: flex;
+  /* height: '100%'; */
+  /* height: 100vh; */
+  /* padding: 40px 80px; */
   background-color: #f9f9f9;
   min-height: 100vh;
   font-family: 'Segoe UI', sans-serif;
@@ -64,14 +67,15 @@
   top: 30px;
   right: 100px; */
   /* width: 200px; */
-  padding: 12px 16px;
-  margin: 10px 0;
+  /* padding: 12px 16px; */
+  margin: 10px 10px;
+  width: 80%;
   /* padding: 10px 20px; */
   background-color: #41709f;
   color: white;
   border: none;
   cursor: pointer;
-  font-size: 18px;
+  font-size: 15px;
   border-radius: 8px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   /* align-items: center;
@@ -128,8 +132,8 @@
 
 .formGrid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 25px;
+  grid-template-columns: repeat(7, 1fr);
+  /* gap: 5px; */
   margin-top: 15px;
   padding-top: 15px;
   border-top: 2px solid #ddd;
@@ -137,7 +141,7 @@
 
 /* Dropdown Styling */
 .dropdown {
-  width: 200px;
+  width: 150px;
   padding: 12px 16px;
   margin: 10px 0;
   background-color: #ffffff;
@@ -166,7 +170,7 @@
 
 .formGrid select {
   box-sizing: border-box;
-  width: 100%;
+  width: 90%;
   /* background-color: #2980b9; */
 }
 
@@ -213,7 +217,7 @@
 .cardsContainerTop {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 30px;
+  gap: 20px;
   width: 100%;
   /* max-width: 1400px; */
   margin: 10px auto;
@@ -250,4 +254,114 @@
 .cardContentTop p {
   font-size: 2rem;
   font-weight: bold;
+}
+
+
+
+/* Sidebar */
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100vh;
+  background-color: #1d1f26;
+  color: white;
+  transition: transform 0.3s ease;
+  z-index: 100;
+
+  width: 250px;
+  background-color: #1d1f26;
+  color: white;
+  padding: 30px 20px;
+  box-shadow: 4px 0 8px rgba(0, 0, 0, 0.1);
+}
+
+.sidebarTitle {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: bold;
+  margin-top: 20px;
+  margin-bottom: 40px;
+  color: #f5f5f5;
+}
+
+.sidebar ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.sidebar ul li {
+  margin: 15px 0;
+}
+
+.sidebarLink1 {
+  text-decoration: none;
+  color: #f0f0f0;
+  font-size: 1.1rem;
+  font-weight: 500;
+  display: block;
+  padding: 10px;
+  border-radius: 5px;
+  transition: background 0.3s ease;
+}
+.sidebarLink {
+  text-decoration: none;
+  color: #f0f0f0;
+  font-size: 1.1rem;
+  font-weight: 500;
+  display: block;
+  padding: 10px;
+  border-radius: 5px;
+  transition: background 0.3s ease;
+}
+
+.sidebarLink1:hover {
+  background-color: #bcc0c4;
+  /* color: white; */
+}
+.sidebarLink:hover {
+  background-color: #3498db;
+  color: white;
+}
+
+.closed {
+  transform: translateX(-100%);
+}
+
+/* Toggle button */
+.toggleBtn {
+  position: fixed;
+  top: 10px;
+  left: 210px;
+  /* margin-bottom: 100; */
+  z-index: 200;
+  background: #3498db;
+  color: #fff;
+  border: none;
+  padding: 10px 15px;
+  cursor: pointer;
+  transition: left 0.3s ease;
+  /* border-top-right-radius: 5;
+border-bottom-right-radius: 5; */
+}
+
+.toggleClosed {
+  left: 0px;
+  /* border-top-left-radius: 5;
+border-bottom-left-radius: 5; */
+}
+
+/* Main content */
+.mainContent {
+  margin-left: 270px;
+  width: calc(100% - 300px);
+  transition: margin-left 0.3s ease, width 0.3s ease;
+  padding: 20px;
+}
+
+/* When sidebar closed → FULL WIDTH */
+.expanded {
+  margin-left: 0;
+  padding: 40px;
+  width: 100%;
 }

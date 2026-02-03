@@ -182,7 +182,6 @@ export async function POST(request) {
 
 
 
-
 export async function DELETE(request) {
   try {
     const db = await createConnection();
