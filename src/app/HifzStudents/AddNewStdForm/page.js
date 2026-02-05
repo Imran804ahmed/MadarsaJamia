@@ -251,7 +251,7 @@ export default function EditProfile({ params }) {
           <div style={{ width: '100%' }}>
             <h2 className={styles.sectionTitle}>Student Details</h2>
           </div>
-
+          {/* 
           <img
             src={
               previewImage
@@ -267,7 +267,51 @@ export default function EditProfile({ params }) {
               borderRadius: '10px',
               marginLeft: 10
             }}
-          />
+          /> */}
+          <div style={{ position: 'relative', display: 'inline-block' }}>
+            {/* Profile picture */}
+            <img
+            src={
+              previewImage
+                ? previewImage
+                : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
+            }
+              alt="Preview"
+              style={{
+                width: 120,
+                height: 130,
+                objectFit: 'cover',
+                border: '3px solid #2980b9',
+                borderRadius: '10px',
+                marginLeft: 10
+              }}
+            />
+
+            {/* Hidden file input */}
+            <input
+              type="file"
+              id="fileInput"
+              style={{ display: 'none' }} // Hides the input field
+              onChange={handleChange} // Calls your handleChange function on file selection
+            />
+
+            {/* Edit icon */}
+            <div
+              style={{
+                position: 'absolute',
+                top: 5,
+                right: 5,
+                backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                borderRadius: '50%',
+                padding: '3px',
+                cursor: 'pointer',
+              }}
+              onClick={() => document.getElementById('fileInput').click()} // Triggers the file input
+            >
+              <i className="fa fa-pencil" style={{ color: 'white' }}> ✏️</i> {/* FontAwesome icon */}
+            </div>
+          </div>
+
         </div>
 
         <div className={styles.formGrid}>
@@ -343,10 +387,10 @@ export default function EditProfile({ params }) {
             </select>
           </div>
 
-          <div className={styles.DevInputField}>
+          {/* <div className={styles.DevInputField}>
             <label htmlFor="std_picture" className={styles.InputLabel}>Upload Profile Picture:</label>
             <input type="file" className={styles.InputField} name="std_picture" onChange={handleChange} />
-          </div>
+          </div> */}
         </div>
 
         <h2 className={styles.sectionTitle}>Father Information</h2>

@@ -19,11 +19,7 @@ export default function GenerateReceiptLayout() {
 
 function GenerateReceipt() {
   const router = useRouter();
-  const [student, setStudent] = useState(null);
-  const [isEditing, setIsEditing] = useState(false);
   const searchParams = useSearchParams();
-  const std_Id = searchParams.get('id');
-  const id = std_Id;
 
   const [popupVisible, setPopupVisible] = useState(false);
   const [popupMessage, setPopupMessage] = useState('');
@@ -86,9 +82,6 @@ function GenerateReceipt() {
     const canvas = await html2canvas(element, {
       scale: 2,
       useCORS: true,
-      // scrollY: -window.scrollY,  // Adjust for page scrolling
-      // scrollX: -window.scrollX,  // Adjust for page scrolling
-      // height: element.scrollHeight, // Ensure the full height is captured
     });
 
     // Convert canvas to image and create a download link
@@ -196,18 +189,13 @@ function GenerateReceipt() {
 
   const AmountPurposeArray = {
     madarsa_jamia_ali: [
-      { value: "Flour(Atta) / آٹا", label: "Flour(Atta) / آٹا" },
-      { value: "Hafiz/Student Fee / حافظ فیس", label: "Hafiz/Student Fee / حافظ فیس" },
-      { value: "Nazra/Student Fee / ناظرہ فیس", label: "Nazra/Student Fee / ناظرہ فیس" },
-      { value: "Alim / عالم فنڈ", label: "Alim / عالم فنڈ" },
       { value: "Food / راشن", label: "Food / راشن" },
-      { value: "Fitrah/Fidyah فطرہ/فدیہ", label: "Fitrah/Fidyah فطرہ/فدیہ" },
-      { value: "Furniture/Desk فرنیچر", label: "Furniture/Desk فرنیچر" },
-      { value: "Jamia Ali مدرسی اخراجات", label: "Jamia Ali مدرسی اخراجات" },
+      { value: "Student Fund / طلبہ فنڈ", label: "Student Fund / طلبہ فنڈ" },
+      { value: "Fitrah/Fidyah - فطرہ/فدیہ", label: "Fitrah/Fidyah - فطرہ/فدیہ" },
+      { value: "Jamia Ali / مدرسہ اخراجات", label: "Jamia Ali / مدرسہ اخراجات" },
       { value: "Salaries / تنخواہیں", label: "Salaries / تنخواہیں" },
       { value: "Sadqa Bakra /بکرا صدقہ", label: "Sadqa Bakra /بکرا صدقہ" },
-      { value: "Qurbani/khalin قربانی کی کھالیں", label: "Qurbani/khalin قربانی کی کھالیں" },
-      { value: "Others/Adjust.  متفرق", label: "Others/Adjust.  متفرق" },
+      { value: "Qurbani khalin / قربانی کی کھالیں", label: "Qurbani khalin / قربانی کی کھالیں" },
       { value: "Takmeel Bukari / تکمیل بخآری شریف", label: "Takmeel Bukari / تکمیل بخآری شریف" },
       { value: "Col Box / چندہ باکس", label: "Col Box / چندہ باکس" },
       { value: "Aitakaf / عطیہ برائے معتکفین", label: "Aitakaf / عطیہ برائے معتکفین" },
@@ -221,35 +209,50 @@ function GenerateReceipt() {
       { value: "Iron-rod / سریا", label: "Iron-rod / سریا" },
       { value: "Water Profing / واٹر پروفنگ-ڈامر", label: "Water Profing / واٹر پروفنگ-ڈامر" },
       { value: "Salaries / تنخواہیں", label: "Salaries / تنخواہیں" },
+      { value: "Complex Expenses / کمپلیکس", label: "Complex Expenses / کمپلیکس" },
     ],
     fikreakhirat_welfare: [
-      { value: "Flour(Atta) / آٹا", label: "Flour(Atta) / آٹا" },
       { value: "Food / راشن", label: "Food / راشن" },
       { value: "Salaries / تنخواہیں", label: "Salaries / تنخواہیں" },
-      { value: "Fitrah/Fidyah فطرہ/فدیہ", label: "Fitrah/Fidyah فطرہ/فدیہ" },
-      { value: "Furniture(Desk) / فرنیچر", label: "Furniture(Desk) / فرنیچر" },
-      { value: "yatim kf/zk یتیم کفالت", label: "yatim kf/zk یتیم کفالت" },
-      { value: "winter relief سردیوں کا سامان", label: "winter relief سردیوں کا سامان" },
+      { value: "Fitrah/Fidyah - فطرہ/فدیہ", label: "Fitrah/Fidyah - فطرہ/فدیہ" },
+      { value: "Yatim kf/zk یتیم کفالت", label: "Yatim kf/zk یتیم کفالت" },
+      { value: "Winter Relief / سردیوں کا سامان", label: "Winter Relief / سردیوں کا سامان" },
       { value: "1 time food / ایک وقت کا کھانا", label: "1 time food / ایک وقت کا کھانا" },
-      { value: "makatib / مکتب", label: "makatib / مکتب" },
-      { value: "ghazzah/Fls غزہ / فلسطین", label: "ghazzah/Fls غزہ / فلسطین" },
-      { value: "rozgar روزگار", label: "rozgar روزگار" },
-      { value: "others متفرق", label: "others متفرق" },
-      { value: "for weddings شادی فنڈ", label: "for weddings شادی فنڈ" },
-      { value: "Fridge/Chairs ریفریجریٹر/کرسیاں", label: "Fridge/Chairs ریفریجریٹر/کرسیاں" },
+      { value: "Makatib / مکتب", label: "Makatib / مکتب" },
+      { value: "Ghazzah/Fls غزہ / فلسطین", label: "Ghazzah/Fls غزہ / فلسطین" },
+      { value: "Rozgar / روزگار", label: "Rozgar / روزگار" },
+      { value: "For Weddings / شادی فنڈ", label: "For Weddings / شادی فنڈ" },
       { value: "Col Box / چندہ باکس", label: "Col Box / چندہ باکس" },
       { value: "Aitakaf / عطیہ برائے معتکفین", label: "Aitakaf / عطیہ برائے معتکفین" },
+      { value: "Welfare Expenses / ویلفیر اخراجات", label: "Welfare Expenses / ویلفیر اخراجات" },
     ]
   };
 
-  const payTermArray = [
-    { value: "Zakat / زکوۃ", label: "Zakat / زکوۃ" },
-    { value: "Sadqah / صدقہ", label: "Sadqah / صدقہ" },
-    { value: "Nafli-Sadqah / نفلی صدقہ", label: "Nafli-Sadqah / نفلی صدقہ" },
-    { value: "Hadiya / ہدیہ", label: "Hadiya / ہدیہ" },
-    { value: "Fitrah / فطرہ", label: "Fitrah / فطرہ" },
-    { value: "Donation / عطیہ", label: "Donation / عطیہ" },
-  ];
+  const payTermArray = {
+    complex_jamia_ali: [
+      { value: "Nafli-Sadqah / نفلی صدقہ", label: "Nafli-Sadqah / نفلی صدقہ" },
+      // { value: "Donation / عطیہ", label: "Donation / عطیہ" },
+      // { value: "Sadqah / صدقہ", label: "Sadqah / صدقہ" }
+    ],
+    madarsa_jamia_ali: [
+      { value: "Zakat / زکوۃ", label: "Zakat / زکوۃ" },
+      { value: "Sadqah / صدقہ", label: "Sadqah / صدقہ" },
+      // { value: "Nafli-Sadqah / نفلی صدقہ", label: "Nafli-Sadqah / نفلی صدقہ" },
+      // { value: "Hadiya / ہدیہ", label: "Hadiya / ہدیہ" },
+      // { value: "Fitrah / فطرہ", label: "Fitrah / فطرہ" },
+      // { value: "Donation / عطیہ", label: "Donation / عطیہ" }
+    ],
+    fikreakhirat_welfare: [
+      { value: "Zakat / زکوۃ", label: "Zakat / زکوۃ" },
+      { value: "Sadqah / صدقہ", label: "Sadqah / صدقہ" },
+      // { value: "Nafli-Sadqah / نفلی صدقہ", label: "Nafli-Sadqah / نفلی صدقہ" },
+      // { value: "Hadiya / ہدیہ", label: "Hadiya / ہدیہ" },
+      // { value: "Fitrah / فطرہ", label: "Fitrah / فطرہ" },
+      // { value: "Donation / عطیہ", label: "Donation / عطیہ" }
+    ],
+  };
+
+
   const slips = [
     { value: 'Complex Jamia Ali', label: 'Complex Jamia Ali', slipColor: '3px solid #134b9e', slipPicture: 'complex_jamia_ali', slipReceipt: '1672', slipBook: '30' },
     { value: 'Madarsa Jamia Ali', label: 'Madarsa Jamia Ali', slipColor: '3px solid #11790a', slipPicture: 'madarsa_jamia_ali', slipReceipt: '2072', slipBook: '23' },
@@ -274,11 +277,6 @@ function GenerateReceipt() {
   useEffect(() => {
     // If Pay_Mode is 'OUT', reset receipt_no and book_no, otherwise fetch data
     if (formData.Pay_Mode === 'OUT') {
-      // setFormData((prevFormData) => ({
-      //   ...prevFormData,
-      //   receipt_no: 'Internal',
-      //   book_no: 'Internal',
-      // }));
       fetchData(formData.slip_method, formData.Pay_Mode);
     } else if (formData.Pay_Mode !== 'OUT' && selectedPayMode) {
       fetchData(formData.slip_method, formData.Pay_Mode);
@@ -502,17 +500,7 @@ function GenerateReceipt() {
               />
             </div>
 
-            {/* <div className={styles.DevInputField}>
-              <label htmlFor="amount_purpose" className={styles.InputLabel}>Amount Purpose:</label>
-              <input
-                type="text"
-                className={styles.InputField}
-                placeholder="Amount Purpose"
-                name="amount_purpose"
-                value={formData.amount_purpose}
-                onChange={handleChange}
-              />
-            </div> */}
+
 
             <div className={styles.DevInputField}>
               <label htmlFor="amount_purpose" className={styles.InputLabel}>Amount Purpose:</label>
@@ -540,30 +528,14 @@ function GenerateReceipt() {
                 onChange={handleChange}
               >
                 <option value=" ">Select</option>
-                {payTermArray.map((payTermArray) => (
-                  <option key={payTermArray.value} value={payTermArray.value}>
-                    {payTermArray.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* <div className={styles.DevInputField}>
-              <label htmlFor="amount_term" className={styles.InputLabel}>Payment Term:</label>
-              <select
-                className={styles.InputField}
-                name="amount_term"
-                value={formData.amount_term}
-                onChange={handleChange}
-              >
-                <option value=" ">Select</option>
                 {payTermArray[slip_picture].map((term) => (
                   <option key={term.value} value={term.value}>
                     {term.label}
                   </option>
                 ))}
               </select>
-            </div> */}
+            </div>
+
 
 
             <div className={styles.DevInputField}>
@@ -576,8 +548,6 @@ function GenerateReceipt() {
                 <option value=" ">Select</option>
                 <option value="FK Faysal Account (1482)">Faysal Account (1482)</option>
                 <option value="Meezan Account (4157)">Meezan Account (4157)</option>
-                <option value="Ub Faysal Account">Ub Faysal Account</option>
-                <option value="Ab Faysal Account">Ab Faysal Account</option>
                 <option value="Cash">Cash</option>
                 <option value="Cheque">Cheque</option>
               </select>
@@ -594,21 +564,11 @@ function GenerateReceipt() {
                 <option value=" ">Select</option>
                 <option value="Aqeel Ahmed">Aqeel Ahmed</option>
                 <option value="Manzoor Ahmed">Manzoor Ahmed</option>
-                <option value="Ubaid Ur Rehman">Ubaid Ur Rehman</option>
+                <option value="Imran Ahmed">Imran Ahmed</option>
+
+                {/* <option value="Ubaid Ur Rehman">Ubaid Ur Rehman</option> */}
               </select>
             </div>
-
-            {/* <div className={styles.DevInputField}>
-              <label htmlFor="Feedback" className={styles.InputLabel}>Feedback</label>
-              <input
-                type="text"
-                className={styles.InputField}
-                placeholder="Feedback"
-                name="Feedback"
-                value={formData.Feedback}
-                onChange={handleChange}
-              />
-            </div> */}
 
             <div className={styles.DevInputField}>
               <label htmlFor="Feedback" className={styles.InputLabel}>Feedback:</label>
@@ -669,31 +629,16 @@ function GenerateReceipt() {
             ...containerStyle,
             backgroundImage: `url(/portal/${slip_picture}.jpg)`,
             backgroundRepeat: 'no-repeat',
-            // backgroundSize: 'cover',
             backgroundSize: '100%',
-            // width: '80%',
-            // height:'400px',
-            // height: '550px',
-            // margin:'30px',
-            // padding: '45mm 10mm 5mm 10mm',
             padding: '13% 3% 1% 3%',
 
           }}>
 
             <div style={{
               width: formData.slip_method == 'Complex Jamia Ali' ? '80%' : '100%'
-              // backgroundPosition: 'center',
-              // border: borderColor,
-              // backgroundColor: 'red',
-              // width: '100%', // Set width explicitly
             }}>
 
-              <div style={{
-                // backgroundColor: 'yellow',
-                // margin: '150px 10px 0px 10px',
-                // width: formData.slip_method == 'complex_jamia_ali' ? '80%' : '100%'
-
-              }}>
+              <div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-around' }}>
 
@@ -863,14 +808,10 @@ const btnStyle = {
 const CommanTextHeading = {
   fontSize: '18px',
   fontFamily: 'lora',
-  // fontWeight: 'bold'
 };
 const CommanTextHeadingUrdu = {
   fontSize: '20px',
-  // fontFamily: 'Jameel',
-  // fontFamily: 'Faiz',
   fontFamily: 'Jameel Noori Nastaleeq Kasheeda',
-  // fontWeight: 'bold'
 };
 const CommanText = {
   fontSize: '16px',

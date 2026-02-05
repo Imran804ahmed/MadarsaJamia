@@ -89,18 +89,13 @@ export default function Finances() {
 
     const AmountPurposeArray = {
         'Madarsa Jamia Ali': [
-            { value: "Flour(Atta) / آٹا", label: "Flour(Atta) / آٹا" },
-            { value: "Hafiz/Student Fee / حافظ فیس", label: "Hafiz/Student Fee / حافظ فیس" },
-            { value: "Nazra/Student Fee / ناظرہ فیس", label: "Nazra/Student Fee / ناظرہ فیس" },
-            { value: "Alim / عالم فنڈ", label: "Alim / عالم فنڈ" },
             { value: "Food / راشن", label: "Food / راشن" },
-            { value: "Fitrah/Fidyah فطرہ/فدیہ", label: "Fitrah/Fidyah فطرہ/فدیہ" },
-            { value: "Furniture/Desk فرنیچر", label: "Furniture/Desk فرنیچر" },
-            { value: "Jamia Ali مدرسی اخراجات", label: "Jamia Ali مدرسی اخراجات" },
+            { value: "Student Fund / طلبہ فنڈ", label: "Student Fund / طلبہ فنڈ" },
+            { value: "Fitrah/Fidyah - فطرہ/فدیہ", label: "Fitrah/Fidyah - فطرہ/فدیہ" },
+            { value: "Jamia Ali / مدرسہ اخراجات", label: "Jamia Ali / مدرسہ اخراجات" },
             { value: "Salaries / تنخواہیں", label: "Salaries / تنخواہیں" },
             { value: "Sadqa Bakra /بکرا صدقہ", label: "Sadqa Bakra /بکرا صدقہ" },
-            { value: "Qurbani/khalin قربانی کی کھالیں", label: "Qurbani/khalin قربانی کی کھالیں" },
-            { value: "Others/Adjust.  متفرق", label: "Others/Adjust.  متفرق" },
+            { value: "Qurbani khalin / قربانی کی کھالیں", label: "Qurbani khalin / قربانی کی کھالیں" },
             { value: "Takmeel Bukari / تکمیل بخآری شریف", label: "Takmeel Bukari / تکمیل بخآری شریف" },
             { value: "Col Box / چندہ باکس", label: "Col Box / چندہ باکس" },
             { value: "Aitakaf / عطیہ برائے معتکفین", label: "Aitakaf / عطیہ برائے معتکفین" },
@@ -114,25 +109,47 @@ export default function Finances() {
             { value: "Iron-rod / سریا", label: "Iron-rod / سریا" },
             { value: "Water Profing / واٹر پروفنگ-ڈامر", label: "Water Profing / واٹر پروفنگ-ڈامر" },
             { value: "Salaries / تنخواہیں", label: "Salaries / تنخواہیں" },
+            { value: "Complex Expenses / کمپلیکس", label: "Complex Expenses / کمپلیکس" },
         ],
         'Fikreakhirat Welfare': [
-            { value: "Flour(Atta) / آٹا", label: "Flour(Atta) / آٹا" },
             { value: "Food / راشن", label: "Food / راشن" },
             { value: "Salaries / تنخواہیں", label: "Salaries / تنخواہیں" },
-            { value: "Fitrah/Fidyah فطرہ/فدیہ", label: "Fitrah/Fidyah فطرہ/فدیہ" },
-            { value: "Furniture(Desk) / فرنیچر", label: "Furniture(Desk) / فرنیچر" },
-            { value: "yatim kf/zk یتیم کفالت", label: "yatim kf/zk یتیم کفالت" },
-            { value: "winter relief سردیوں کا سامان", label: "winter relief سردیوں کا سامان" },
+            { value: "Fitrah/Fidyah - فطرہ/فدیہ", label: "Fitrah/Fidyah - فطرہ/فدیہ" },
+            { value: "Yatim kf/zk یتیم کفالت", label: "Yatim kf/zk یتیم کفالت" },
+            { value: "Winter Relief / سردیوں کا سامان", label: "Winter Relief / سردیوں کا سامان" },
             { value: "1 time food / ایک وقت کا کھانا", label: "1 time food / ایک وقت کا کھانا" },
-            { value: "makatib / مکتب", label: "makatib / مکتب" },
-            { value: "ghazzah/Fls غزہ / فلسطین", label: "ghazzah/Fls غزہ / فلسطین" },
-            { value: "rozgar روزگار", label: "rozgar روزگار" },
-            { value: "others متفرق", label: "others متفرق" },
-            { value: "for weddings شادی فنڈ", label: "for weddings شادی فنڈ" },
-            { value: "Fridge/Chairs ریفریجریٹر/کرسیاں", label: "Fridge/Chairs ریفریجریٹر/کرسیاں" },
+            { value: "Makatib / مکتب", label: "Makatib / مکتب" },
+            { value: "Ghazzah/Fls غزہ / فلسطین", label: "Ghazzah/Fls غزہ / فلسطین" },
+            { value: "Rozgar / روزگار", label: "Rozgar / روزگار" },
+            { value: "For Weddings / شادی فنڈ", label: "For Weddings / شادی فنڈ" },
             { value: "Col Box / چندہ باکس", label: "Col Box / چندہ باکس" },
             { value: "Aitakaf / عطیہ برائے معتکفین", label: "Aitakaf / عطیہ برائے معتکفین" },
+            { value: "Welfare Expenses / ویلفیر اخراجات", label: "Welfare Expenses / ویلفیر اخراجات" },
         ]
+    };
+
+    const payTermArray = {
+        'Complex Jamia Ali': [
+            { value: "Nafli-Sadqah / نفلی صدقہ", label: "Nafli-Sadqah / نفلی صدقہ" },
+            // { value: "Donation / عطیہ", label: "Donation / عطیہ" },
+            // { value: "Sadqah / صدقہ", label: "Sadqah / صدقہ" }
+        ],
+        'Madarsa Jamia Ali': [
+            { value: "Zakat / زکوۃ", label: "Zakat / زکوۃ" },
+            { value: "Sadqah / صدقہ", label: "Sadqah / صدقہ" },
+            // { value: "Nafli-Sadqah / نفلی صدقہ", label: "Nafli-Sadqah / نفلی صدقہ" },
+            // { value: "Hadiya / ہدیہ", label: "Hadiya / ہدیہ" },
+            // { value: "Fitrah / فطرہ", label: "Fitrah / فطرہ" },
+            // { value: "Donation / عطیہ", label: "Donation / عطیہ" }
+        ],
+        'Fikreakhirat Welfare': [
+            { value: "Zakat / زکوۃ", label: "Zakat / زکوۃ" },
+            { value: "Sadqah / صدقہ", label: "Sadqah / صدقہ" },
+            // { value: "Nafli-Sadqah / نفلی صدقہ", label: "Nafli-Sadqah / نفلی صدقہ" },
+            // { value: "Hadiya / ہدیہ", label: "Hadiya / ہدیہ" },
+            // { value: "Fitrah / فطرہ", label: "Fitrah / فطرہ" },
+            // { value: "Donation / عطیہ", label: "Donation / عطیہ" }
+        ],
     };
 
     useEffect(() => {
@@ -1217,12 +1234,11 @@ export default function Finances() {
                             onChange={handlePayTermChange}
                         >
                             <option value="">Select Pay Term</option>
-                            <option value="Zakat / زکوۃ">Zakat / زکوۃ</option>
-                            <option value="Sadqah / صدقہ">Sadqah / صدقہ</option>
-                            <option value="Nafli-Sadqah / نفلی صدقہ">Nafli-Sadqah / نفلی صدقہ</option>
-                            <option value="Hadiya / ہدیہ">Hadiya / ہدیہ</option>
-                            <option value="Fitrah / فطرہ">Fitrah / فطرہ</option>
-                            <option value="Donation / عطیہ">Donation / عطیہ</option>
+                            {selectedDept && payTermArray[selectedDept].map((term) => (
+                                <option key={term.value} value={term.value}>
+                                    {term.label}
+                                </option>
+                            ))}
                         </select>
 
                         <select
@@ -1246,8 +1262,6 @@ export default function Finances() {
                             <option value="">Select Bank</option>
                             <option value="FK Faysal Account (1482)">Faysal Account (1482)</option>
                             <option value="Meezan Account (4157)">Meezan Account (4157)</option>
-                            <option value="Ub Faysal Account">Ub Faysal Account</option>
-                            <option value="Ab Faysal Account">Ab Faysal Account</option>
                             <option value="Cash">Cash</option>
                             <option value="Cheque">Cheque</option>
                         </select>

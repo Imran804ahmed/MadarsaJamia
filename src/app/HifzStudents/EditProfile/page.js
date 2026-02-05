@@ -7,7 +7,9 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react'
 import imageCompression from 'browser-image-compression'; // Import the library
 import SessionGuard from '../../components/SessionGuard';
+import CustomDropdown from '../../components/CustomDropdown';
 import { ShowHifzPageTo } from '../../utils/constants';
+
 
 
 export default function EditProfileLayout() {
@@ -140,51 +142,39 @@ function EditProfile() {
   const handleChange = async (e) => {
     const { name, value, type, files } = e.target;
 
-    // 🔹 Non-file fields
+    // 🔹 Non-file fields (for Surah dropdown)
     if (type !== "file") {
       setFormData(prev => ({ ...prev, [name]: value }));
       return;
     }
 
-    // 🔹 File fields
-    // If user cancels dialog or clears input
+    // 🔹 File fields (your existing code for handling file inputs)
     if (!files || files.length === 0) {
       console.log("User cancelled file selection or cleared the file input");
-      setPreviewImage(null)
-      console.log("formData.std_picture1---->", formData.std_picture)
-      formData.std_picture = prevImg
-      console.log("formData.std_picture2---->", formData.std_picture)
+      setPreviewImage(null);
+      formData.std_picture = prevImg;
       return;
     }
 
     const file = files[0];
 
-    // Extra safety
+    // Extra safety for files
     if (!file) {
       console.log("No file selected");
       return;
     }
 
-    // Extra safety: block anything that isn't an image (covers drag/drop or spoofed extensions)
     if (!file.type || !file.type.startsWith("image/")) {
       alert("Only image files are allowed.");
-      e.target.value = ""; // clear invalid selection
+      e.target.value = "";
       return;
     }
 
-    console.log("URL.createObjectURL(file)--->", URL.createObjectURL(file));
     setPreviewImage(URL.createObjectURL(file));
 
-    // Optional: allow-list specific types (tighten if needed)
     const allowed = new Set([
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-      "image/gif",
-      "image/heic",
-      "image/heif",
-      "image/bmp",
-      "image/svg+xml" // remove if you don't want SVGs
+      "image/jpeg", "image/png", "image/webp", "image/gif", "image/heic",
+      "image/heif", "image/bmp", "image/svg+xml"
     ]);
     if (!allowed.has(file.type)) {
       alert("This image format is not supported.");
@@ -193,29 +183,19 @@ function EditProfile() {
     }
 
     console.log("Original size:", (file.size / 1024 / 1024).toFixed(2), "MB");
-    console.log("Original type:", file.type);
 
     try {
-      // Optional pre-check: skip compression for tiny files (<300KB)
       const shouldCompress = file.size > 300 * 1024;
-
       const options = {
-        maxSizeMB: 1,               // target size
-        maxWidthOrHeight: 1024,     // target dimensions
+        maxSizeMB: 1,
+        maxWidthOrHeight: 1024,
         useWebWorker: true,
       };
 
-      const processed = shouldCompress
-        ? await imageCompression(file, options)
-        : file;
+      const processed = shouldCompress ? await imageCompression(file, options) : file;
 
-      console.log(
-        "Final size:",
-        (processed.size / 1024 / 1024).toFixed(2),
-        "MB"
-      );
+      console.log("Final size:", (processed.size / 1024 / 1024).toFixed(2), "MB");
 
-      // Keep original extension; generate unique name
       const ext = file.name.split(".").pop() || "jpg";
       const fileName = `${Date.now()}.${ext}`;
       const finalFile = new File([processed], fileName, { type: processed.type });
@@ -227,6 +207,7 @@ function EditProfile() {
       e.target.value = "";
     }
   };
+
 
 
 
@@ -284,124 +265,239 @@ function EditProfile() {
     }
   };
 
+  // const surahNames = [
+  //   "Al-Fatihah",
+  //   "Al-Baqarah",
+  //   "Al-Imran",
+  //   "An-Nisa",
+  //   "Al-Ma'idah",
+  //   "Al-An'am",
+  //   "Al-A'raf",
+  //   "Al-Anfal",
+  //   "At-Tawbah",
+  //   "Yunus",
+  //   "Hud",
+  //   "Yusuf",
+  //   "Ar-Ra'd",
+  //   "Ibrahim",
+  //   "Al-Hijr",
+  //   "An-Nahl",
+  //   "Al-Isra",
+  //   "Al-Kahf",
+  //   "Maryam",
+  //   "Taha",
+  //   "Al-Anbya",
+  //   "Al-Hajj",
+  //   "Al-Mu'minun",
+  //   "An-Nur",
+  //   "Al-Furqan",
+  //   "Ash-Shu'ara",
+  //   "An-Naml",
+  //   "Al-Qasas",
+  //   "Al-'Ankabut",
+  //   "Ar-Rum",
+  //   "Luqman",
+  //   "As-Sajdah",
+  //   "Al-Ahzab",
+  //   "Saba",
+  //   "Fatir",
+  //   "Ya-Sin",
+  //   "As-Saffat",
+  //   "Sad",
+  //   "Az-Zumar",
+  //   "Ghafir",
+  //   "Fussilat",
+  //   "Ash-Shuraa",
+  //   "Az-Zukhruf",
+  //   "Ad-Dukhan",
+  //   "Al-Jathiyah",
+  //   "Al-Ahqaf",
+  //   "Muhammad",
+  //   "Al-Fath",
+  //   "Al-Hujurat",
+  //   "Qaf",
+  //   "Adh-Dhariyat",
+  //   "At-Tur",
+  //   "An-Najm",
+  //   "Al-Qamar",
+  //   "Ar-Rahman",
+  //   "Al-Waqi'ah",
+  //   "Al-Hadid",
+  //   "Al-Mujadila",
+  //   "Al-Hashr",
+  //   "Al-Mumtahanah",
+  //   "As-Saf",
+  //   "Al-Jumu'ah",
+  //   "Al-Munafiqun",
+  //   "At-Taghabun",
+  //   "At-Talaq",
+  //   "At-Tahrim",
+  //   "Al-Mulk",
+  //   "Al-Qalam",
+  //   "Al-Haqqah",
+  //   "Al-Ma'arij",
+  //   "Nuh",
+  //   "Al-Jinn",
+  //   "Al-Muzzammil",
+  //   "Al-Muddaththir",
+  //   "Al-Qiyamah",
+  //   "Al-Insan",
+  //   "Al-Mursalat",
+  //   "An-Naba",
+  //   "An-Nazi'at",
+  //   "'Abasa",
+  //   "At-Takwir",
+  //   "Al-Infitar",
+  //   "Al-Mutaffifin",
+  //   "Al-Inshiqaq",
+  //   "Al-Buruj",
+  //   "At-Tariq",
+  //   "Al-A'la",
+  //   "Al-Ghashiyah",
+  //   "Al-Fajr",
+  //   "Al-Balad",
+  //   "Ash-Shams",
+  //   "Al-Layl",
+  //   "Ad-Duhaa",
+  //   "Ash-Sharh",
+  //   "At-Tin",
+  //   "Al-'Alaq",
+  //   "Al-Qadr",
+  //   "Al-Bayyinah",
+  //   "Az-Zalzalah",
+  //   "Al-'Adiyat",
+  //   "Al-Qari'ah",
+  //   "At-Takathur",
+  //   "Al-'Asr",
+  //   "Al-Humazah",
+  //   "Al-Fil",
+  //   "Quraysh",
+  //   "Al-Ma'un",
+  //   "Al-Kawthar",
+  //   "Al-Kafirun",
+  //   "An-Nasr",
+  //   "Al-Masad",
+  //   "Al-Ikhlas",
+  //   "Al-Falaq",
+  //   "An-Nas"
+  // ];
+
   const surahNames = [
-    "Al-Fatihah",
-    "Al-Baqarah",
-    "Al-Imran",
-    "An-Nisa",
-    "Al-Ma'idah",
-    "Al-An'am",
-    "Al-A'raf",
-    "Al-Anfal",
-    "At-Tawbah",
-    "Yunus",
-    "Hud",
-    "Yusuf",
-    "Ar-Ra'd",
-    "Ibrahim",
-    "Al-Hijr",
-    "An-Nahl",
-    "Al-Isra",
-    "Al-Kahf",
-    "Maryam",
-    "Taha",
-    "Al-Anbya",
-    "Al-Hajj",
-    "Al-Mu'minun",
-    "An-Nur",
-    "Al-Furqan",
-    "Ash-Shu'ara",
-    "An-Naml",
-    "Al-Qasas",
-    "Al-'Ankabut",
-    "Ar-Rum",
-    "Luqman",
-    "As-Sajdah",
-    "Al-Ahzab",
-    "Saba",
-    "Fatir",
-    "Ya-Sin",
-    "As-Saffat",
-    "Sad",
-    "Az-Zumar",
-    "Ghafir",
-    "Fussilat",
-    "Ash-Shuraa",
-    "Az-Zukhruf",
-    "Ad-Dukhan",
-    "Al-Jathiyah",
-    "Al-Ahqaf",
-    "Muhammad",
-    "Al-Fath",
-    "Al-Hujurat",
-    "Qaf",
-    "Adh-Dhariyat",
-    "At-Tur",
-    "An-Najm",
-    "Al-Qamar",
-    "Ar-Rahman",
-    "Al-Waqi'ah",
-    "Al-Hadid",
-    "Al-Mujadila",
-    "Al-Hashr",
-    "Al-Mumtahanah",
-    "As-Saf",
-    "Al-Jumu'ah",
-    "Al-Munafiqun",
-    "At-Taghabun",
-    "At-Talaq",
-    "At-Tahrim",
-    "Al-Mulk",
-    "Al-Qalam",
-    "Al-Haqqah",
-    "Al-Ma'arij",
-    "Nuh",
-    "Al-Jinn",
-    "Al-Muzzammil",
-    "Al-Muddaththir",
-    "Al-Qiyamah",
-    "Al-Insan",
-    "Al-Mursalat",
-    "An-Naba",
-    "An-Nazi'at",
-    "'Abasa",
-    "At-Takwir",
-    "Al-Infitar",
-    "Al-Mutaffifin",
-    "Al-Inshiqaq",
-    "Al-Buruj",
-    "At-Tariq",
-    "Al-A'la",
-    "Al-Ghashiyah",
-    "Al-Fajr",
-    "Al-Balad",
-    "Ash-Shams",
-    "Al-Layl",
-    "Ad-Duhaa",
-    "Ash-Sharh",
-    "At-Tin",
-    "Al-'Alaq",
-    "Al-Qadr",
-    "Al-Bayyinah",
-    "Az-Zalzalah",
-    "Al-'Adiyat",
-    "Al-Qari'ah",
-    "At-Takathur",
-    "Al-'Asr",
-    "Al-Humazah",
-    "Al-Fil",
-    "Quraysh",
-    "Al-Ma'un",
-    "Al-Kawthar",
-    "Al-Kafirun",
-    "An-Nasr",
-    "Al-Masad",
-    "Al-Ikhlas",
-    "Al-Falaq",
-    "An-Nas"
+    { name: "Al-Fatihah", ayat: 7 },
+    { name: "Al-Baqarah", ayat: 286 },
+    { name: "Al-Imran", ayat: 200 },
+    { name: "An-Nisa", ayat: 176 },
+    { name: "Al-Ma'idah", ayat: 120 },
+    { name: "Al-An'am", ayat: 165 },
+    { name: "Al-A'raf", ayat: 206 },
+    { name: "Al-Anfal", ayat: 75 },
+    { name: "At-Tawbah", ayat: 129 },
+    { name: "Yunus", ayat: 109 },
+    { name: "Hud", ayat: 123 },
+    { name: "Yusuf", ayat: 111 },
+    { name: "Ar-Ra'd", ayat: 43 },
+    { name: "Ibrahim", ayat: 52 },
+    { name: "Al-Hijr", ayat: 99 },
+    { name: "An-Nahl", ayat: 128 },
+    { name: "Al-Isra", ayat: 111 },
+    { name: "Al-Kahf", ayat: 110 },
+    { name: "Maryam", ayat: 98 },
+    { name: "Taha", ayat: 135 },
+    { name: "Al-Anbya", ayat: 112 },
+    { name: "Al-Hajj", ayat: 78 },
+    { name: "Al-Mu'minun", ayat: 118 },
+    { name: "An-Nur", ayat: 64 },
+    { name: "Al-Furqan", ayat: 77 },
+    { name: "Ash-Shu'ara", ayat: 227 },
+    { name: "An-Naml", ayat: 93 },
+    { name: "Al-Qasas", ayat: 88 },
+    { name: "Al-'Ankabut", ayat: 69 },
+    { name: "Ar-Rum", ayat: 60 },
+    { name: "Luqman", ayat: 34 },
+    { name: "As-Sajdah", ayat: 30 },
+    { name: "Al-Ahzab", ayat: 73 },
+    { name: "Saba", ayat: 54 },
+    { name: "Fatir", ayat: 45 },
+    { name: "Ya-Sin", ayat: 83 },
+    { name: "As-Saffat", ayat: 182 },
+    { name: "Sad", ayat: 88 },
+    { name: "Az-Zumar", ayat: 75 },
+    { name: "Ghafir", ayat: 85 },
+    { name: "Fussilat", ayat: 54 },
+    { name: "Ash-Shuraa", ayat: 53 },
+    { name: "Az-Zukhruf", ayat: 89 },
+    { name: "Ad-Dukhan", ayat: 59 },
+    { name: "Al-Jathiyah", ayat: 37 },
+    { name: "Al-Ahqaf", ayat: 35 },
+    { name: "Muhammad", ayat: 38 },
+    { name: "Al-Fath", ayat: 29 },
+    { name: "Al-Hujurat", ayat: 18 },
+    { name: "Qaf", ayat: 45 },
+    { name: "Adh-Dhariyat", ayat: 60 },
+    { name: "At-Tur", ayat: 49 },
+    { name: "An-Najm", ayat: 62 },
+    { name: "Al-Qamar", ayat: 55 },
+    { name: "Ar-Rahman", ayat: 78 },
+    { name: "Al-Waqi'ah", ayat: 96 },
+    { name: "Al-Hadid", ayat: 29 },
+    { name: "Al-Mujadila", ayat: 22 },
+    { name: "Al-Hashr", ayat: 24 },
+    { name: "Al-Mumtahanah", ayat: 13 },
+    { name: "As-Saf", ayat: 14 },
+    { name: "Al-Jumu'ah", ayat: 11 },
+    { name: "Al-Munafiqun", ayat: 11 },
+    { name: "At-Taghabun", ayat: 18 },
+    { name: "At-Talaq", ayat: 12 },
+    { name: "At-Tahrim", ayat: 12 },
+    { name: "Al-Mulk", ayat: 30 },
+    { name: "Al-Qalam", ayat: 52 },
+    { name: "Al-Haqqah", ayat: 52 },
+    { name: "Al-Ma'arij", ayat: 44 },
+    { name: "Nuh", ayat: 28 },
+    { name: "Al-Jinn", ayat: 28 },
+    { name: "Al-Muzzammil", ayat: 20 },
+    { name: "Al-Muddaththir", ayat: 56 },
+    { name: "Al-Qiyamah", ayat: 40 },
+    { name: "Al-Insan", ayat: 31 },
+    { name: "Al-Mursalat", ayat: 50 },
+    { name: "An-Naba", ayat: 40 },
+    { name: "An-Nazi'at", ayat: 46 },
+    { name: "'Abasa", ayat: 42 },
+    { name: "At-Takwir", ayat: 29 },
+    { name: "Al-Infitar", ayat: 19 },
+    { name: "Al-Mutaffifin", ayat: 36 },
+    { name: "Al-Inshiqaq", ayat: 25 },
+    { name: "Al-Buruj", ayat: 22 },
+    { name: "At-Tariq", ayat: 17 },
+    { name: "Al-A'la", ayat: 19 },
+    { name: "Al-Ghashiyah", ayat: 26 },
+    { name: "Al-Fajr", ayat: 30 },
+    { name: "Al-Balad", ayat: 20 },
+    { name: "Ash-Shams", ayat: 15 },
+    { name: "Al-Layl", ayat: 21 },
+    { name: "Ad-Duhaa", ayat: 11 },
+    { name: "Ash-Sharh", ayat: 8 },
+    { name: "At-Tin", ayat: 8 },
+    { name: "Al-'Alaq", ayat: 19 },
+    { name: "Al-Qadr", ayat: 5 },
+    { name: "Al-Bayyinah", ayat: 8 },
+    { name: "Az-Zalzalah", ayat: 8 },
+    { name: "Al-'Adiyat", ayat: 11 },
+    { name: "Al-Qari'ah", ayat: 11 },
+    { name: "At-Takathur", ayat: 8 },
+    { name: "Al-'Asr", ayat: 3 },
+    { name: "Al-Humazah", ayat: 9 },
+    { name: "Al-Fil", ayat: 5 },
+    { name: "Quraysh", ayat: 4 },
+    { name: "Al-Ma'un", ayat: 7 },
+    { name: "Al-Kawthar", ayat: 3 },
+    { name: "Al-Kafirun", ayat: 6 },
+    { name: "An-Nasr", ayat: 3 },
+    { name: "Al-Masad", ayat: 5 },
+    { name: "Al-Ikhlas", ayat: 4 },
+    { name: "Al-Falaq", ayat: 5 },
+    { name: "An-Nas", ayat: 6 }
   ];
-
-
 
   return (
     <SessionGuard
@@ -430,25 +526,53 @@ function EditProfile() {
               <h2 className={styles.sectionTitle}>Student Personal Details</h2>
             </div>
 
-            {/* Profile picture */}
-            <img
-              src={
-                previewImage
-                  ? previewImage
-                  : formData.stdpicture
-                    ? `/portal${formData.stdpicture}`
-                    : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
-              }
-              alt="Preview"
-              style={{
-                width: 120,
-                height: 130,
-                objectFit: 'cover',
-                border: '3px solid #2980b9',
-                borderRadius: '10px',
-                marginLeft: 10
-              }}
-            />
+            <div style={{ position: 'relative', display: 'inline-block' }}>
+              {/* Profile picture */}
+              <img
+                src={
+                  previewImage
+                    ? previewImage
+                    : formData.stdpicture
+                      ? `/portal${formData.stdpicture}`
+                      : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
+                }
+                alt="Preview"
+                style={{
+                  width: 120,
+                  height: 130,
+                  objectFit: 'cover',
+                  border: '3px solid #2980b9',
+                  borderRadius: '10px',
+                  marginLeft: 10
+                }}
+              />
+
+              {/* Hidden file input */}
+              <input
+                type="file"
+                id="fileInput"
+                style={{ display: 'none' }} // Hides the input field
+                onChange={handleChange} // Calls your handleChange function on file selection
+              />
+
+              {/* Edit icon */}
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 5,
+                  right: 5,
+                  backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                  borderRadius: '50%',
+                  padding: '3px',
+                  cursor: 'pointer',
+                }}
+                onClick={() => document.getElementById('fileInput').click()} // Triggers the file input
+              >
+                <i className="fa fa-pencil" style={{ color: 'white' }}> ✏️</i> {/* FontAwesome icon */}
+              </div>
+            </div>
+
+
           </div>
 
           <div className={styles.formGrid}>
@@ -489,6 +613,43 @@ function EditProfile() {
                 onChange={handleChange}
               />
             </div>
+
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_age" className={styles.InputLabel}>
+                Student Age:
+              </label>
+              <select
+                className={styles.InputField}
+                name="std_age"
+                value={formData.std_age}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
+
+                {/* Generate numbers 0 to 30 */}
+                {[...Array(30).keys()].map((i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_resident" className={styles.InputLabel}>Resident Status:</label>
+              <select
+                className={styles.InputField}
+                name="std_resident"
+                value={formData.std_resident}
+                onChange={handleChange}
+              >
+                <option value=" ">Select</option>
+                <option value="Resident">Resident</option>
+                <option value="Non-Resident">Non-Resident</option>
+              </select>
+            </div>
+
 
             <div className={styles.DevInputField}>
               <label htmlFor="std_fphone" className={styles.InputLabel}>Phone Number:</label>
@@ -539,40 +700,7 @@ function EditProfile() {
             />
           </div> */}
 
-            <div className={styles.DevInputField}>
-              <label htmlFor="std_age" className={styles.InputLabel}>
-                Student Age:
-              </label>
-              <select
-                className={styles.InputField}
-                name="std_age"
-                value={formData.std_age}
-                onChange={handleChange}
-              >
-                <option value=" ">Select</option>
 
-                {/* Generate numbers 0 to 30 */}
-                {[...Array(30).keys()].map((i) => (
-                  <option key={i + 1} value={i + 1}>
-                    {i + 1}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className={styles.DevInputField}>
-              <label htmlFor="std_resident" className={styles.InputLabel}>Resident Status:</label>
-              <select
-                className={styles.InputField}
-                name="std_resident"
-                value={formData.std_resident}
-                onChange={handleChange}
-              >
-                <option value=" ">Select</option>
-                <option value="Resident">Resident</option>
-                <option value="Non-Resident">Non-Resident</option>
-              </select>
-            </div>
 
             <div className={styles.DevInputField}>
               <label htmlFor="std_fcnic" className={styles.InputLabel}>Father's CNIC:</label>
@@ -650,7 +778,7 @@ function EditProfile() {
             </div>
 
 
-            <div className={styles.DevInputField}>
+            {/* <div className={styles.DevInputField}>
               <label htmlFor="std_picture" className={styles.InputLabel}>Upload Profile Picture:</label>
               <input
                 type="file"
@@ -660,13 +788,13 @@ function EditProfile() {
                 onChange={handleChange}
               />
 
-            </div>
+            </div> */}
           </div>
 
           <h2 className={styles.sectionTitle}>Student Educational Details</h2>
-          <div className={styles.formGrid}>
+          <div className={styles.formGrid} style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
 
-            <div className={styles.DevInputField}>
+            {/* <div className={styles.DevInputField}>
               <label htmlFor="std_flom" className={styles.InputLabel}>First Lesson of Month (Surah):</label>
               <select
                 className={styles.InputField}
@@ -676,24 +804,12 @@ function EditProfile() {
               >
                 <option value=" ">Select</option>
 
-                {/* Adding Surah names dynamically */}
                 {surahNames.map((surah, index) => (
                   <option key={index} value={surah}>{surah}</option>
                 ))}
               </select>
-            </div>
+            </div> */}
 
-            {/* <div className={styles.DevInputField}>
-            <label htmlFor="std_flom" className={styles.InputLabel}>First Lesson of Month (Surah):</label>
-            <input
-              type="text"
-              placeholder="First Lesson of Month (Surah)"
-              className={styles.InputField}
-              name="std_flom"
-              value={formData.std_flom}
-              onChange={handleChange}
-            />
-          </div> */}
             <div className={styles.DevInputField}>
               <label htmlFor="std_floj" className={styles.InputLabel}>
                 First Lesson of Month (Juz):
@@ -707,13 +823,36 @@ function EditProfile() {
                 <option value="0 ">Select</option>
 
                 {/* Generate numbers 0 to 30 */}
-                {[...Array(30).keys()].map((i) => (
+                {[...Array(31).keys()].map((i) => (
                   <option key={i} value={i}>
                     {i}
                   </option>
                 ))}
               </select>
             </div>
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_flom" className={styles.InputLabel}>First Lesson of Month (Surah):</label>
+              <CustomDropdown
+                surahNames={surahNames}   // Pass Surah names array
+                formData={formData.std_flom}       // Pass formData state
+                handleChange={handleChange}
+                fieldName="std_flom"  // Pass the field name dynamically // Pass handleChange function
+              />
+            </div>
+
+            {/* <div className={styles.DevInputField}>
+            <label htmlFor="std_flom" className={styles.InputLabel}>First Lesson of Month (Surah):</label>
+            <input
+              type="text"
+              placeholder="First Lesson of Month (Surah)"
+              className={styles.InputField}
+              name="std_flom"
+              value={formData.std_flom}
+              onChange={handleChange}
+            />
+          </div> */}
+
 
             {/* <div className={styles.DevInputField}>
             <label htmlFor="std_floj" className={styles.InputLabel}>First Lesson of Month (Juz):</label>
@@ -738,12 +877,12 @@ function EditProfile() {
                 value={formData.std_flov}
                 onChange={handleChange}
               >
-                <option value="0 ">Select</option>
+                <option value="0">Select</option>
 
-                {/* Generate numbers 0 to 30 */}
-                {[...Array(300).keys()].map((i) => (
-                  <option key={i} value={i}>
-                    {i}
+                {/* Generate numbers based on the selected Surah's Ayat */}
+                {[...Array(surahNames.find(surah => surah.name === formData.std_flom)?.ayat || 0).keys()].map((i) => (
+                  <option key={i} value={i + 1}>
+                    {i + 1}
                   </option>
                 ))}
               </select>
@@ -775,7 +914,7 @@ function EditProfile() {
             />
           </div> */}
 
-            <div className={styles.DevInputField}>
+            {/* <div className={styles.DevInputField}>
               <label htmlFor="std_llom" className={styles.InputLabel}>Last Lesson of Month (Surah):</label>
               <select
                 className={styles.InputField}
@@ -785,25 +924,11 @@ function EditProfile() {
               >
                 <option value=" ">Select</option>
 
-                {/* Adding Surah names dynamically */}
                 {surahNames.map((surah, index) => (
                   <option key={index} value={surah}>{surah}</option>
                 ))}
               </select>
-            </div>
-
-
-            {/* <div className={styles.DevInputField}>
-            <label htmlFor="std_lloj" className={styles.InputLabel}>Last Lesson of Month (Juz):</label>
-            <input
-              type="text"
-              placeholder="Juz #"
-              className={styles.InputField}
-              name="std_lloj"
-              value={formData.std_lloj}
-              onChange={handleChange}
-            />
-          </div> */}
+            </div> */}
 
             <div className={styles.DevInputField}>
               <label htmlFor="std_lloj" className={styles.InputLabel}>
@@ -818,13 +943,40 @@ function EditProfile() {
                 <option value="0 ">Select</option>
 
                 {/* Generate numbers 0 to 30 */}
-                {[...Array(30).keys()].map((i) => (
+                {[...Array(31).keys()].map((i) => (
                   <option key={i} value={i}>
                     {i}
                   </option>
                 ))}
               </select>
             </div>
+
+
+            <div className={styles.DevInputField}>
+              <label htmlFor="std_llom" className={styles.InputLabel}>Last Lesson of Month (Surah):</label>
+              <CustomDropdown
+                surahNames={surahNames}   // Pass Surah names array
+                formData={formData.std_llom}       // Pass formData state
+                handleChange={handleChange}
+                fieldName="std_llom"  // Pass the field name dynamically // Pass handleChange function
+              />
+            </div>
+
+
+
+            {/* <div className={styles.DevInputField}>
+            <label htmlFor="std_lloj" className={styles.InputLabel}>Last Lesson of Month (Juz):</label>
+            <input
+              type="text"
+              placeholder="Juz #"
+              className={styles.InputField}
+              name="std_lloj"
+              value={formData.std_lloj}
+              onChange={handleChange}
+            />
+          </div> */}
+
+
 
 
             {/* <div className={styles.DevInputField}>
@@ -853,9 +1005,9 @@ function EditProfile() {
                 <option value="0 ">Select</option>
 
                 {/* Generate numbers 0 to 30 */}
-                {[...Array(30).keys()].map((i) => (
-                  <option key={i} value={i}>
-                    {i}
+                {[...Array(surahNames.find(surah => surah.name === formData.std_llom)?.ayat || 0).keys()].map((i) => (
+                  <option key={i} value={i + 1}>
+                    {i + 1}
                   </option>
                 ))}
               </select>
@@ -873,6 +1025,8 @@ function EditProfile() {
             />
           </div> */}
 
+
+
             <div className={styles.DevInputField}>
               <label htmlFor="std_daysofeducation" className={styles.InputLabel}>
                 Total days of Education:
@@ -886,25 +1040,13 @@ function EditProfile() {
                 <option value="0 ">Select</option>
 
                 {/* Generate numbers 0 to 30 */}
-                {[...Array(30).keys()].map((i) => (
+                {[...Array(31).keys()].map((i) => (
                   <option key={i} value={i}>
                     {i}
                   </option>
                 ))}
               </select>
             </div>
-
-            {/* <div className={styles.DevInputField}>
-            <label htmlFor="std_daysofleave" className={styles.InputLabel}>Total days of Leave:</label>
-            <input
-              type="text"
-              placeholder="Total days of Leave"
-              className={styles.InputField}
-              name="std_daysofleave"
-              value={formData.std_daysofleave}
-              onChange={handleChange}
-            />
-          </div> */}
 
 
             <div className={styles.DevInputField}>
@@ -920,7 +1062,7 @@ function EditProfile() {
                 <option value="0 ">Select</option>
 
                 {/* Generate numbers 0 to 30 */}
-                {[...Array(30).keys()].map((i) => (
+                {[...Array(31).keys()].map((i) => (
                   <option key={i} value={i}>
                     {i}
                   </option>
@@ -928,18 +1070,6 @@ function EditProfile() {
               </select>
             </div>
 
-
-            {/* <div className={styles.DevInputField}>
-            <label htmlFor="std_dayofabsence" className={styles.InputLabel}>Total days of Absent:</label>
-            <input
-              type="text"
-              placeholder="Total days of Absent"
-              className={styles.InputField}
-              name="std_dayofabsence"
-              value={formData.std_dayofabsence}
-              onChange={handleChange}
-            />
-          </div> */}
 
             <div className={styles.DevInputField}>
               <label htmlFor="std_dayofabsence" className={styles.InputLabel}>
@@ -954,7 +1084,7 @@ function EditProfile() {
                 <option value="0 ">Select</option>
 
                 {/* Generate numbers 0 to 30 */}
-                {[...Array(30).keys()].map((i) => (
+                {[...Array(31).keys()].map((i) => (
                   <option key={i} value={i}>
                     {i}
                   </option>
@@ -962,17 +1092,7 @@ function EditProfile() {
               </select>
             </div>
 
-            {/* <div className={styles.DevInputField}>
-            <label htmlFor="std_absenceoflesson" className={styles.InputLabel}>Absence of Lesson:</label>
-            <input
-              type="text"
-              placeholder="Absence of Lesson"
-              className={styles.InputField}
-              name="std_absenceoflesson"
-              value={formData.std_absenceoflesson}
-              onChange={handleChange}
-            />
-          </div> */}
+
 
             <div className={styles.DevInputField}>
               <label htmlFor="std_absenceoflesson" className={styles.InputLabel}>
@@ -987,7 +1107,7 @@ function EditProfile() {
                 <option value="0 ">Select</option>
 
                 {/* Generate numbers 0 to 30 */}
-                {[...Array(30).keys()].map((i) => (
+                {[...Array(31).keys()].map((i) => (
                   <option key={i} value={i}>
                     {i}
                   </option>

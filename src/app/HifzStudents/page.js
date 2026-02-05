@@ -243,21 +243,16 @@ export default function NazraStudents() {
                 </button>
                 <h1 className={styles.heading}>Hafiz Students</h1>
                 <h3 className={styles.Subheading} >Total Students: {students.length}</h3>
-                <div className={styles.formGrid}>
-
-
+                <div className={styles.formGrid} style={{ display: 'flex', justifyContent: 'space-between', gap: '20px' }}>
 
                     <input
                         type="text"
                         className={styles.dropdown}
-                        style={{ width: '300px' }}
+                        style={{ flex: 1 }}
                         placeholder="Search by name or roll number"
                         value={searchQuery} // Default value
                         onChange={(e) => handleSearchChange(e)} // Update the state on change
                     />
-
-
-
 
                     {/* Resident Dropdown */}
                     <select
@@ -265,6 +260,7 @@ export default function NazraStudents() {
                         name="std_resident"
                         value={selectedResident}
                         onChange={handleResidentChange}
+                        style={{ flex: 1 }}
                     >
                         <option value="">Select Resident Status</option>
                         <option value="Resident">Resident</option>
@@ -276,6 +272,7 @@ export default function NazraStudents() {
                         className={styles.dropdown}
                         value={selectedYear}
                         onChange={handleYearChange}
+                        style={{ flex: 1 }}
                     >
                         <option value="">Select Year</option>
                         {['2021', '2022', '2023', '2024', '2025', '2026'].map((year) => (
@@ -283,10 +280,8 @@ export default function NazraStudents() {
                         ))}
                     </select>
 
-
-
                     {/* Clear Button */}
-                    <div>
+                    <div style={{ flex: 1 }}>
                         <button
                             className={styles.ClearButton}
                             onClick={clearFilters}
@@ -295,6 +290,7 @@ export default function NazraStudents() {
                         </button>
                     </div>
                 </div>
+
 
 
                 {
@@ -332,12 +328,20 @@ export default function NazraStudents() {
                                     .map((student) => {
                                         // Extract day, month, and year from student.std_lastupdate
                                         const date = new Date(student.std_lastupdate);
-                                        const day = String(date.getDate()).padStart(2, '0');
-                                        const month = String(date.getMonth() + 1).padStart(2, '0'); // getMonth() is zero-based
-                                        const year = date.getFullYear();
 
-                                        // Format as Day-Month-Year
-                                        const formattedDate = `${day}-${month}-${year}`;
+                                        // Convert to Islamabad (Asia/Karachi) time zone
+                                        const options = {
+                                            timeZone: 'Asia/Karachi',
+                                            hour12: true,  // For 12-hour format
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                            // second: '2-digit',
+                                            day: '2-digit',
+                                            month: '2-digit',
+                                            year: 'numeric',
+                                        };
+
+                                        const formattedDate = new Intl.DateTimeFormat('en-GB', options).format(date);
 
                                         return (
                                             <tr key={student.id}>

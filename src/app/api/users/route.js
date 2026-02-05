@@ -191,9 +191,20 @@ export async function PUT(request) {
         return NextResponse.json({ success: false, error: 'roll_number is required for update' });
       }
 
+      // Create a new Date object in the Pakistan time zone (Asia/Karachi)
+      const pakistanTime = new Date().toLocaleString("en-US", { timeZone: "Asia/Karachi" });
+
+      // Convert it to a Date object
+      const dateInPakistan = new Date(pakistanTime);
+
+      // Format the date to 'YYYY-MM-DD HH:MM:SS' for MySQL
+      const formattedDate = dateInPakistan.toISOString().slice(0, 19).replace("T", " ");
+
+      console.log("formattedDate--->", formattedDate);
+
       payload = {
         roll_number,
-        std_lastupdate: new Date().toISOString(),  // Set current date here
+        std_lastupdate: formattedDate,
         std_Issue_date: get('std_Issue_date'),
         std_Exp_date: get('std_Exp_date'),
         std_name: get('std_name'),
