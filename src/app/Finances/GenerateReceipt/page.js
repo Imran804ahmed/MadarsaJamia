@@ -24,6 +24,13 @@ function GenerateReceipt() {
   const [popupVisible, setPopupVisible] = useState(false);
   const [popupMessage, setPopupMessage] = useState('');
   const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
+  // Initialize state for the checkbox
+  const [isTermVisible, setIsTermVisible] = useState(true);
+
+  const handleCheckboxChange = (e) => {
+    setIsTermVisible(e.target.checked); // Update checkbox visibility state
+
+  };
 
   const [formData, setFormData] = useState({
     slip_method: "Complex Jamia Ali",
@@ -281,7 +288,38 @@ function GenerateReceipt() {
     } else if (formData.Pay_Mode !== 'OUT' && selectedPayMode) {
       fetchData(formData.slip_method, formData.Pay_Mode);
     }
-  }, [formData.Pay_Mode, formData.slip_method]);  // Dependencies are based on changes to Pay_Mode and slip_method
+    setIsTermVisible(true)
+  }, [formData.Pay_Mode, formData.slip_method]);
+
+  useEffect(() => {
+    let length = payTermArray[slip_picture] ? payTermArray[slip_picture].length : 'null';
+    console.log('length--->', length);
+
+    if (formData.slip_method === 'Complex Jamia Ali') {
+      // Default to the first option if the selected value doesn't exist
+      setFormData((prev) => ({
+        ...prev,
+        amount_term: payTermArray[slip_picture][0].value,
+      }));
+    }
+    else {
+      setFormData((prev) => ({
+        ...prev,
+        amount_term: '',
+      }));
+    }
+  }, [formData.slip_method]);
+
+
+  useEffect(() => {
+    setFormData((prev) => ({
+      ...prev,
+      slip_date: new Date().toISOString().split('T')[0],
+    }));
+  }, []);
+
+
+
 
   const fetchData = async (search1, search2) => {
     try {
@@ -420,6 +458,7 @@ function GenerateReceipt() {
                 name="receipt_no"
                 value={formData.receipt_no}
                 onChange={handleChange}
+                required
               />
             </div>
 
@@ -432,6 +471,7 @@ function GenerateReceipt() {
                 name="book_no"
                 value={formData.book_no}
                 onChange={handleChange}
+                required
               />
             </div>
 
@@ -441,10 +481,12 @@ function GenerateReceipt() {
                 type="date"
                 className={styles.InputField}
                 name="slip_date"
-                value={formData.slip_date}
+                value={formData.slip_date || new Date().toISOString().split('T')[0]} // Default to current date
                 onChange={handleChange}
+                required
               />
             </div>
+
 
             <div className={styles.DevInputField}>
               <label htmlFor="Person_gender" className={styles.InputLabel}>Gender:</label>
@@ -453,8 +495,9 @@ function GenerateReceipt() {
                 name="Person_gender"
                 value={formData.Person_gender}
                 onChange={handleChange}
+                required
               >
-                <option value=" ">Select</option>
+                <option value="" disabled>Select</option>
                 <option value="Mr.">Mr</option>
                 <option value="Mrs.">Mrs</option>
                 <option value="Miss.">Miss</option>
@@ -473,6 +516,7 @@ function GenerateReceipt() {
                 name="sliper_name"
                 value={formData.sliper_name}
                 onChange={handleChange}
+                required
               />
             </div>
 
@@ -497,6 +541,7 @@ function GenerateReceipt() {
                 name="sliper_amount"
                 value={formData.sliper_amount}
                 onChange={handleAmountNumber}
+                required
               />
             </div>
 
@@ -509,8 +554,9 @@ function GenerateReceipt() {
                 name="amount_purpose"
                 value={formData.amount_purpose}
                 onChange={handleChange}
+                required
               >
-                <option value=" ">Select</option>
+                <option value="" disabled>Select</option>
                 {AmountPurposeArray[slip_picture].map((term) => (
                   <option key={term.value} value={term.value}>
                     {term.label}
@@ -520,23 +566,40 @@ function GenerateReceipt() {
             </div>
 
             <div className={styles.DevInputField}>
-              <label htmlFor="amount_term" className={styles.InputLabel}>Payment Term:</label>
+              <div style={{ display: 'flex' }}>
+
+                <div style={{
+                  marginRight:'5px',
+                  borderRadius: '5px',
+                }} >
+                  <input
+                    type="checkbox"
+                    id="show_term"
+                    checked={isTermVisible}  // Use the state variable for checkbox
+                    onChange={handleCheckboxChange}  // Handle checkbox change separately
+                  />
+                </div>
+                <label htmlFor="amount_term" className={styles.InputLabel}>Payment Term:</label>
+              </div>
               <select
                 className={styles.InputField}
                 name="amount_term"
                 value={formData.amount_term}
                 onChange={handleChange}
+                required
+                disabled={payTermArray[slip_picture].length === 1}
               >
-                <option value=" ">Select</option>
+                <option value="" disabled>Select</option>
                 {payTermArray[slip_picture].map((term) => (
                   <option key={term.value} value={term.value}>
                     {term.label}
                   </option>
                 ))}
               </select>
+
+              {/* "Show Term" Checkbox */}
+
             </div>
-
-
 
             <div className={styles.DevInputField}>
               <label htmlFor="transac_method" className={styles.InputLabel}>Payment Method:</label>
@@ -544,8 +607,10 @@ function GenerateReceipt() {
                 className={styles.InputField}
                 name="transac_method"
                 value={formData.transac_method}
-                onChange={handleChange}>
-                <option value=" ">Select</option>
+                onChange={handleChange}
+                required
+              >
+                <option value="" disabled>Select</option>
                 <option value="FK Faysal Account (1482)">Faysal Account (1482)</option>
                 <option value="Meezan Account (4157)">Meezan Account (4157)</option>
                 <option value="Cash">Cash</option>
@@ -560,8 +625,9 @@ function GenerateReceipt() {
                 name="signature"
                 value={formData.signature}
                 onChange={handleChange}
+                required
               >
-                <option value=" ">Select</option>
+                <option value="" disabled>Select</option>
                 <option value="Aqeel Ahmed">Aqeel Ahmed</option>
                 <option value="Manzoor Ahmed">Manzoor Ahmed</option>
                 <option value="Imran Ahmed">Imran Ahmed</option>
@@ -577,8 +643,9 @@ function GenerateReceipt() {
                 name="Feedback"
                 value={formData.Feedback}
                 onChange={handleChange}
+                required={formData.Pay_Mode == 'IN'}
               >
-                <option value=" ">Select</option>
+                <option value="" disabled>Select</option>
                 <option style={{ ...CommanTextHeadingUrdu }} value="اللہ تبارک تعالیٰ قبول فرمائیں">اللہ تبارک تعالیٰ قبول فرمائیں</option>
                 <option style={{ ...CommanTextHeadingUrdu }} value="جزاکم اللہ خیرا">جزاکم اللہ خیرا</option>
                 <option style={{ ...CommanTextHeadingUrdu }} value="دین دنیا کی ترقیاں عطا ہوں">دین دنیا کی ترقیاں عطا ہوں</option>
@@ -706,8 +773,7 @@ function GenerateReceipt() {
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm' }}>
-
-                  <div style={{ display: 'flex', alignItems: 'center', width: '50%', }}>
+                  <div style={{ display: isTermVisible ? 'flex' : 'none', alignItems: 'center', width: '50%', }}>
                     <p style={{ ...CommanTextHeading }}>Term: </p>
                     <p style={{ ...CommanText, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
                       {formData.amount_term ? formData.amount_term : '─'}
@@ -715,9 +781,9 @@ function GenerateReceipt() {
                     <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'مد'}</p>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: '60%', }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: isTermVisible ? '60%' : '100%', }}>
                     <p style={{ ...CommanTextHeading }}>Payment Mode:</p>
-                    <p style={{ ...CommanText, borderBottom: '2px solid black', width: '45%', textAlign: 'center' }}>
+                    <p style={{ ...CommanText, borderBottom: '2px solid black', width: isTermVisible ? '45%': formData.slip_method == 'Complex Jamia Ali' ?  '73%':'79%', textAlign: 'center' }}>
                       {formData.transac_method ? formData.transac_method : '─'}
                     </p>
                     <p style={{ ...CommanTextHeadingUrdu }}> {':' + 'ادائیگی کا طریقہ'}</p>

@@ -289,11 +289,13 @@ export default function EditProfile({ params }) {
 
             {/* Hidden file input */}
             <input
-              type="file"
-              id="fileInput"
-              style={{ display: 'none' }} // Hides the input field
-              onChange={handleChange} // Calls your handleChange function on file selection
-            />
+                type="file"
+                id="fileInput"
+                name="std_picture"
+                accept="image/*"
+                style={{ display: 'none' }} // Hides the input field
+                onChange={handleChange} // Calls your handleChange function on file selection
+              />
 
             {/* Edit icon */}
             <div

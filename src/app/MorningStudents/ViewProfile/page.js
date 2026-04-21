@@ -269,17 +269,13 @@ function ViewProfile() {
 
     const element = document.getElementById('marksheet');
 
-    // Capture the element to canvas
     const canvas = await html2canvas(element, {
-      scale: 2, // Adjust scale if necessary
-      useCORS: true, // Ensure CORS is handled correctly
+      scale: 2,
+      useCORS: true,
     });
 
-    // Convert canvas to base64 image (JPEG format to avoid PNG issues)
-    const imgData = canvas.toDataURL('image/jpeg');  // Change PNG to JPEG
-
-    // Log image data to ensure it's valid
-    console.log(imgData); // Check if the image data is correct
+    const imgData = canvas.toDataURL('image/jpeg');
+    console.log(imgData);
 
     const pdf = new jsPDF({
       orientation: 'portrait',
@@ -287,17 +283,13 @@ function ViewProfile() {
       format: 'a4',
     });
 
-    const pageWidth = pdf.internal.pageSize.getWidth();  // 210mm for A4
-    const pageHeight = pdf.internal.pageSize.getHeight(); // 297mm for A4
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
 
-    // Calculate image height while maintaining aspect ratio
     const imgHeight = (canvas.height * pageWidth) / canvas.width;
 
-    // Add image to the PDF
-    pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, imgHeight); // Use JPEG format here
-
-    // Save the PDF
-    pdf.save(`monthly_report_${student.name}.pdf`);
+    pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, imgHeight);
+    pdf.save(`monthly_report_${student.std_name + ' ' + `s/o` + ' ' + student.std_fname}.pdf`);
   };
 
 
@@ -311,175 +303,199 @@ function ViewProfile() {
   const options = { year: 'numeric', month: 'short' };
   const currentMonthYear = date.toLocaleDateString('en-US', options).toUpperCase();
 
+  const yearNames = {
+  "Oula": "درجہ اولی",
+  "Sania": "درجہ ثانیہ",
+  "Salisa": "درجہ ثالثہ",
+  "Rabia": "درجہ رابعہ",
+  "Khamisa": "درجہ خامسہ",
+  "Sadisa": "درجہ سادسہ",
+  "Sabia": "درجہ سابعہ",
+  "Dorah": "دورہ حدیث"
+};
+
   return (
     <Suspense>
       <div id="marksheet" style={containerStyle}>
-        <img
-          src="/portal/FormTopImg-01.jpg"
-          alt="Form Top"
-          style={{ width: '100%', height: 'auto' }}
-        />
-
-        <div style={{ borderTop: "5px solid #2980b9", marginBottom: 2 }}></div>
-
-        <div style={{ display: 'flex' }}>
-          <div style={{ textAlign: 'center', width: '80%', paddingRight: 1, borderRight: 1, borderColor: 'white' }}>
-            <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>Yearly Report of Students </h2>
-          </div>
-          <div style={{ textAlign: 'center', width: '20%' }}>
-            <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>{currentMonthYear}</h2>
-            {/* <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>JUN 2025</h2> */}
-          </div>
-        </div>
-
-        <div style={{ borderBottom: "5px solid #2980b9", marginTop: 2 }}></div>
-
-        <h3 dir="rtl" style={sectionHeader}>طلبہ علم کی تفصیلات</h3>
-        <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start', alignItems: 'center', justifyContent: 'center', flexDirection: 'row-reverse' }}>
-          {/* <img src={student.picture} alt="student" style={imageStyle} /> */}
+        <div >
           <img
-            src={
-              student.std_picture
-                ? `/portal${student.std_picture}`
-                : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
-            }
-            alt="student"
-            style={imageStyle}
+            src="/portal/FormTopImg-01.jpg"
+            alt="Form Top"
+            style={{ width: '100%', height: 'auto' }}
           />
 
-          <table style={{ ...fancyTableStyle, width: '100%' }}>
+          <div style={{ borderTop: "5px solid #2980b9", marginBottom: 2 }}></div>
 
-            <tbody>
-              {[['طالب علم کا نام', student.std_name], ['والد کا نام', student.std_fname], ['عمر', `  ${'سال' + student.std_age}`], ['نگران', student.std_tutorname]]
-                .slice(0, 4)
-                .map((row, i) => (
-                  <tr key={i} style={getRowStyle(i)}>
-                    <td style={{ padding: '6px', textAlign: 'right', }}>{row[1]}</td>  {/* Swap the order */}
-                    <td style={{ padding: '6px', textAlign: 'right', fontWeight: 'bold', }}>{row[0]}</td>   {/* Swap the order */}
-                  </tr>
-                ))}
-            </tbody>
+          <div style={{ display: 'flex' }}>
+            <div style={{ textAlign: 'center', width: '80%', paddingRight: 1, borderRight: 1, borderColor: 'white' }}>
+              <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>Students Report</h2>
+            </div>
+            <div style={{ textAlign: 'center', width: '20%' }}>
+              <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>{currentMonthYear}</h2>
+              {/* <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>JUN 2025</h2> */}
+            </div>
+          </div>
 
-          </table>
+          <div style={{ borderBottom: "5px solid #2980b9", marginTop: 2 }}></div>
 
+          <h3 dir="rtl" style={sectionHeader}>طلبہ علم کی تفصیلات:</h3>
+          <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start', alignItems: 'center', justifyContent: 'center', flexDirection: 'row-reverse' }}>
+            {/* <img src={student.picture} alt="student" style={imageStyle} /> */}
+            <img
+              src={
+                student.std_picture
+                  ? `/portal${student.std_picture}`
+                  : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
+              }
+              alt="student"
+              style={imageStyle}
+            />
 
-          <table style={{ ...fancyTableStyle, width: '100%' }}>
+            <table style={{ ...fancyTableStyle, width: '100%' }}>
 
-            <tbody>
-              {[['رول نمبر', student.roll_number], ['فون نمبر', student.std_fphone], ['کلاس', `${student.std_class}`], ['رہائشی', student.std_resident], ['Name of Sponsor:', student.std_sponser
-              ]].slice(0, 4).map((row, i) => (
-                <tr key={i} style={getRowStyle(i)}>
-                  <td style={{ padding: '6px', textAlign: 'right' }}>{row[1]}</td>  {/* Swap the order */}
-                  <td style={{ padding: '6px', textAlign: 'right', fontWeight: 'bold' }}>{row[0]}</td>   {/* Swap the order */}
-                </tr>
-              ))}
-            </tbody>
-
-          </table>
-
-        </div>
-
-
-        <div style={{ margin: '10px 0 10px', display: 'flex', width: '100%', justifyContent: 'space-around', flexDirection: 'row-reverse' }}>
-
-          <div style={{ width: '47%' }}>
-            {/* table one */}
-            <h3 style={{
-              textAlign: 'center',
-              width: '100%',
-              backgroundColor: '#2980b9',
-              color: 'white',
-              padding: '5px 10px',
-              margin: '10px 0 10px',
-              // fontWeight: 'bold',
-              borderRadius: '6px',
-              boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
-              fontSize: '20px',
-              fontFamily: 'Jameel',
-            }}>سہ ماہی</h3>
-            <table style={{ ...fancyTableStyle, borderSpacing: '10px', width: '100%' }}>
-              <thead style={{ backgroundColor: ' rgba(156, 190, 245, 0.2)', padding: '50px' }}>
-                <tr>
-                  <th style={{ width: '10%', textAlign: 'center', fontSize: '20px', fontFamily: 'Jameel', color: 'black' }}>حاصل شدہ</th>
-                  <th style={{ width: '10%', textAlign: 'center', fontSize: '20px', fontFamily: 'Jameel', }}>کل نمبرات</th>
-                  <th style={{ padding: '5px', textAlign: 'right', fontSize: '20px', fontFamily: 'Jameel', }}>مضامین</th>
-                </tr>
-              </thead>
               <tbody>
-                {classSubjects[student.std_class]?.slice(
-                  student.std_class === 'Dorah' ? 0 : 0,
-                  student.std_class === 'Dorah' ? 8 : 7
-                ).map((subj, i) => (
-                  <tr key={i} style={getRowStyle(i)}>
-                    <td style={{ ...cellRightStyle, width: '10%', textAlign: 'center' }}>
-                      {studentMarks[subj.name] ??
-                        student[subj.name] ??
-                        '-'}
-                    </td>
-                    <td style={{ ...cellRightStyle, width: '10%', textAlign: 'center' }}>
-                      {subj.totalNum}
-                    </td>
-                    <td style={{ padding: '5px 10px 0px 0px', fontSize: '20px', width: '30%', textAlign: 'right', fontFamily: 'Jameel Noori Nastaleeq Kasheeda', }}>
-                      {subj.subNameUr + ' ' + '○'}
-                    </td>
+                {[['طالب علم کا نام', student.std_name], ['والد کا نام', student.std_fname], ['عمر',
+                  <div style={{ display: 'flex' }}>
+                    <div style={{ flex: 1 }} >{'سال - '}</div>
+                    <div style={{}}>{student.std_age}</div>
 
+                    {/* {`سال ${student.std_age}`} */}
+                  </div>], ['نگران', student.std_tutorname]]
+                  .slice(0, 4)
+                  .map((row, i) => (
+                    <tr key={i} style={getRowStyle(i)}>
+                      <td style={{ padding: '6px', textAlign: 'right', }}>{row[1]}</td>  {/* Swap the order */}
+                      <td style={{ padding: '6px', textAlign: 'right', }}><p style={{ fontWeight: 'bold', }}> {':' + " " + row[0]}</p></td>   {/* Swap the order */}
+                    </tr>
+                  ))}
+              </tbody>
+
+            </table>
+
+
+            <table style={{ ...fancyTableStyle, width: '100%' }}>
+
+              <tbody>
+                {[['رول نمبر', student.roll_number], ['فون نمبر', student.std_fphone],
+                  ['کلاس', yearNames[student.std_class] || student.std_class], // Using yearNames object to get Urdu class name
+                 ['رہائشی',
+                  student.std_resident === 'Resident' ? 'رہائشی' :
+                    student.std_resident === 'Non-Resident' ? 'غیر رہائشی' :
+                      'null'
+                ], ['Name of Sponsor:', student.std_sponser
+                ]].slice(0, 4).map((row, i) => (
+                  <tr key={i} style={getRowStyle(i)}>
+                    <td style={{ padding: '6px', textAlign: 'right' }}>{row[1]}</td>  {/* Swap the order */}
+                    <td style={{ padding: '6px', textAlign: 'right', }}><p style={{ fontWeight: 'bold', }}> {':' + " " + row[0]}</p></td>   {/* Swap the order */}
                   </tr>
                 ))}
               </tbody>
+
             </table>
+
           </div>
 
-          <div style={{ width: '47%' }}>
-            {/* table two */}
-            {/* <h3 style={{ textAlign: 'center', color:'white',  backgroundColor: '#2980b9', width: '100%' }}>B</h3> */}
-            <h3 style={{
-              textAlign: 'center',
-              width: '100%',
-              backgroundColor: '#2980b9',
-              color: 'white',
-              padding: '5px 10px',
-              margin: '10px 0 10px',
-              // fontWeight: 'bold',
-              borderRadius: '6px',
-              boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
-              fontSize: '20px',
-              fontFamily: 'Jameel',
-            }}>ششمائی ماہی</h3>
-            <table style={{ ...fancyTableStyle, borderSpacing: '10px', width: '100%' }}>
-              <thead style={{ backgroundColor: ' rgba(156, 190, 245, 0.2)', padding: '50px' }}>
-                <tr>
-                  <th style={{ width: '10%', textAlign: 'center', fontSize: '20px', fontFamily: 'Jameel', fontWeight: 'bold', color: 'black' }}>حاصل شدہ</th>
-                  <th style={{ width: '10%', textAlign: 'center', fontSize: '20px', fontFamily: 'Jameel', }}>کل نمبرات</th>
-                  <th style={{ padding: '5px', textAlign: 'right', fontSize: '20px', fontFamily: 'Jameel', }}>مضامین</th>
-                </tr>
-              </thead>
-              <tbody>
-                {classSubjects[student.std_class]?.slice(
-                  student.std_class === 'Dorah' ? 8 : 7,
-                  student.std_class === 'Dorah' ? 16 : 15
-                ).map((subj, i) => (
-                  <tr key={i} style={getRowStyle(i)}>
-                    <td style={{ ...cellRightStyle, width: '10%', textAlign: 'center', }}>
-                      {studentMarks[subj.name] ??
-                        student[subj.name] ??
-                        '-'}
-                    </td>
-                    <td style={{ ...cellRightStyle, width: '10%', textAlign: 'center' }}>
-                      {subj.totalNum}
-                    </td>
-                    <td style={{ padding: '5px 10px 0px 0px', fontSize: '20px', width: '30%', textAlign: 'right', fontFamily: 'Jameel Noori Nastaleeq Kasheeda', }}>
-                      {subj.subNameUr + ' ' + '○'}
-                    </td>
+
+          <div style={{ margin: '10px 0 10px', display: 'flex', width: '100%', justifyContent: 'space-around', flexDirection: 'row-reverse' }}>
+
+            <div style={{ width: '47%' }}>
+              {/* table one */}
+              <h3 style={{
+                textAlign: 'center',
+                width: '100%',
+                backgroundColor: '#2980b9',
+                color: 'white',
+                padding: '5px 10px',
+                margin: '10px 0 10px',
+                // fontWeight: 'bold',
+                borderRadius: '6px',
+                boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
+                fontSize: '20px',
+                fontFamily: 'Jameel',
+              }}>سہ ماہی</h3>
+              <table style={{ ...fancyTableStyle, borderSpacing: '10px', width: '100%' }}>
+                <thead style={{ backgroundColor: ' rgba(156, 190, 245, 0.2)', padding: '50px' }}>
+                  <tr>
+                    <th style={{ width: '10%', textAlign: 'center', fontSize: '20px', fontFamily: 'Jameel', color: 'black' }}>حاصل شدہ</th>
+                    <th style={{ width: '10%', textAlign: 'center', fontSize: '20px', fontFamily: 'Jameel', }}>کل نمبرات</th>
+                    <th style={{ padding: '5px', textAlign: 'right', fontSize: '20px', fontFamily: 'Jameel', }}>مضامین</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {classSubjects[student.std_class]?.slice(
+                    student.std_class === 'Dorah' ? 0 : 0,
+                    student.std_class === 'Dorah' ? 8 : 7
+                  ).map((subj, i) => (
+                    <tr key={i} style={getRowStyle(i)}>
+                      <td style={{ ...cellRightStyle, width: '10%', textAlign: 'center' }}>
+                        {studentMarks[subj.name] ??
+                          student[subj.name] ??
+                          '-'}
+                      </td>
+                      <td style={{ ...cellRightStyle, width: '10%', textAlign: 'center' }}>
+                        {subj.totalNum}
+                      </td>
+                      <td style={{ padding: '5px 10px 0px 0px', fontSize: '20px', width: '30%', textAlign: 'right', fontFamily: 'Jameel Noori Nastaleeq Kasheeda', }}>
+                        {subj.subNameUr + ' ' + '○'}
+                      </td>
+
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div style={{ width: '47%' }}>
+              {/* table two */}
+              {/* <h3 style={{ textAlign: 'center', color:'white',  backgroundColor: '#2980b9', width: '100%' }}>B</h3> */}
+              <h3 style={{
+                textAlign: 'center',
+                width: '100%',
+                backgroundColor: '#2980b9',
+                color: 'white',
+                padding: '5px 10px',
+                margin: '10px 0 10px',
+                // fontWeight: 'bold',
+                borderRadius: '6px',
+                boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
+                fontSize: '20px',
+                fontFamily: 'Jameel',
+              }}>ششمائی ماہی</h3>
+              <table style={{ ...fancyTableStyle, borderSpacing: '10px', width: '100%' }}>
+                <thead style={{ backgroundColor: ' rgba(156, 190, 245, 0.2)', padding: '50px' }}>
+                  <tr>
+                    <th style={{ width: '10%', textAlign: 'center', fontSize: '20px', fontFamily: 'Jameel', fontWeight: 'bold', color: 'black' }}>حاصل شدہ</th>
+                    <th style={{ width: '10%', textAlign: 'center', fontSize: '20px', fontFamily: 'Jameel', }}>کل نمبرات</th>
+                    <th style={{ padding: '5px', textAlign: 'right', fontSize: '20px', fontFamily: 'Jameel', }}>مضامین</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {classSubjects[student.std_class]?.slice(
+                    student.std_class === 'Dorah' ? 8 : 7,
+                    student.std_class === 'Dorah' ? 16 : 15
+                  ).map((subj, i) => (
+                    <tr key={i} style={getRowStyle(i)}>
+                      <td style={{ ...cellRightStyle, width: '10%', textAlign: 'center', }}>
+                        {studentMarks[subj.name] ??
+                          student[subj.name] ??
+                          '-'}
+                      </td>
+                      <td style={{ ...cellRightStyle, width: '10%', textAlign: 'center' }}>
+                        {subj.totalNum}
+                      </td>
+                      <td style={{ padding: '5px 10px 0px 0px', fontSize: '20px', width: '30%', textAlign: 'right', fontFamily: 'Jameel Noori Nastaleeq Kasheeda', }}>
+                        {subj.subNameUr + ' ' + '○'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
           </div>
 
-        </div>
 
-
-        {/* <h3 style={{ ...sectionHeader, textAlign: 'center' }}>Shash Maahi/ششماہی</h3>
+          {/* <h3 style={{ ...sectionHeader, textAlign: 'center' }}>Shash Maahi/ششماہی</h3>
           <table style={fancyTableStyle}>
             <thead>
            
@@ -497,33 +513,48 @@ function ViewProfile() {
             </tbody>
           </table> */}
 
-        <h3 style={sectionHeader}>Performance and Appearance</h3>
-        <table style={fancyTableStyle}>
-          <tbody>
-            {[['Punctuality Status:', student.std_puntualstatus], ['Condition of Outfit:', student.std_condofoutfit]].map((row, i) => (
-              <tr key={i} style={getRowStyle(i)}>
-                <td style={cellLeftStyle}>{row[0]}</td>
-                <td style={cellRightStyle}>{row[1]}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
 
-        <h3 style={sectionHeader}>Teaching Feedback</h3>
-        <table style={fancyTableStyle}>
-          <tbody>
-            {[['Tutor Feedback:', student.std_tutorfeedback], ['Supervisor Feedback:', student.std_supervisorfeedback]].map((row, i) => (
-              <tr key={i} style={getRowStyle(i)}>
-                <td style={cellLeftStyle}>{row[0]}</td>
-                <td style={cellRightStyle}>{row[1]}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
 
-        <p style={{ textAlign: 'center', marginTop: '20px', fontStyle: 'italic', color: '#555' }}>
-          Generated on: {new Date().toLocaleDateString()}
-        </p>
+          <h3 dir="rtl" style={{ ...sectionHeader, marginTop: '20px' }}>اساتذہ کے تاثرات طلبہ علم کیلئے:</h3>
+          <table style={{ ...fancyTableStyle, textAlign: 'right', width: '100%' }}>
+            <tbody>
+              {[[student.std_tutorfeedback]].map((row, i) => (
+                <tr key={i} style={getRowStyle(i)}>
+
+                  <td style={{ ...cellLeftStyle, width: '100%', wordWrap: 'break-word' }}>
+                    {row[0]}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div >
+
+          <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+
+            <div style={{ padding: '5px', width: '30%' }}>
+              <div style={{ borderBottom: '1px solid black', width: '100%', marginTop: '5px' }}></div>
+              <div style={{ marginTop: '3px' }}><p style={{ textAlign: 'center', fontWeight: 'bold' }}>{'دستخط برائے سرپراست'}</p></div>
+            </div>
+
+            <div style={{ padding: '5px', width: '30%', }}>
+              <div style={{ borderBottom: '1px solid black', width: '100%', marginTop: '5px' }}></div>
+              <div style={{ marginTop: '3px' }}><p style={{ textAlign: 'center', fontWeight: 'bold' }}>{'دستخط برائے استاذ'}</p></div>
+            </div>
+
+            <div style={{ padding: '5px', width: '30%', }}>
+              <div style={{ borderBottom: '1px solid black', width: '100%', marginTop: '5px' }}></div>
+              <div style={{ marginTop: '3px' }}><p style={{ textAlign: 'center', fontWeight: 'bold' }}>{'دستخط برائے مہتمم'}</p></div>
+            </div>
+
+          </div>
+
+          <p style={{ marginTop: '0px', textAlign: 'center', fontStyle: 'italic', color: '#555' }}>
+            Generated on: {new Date().toLocaleDateString()}
+          </p>
+        </div>
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', margin: '20px' }}>
@@ -539,6 +570,8 @@ function ViewProfile() {
 
 // Styles
 const containerStyle = {
+  display: 'flex',
+  flexDirection: 'column',  // Aligns the columns vertically
   width: '210mm',
   minHeight: '297mm',
   padding: '2mm 5mm',
@@ -549,6 +582,8 @@ const containerStyle = {
   fontFamily: 'Segoe UI, sans-serif',
   fontSize: '14px',
   boxSizing: 'border-box',
+  // backgroundColor: 'green',
+  justifyContent: 'space-between',  // Ensures equal space between vertical columns
 };
 
 const sectionHeader = {

@@ -112,6 +112,7 @@ function EditProfile() {
                 std_foccupation: foundStudent.std_foccupation || '',
                 std_fcurrentaddress: foundStudent.std_fcurrentaddress || '',
                 std_tutorname: foundStudent.std_tutorname || '',
+                std_tutorfeedback: foundStudent.std_tutorfeedback || '',
                 std_sponser: foundStudent.std_sponser || '',
                 stdpicture: foundStudent.std_picture || '',
 
@@ -704,6 +705,31 @@ function EditProfile() {
               name="std_sponser"
               value={formData.std_sponser}
               onChange={handleChange}
+            />
+          </div>
+
+          <div className={styles.DevInputField}>
+            <label htmlFor="std_tutorfeedback" className={styles.InputLabel}>
+              Tutor Feedback:
+            </label>
+
+            <textarea
+              className={styles.InputField}
+              // placeholder="Tutor Feedback"
+              name="std_tutorfeedback"
+              value={formData.std_tutorfeedback}
+              style={{
+                textAlign: 'right',
+                // direction: 'rtl', // Right-to-left alignment for Urdu text
+                // height: '100px',  // Set height for bigger comment box
+                width: '100%',    // Make the text area full-width
+                padding: '5px',  // Add padding inside the textarea
+                border: '1px solid #ccc',  // Border style
+                borderRadius: '5px',  // Rounded corners
+                fontFamily: 'Arial, sans-serif'  // Font style
+              }}
+              onChange={handleChange}
+              lang="ur"
             />
           </div>
 

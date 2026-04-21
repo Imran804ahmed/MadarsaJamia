@@ -77,6 +77,7 @@ export default function LoginPage() {
             style={{ width: '40%', height: '100%', }} // Adjust size as needed
           />
         </div>
+       
         <div className={styles.card}>
           <h1 className={styles.heading}>Login Your Account</h1>
           <form className={styles.form} onSubmit={handleSubmit}>

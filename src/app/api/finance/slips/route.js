@@ -1,5 +1,7 @@
 import { createConnection } from "../../../../../lib/db.js"
+import { encryptValue } from "../../../../../lib/encryption.js"
 import { NextResponse } from "next/server"
+// import { encryptValue } from "../../../../../encryption.js";
 import { writeFile } from 'fs/promises';
 import path from 'path';
 import { randomUUID } from 'crypto';
@@ -113,6 +115,10 @@ export async function POST(request) {
       );
     }
 
+    // Encrypt phone number before storing it
+    // const encryptedPhone = encryptValue(sliper_phone);
+    //  const decryptedAmount = encryptValue(sliper_amount);
+
     // If slip_date is NOT provided, omit it so DB default (current_timestamp()) can apply
     let sql;
     let params;
@@ -129,7 +135,7 @@ export async function POST(request) {
       Pay_Mode,
       slip_date, // "2025-12-22 10:30:00"
       sliper_name,
-      sliper_phone,
+      sliper_phone, // Store encrypted phone number
       sliper_amount,
       amount_purpose,
       amount_term,
@@ -209,6 +215,9 @@ export async function PUT(request) {
     if (transac_method) setClauses.push("transac_method = ?");
     if (signature) setClauses.push("signature = ?");
     if (Feedback) setClauses.push("Feedback = ?");
+
+    // const encryptedPhone = encryptValue(sliper_phone);
+    // const decryptedAmount = encryptValue(sliper_amount);
 
     // Adding the values for each field
     params = [

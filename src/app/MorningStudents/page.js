@@ -13,6 +13,7 @@ export default function MorningStudents() {
     const [popupMessage, setPopupMessage] = useState('');
     const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
 
+    const [searchQuery, setSearchQuery] = useState("");  // For search input
     const [selectedClass, setSelectedClass] = useState('');
     const [selectedYear, setSelectedYear] = useState('');
     const [selectedResident, setSelectedResident] = useState('');
@@ -59,15 +60,34 @@ export default function MorningStudents() {
         }
     };
 
-    const handleSearch = () => {
+    useEffect(() => {
         fetchFiltered();
+    }, [selectedClass, selectedResident, selectedYear]);
+
+    const handleSearchChange = (event) => {
+        const query = event.target.value;
+        setSearchQuery(query); // Update the local state with the search query
     };
+
+    // Filtered students based on the search query
+    const filteredStudents = students.filter((student) => {
+        const lowerCaseQuery = searchQuery.toLowerCase();
+        return (
+            student.std_name.toLowerCase().includes(lowerCaseQuery) || // Search by name
+            student.roll_number.toLowerCase().includes(lowerCaseQuery) // Search by roll number
+        );
+    });
+
+    // const handleSearch = () => {
+    //     // fetchFiltered();
+    // };
 
     const clearFilters = async () => {
         // Clear filters
         setSelectedClass('');
         setSelectedYear('');
         setSelectedResident('');
+        setSearchQuery('')
 
         // Trigger fetch with the cleared filters
         setTimeout(async () => {
@@ -199,8 +219,21 @@ export default function MorningStudents() {
                     Add New Student
                 </button>
                 <h1 className={styles.heading}>Morning Students</h1>
-                <div className={styles.formGrid}>
+                <h3 className={styles.Subheading} >Total Students: {students.length}</h3>
+                  <div className={styles.formGrid} 
+                //   style={{ display: 'flex', justifyContent: 'space-between', gap: '20px' }}
+                  >
                     {/* Class Dropdown */}
+
+                    <input
+                        type="text"
+                        className={styles.dropdown}
+                        style={{  width: '280px', }}
+                        placeholder="Search by name or roll number"
+                        value={searchQuery} // Default value
+                        onChange={(e) => handleSearchChange(e)} // Update the state on change
+                    />
+
                     <select
                         className={styles.dropdown}
                         value={selectedClass}
@@ -236,7 +269,7 @@ export default function MorningStudents() {
                         onChange={handleYearChange}
                     >
                         <option value="">Select Year</option>
-                        {['2021', '2022', '2023', '2024', '2025'].map((year) => (
+                        {['2021', '2022', '2023', '2024', '2025','2026'].map((year) => (
                             <option key={year} value={year}>{year}</option>
                         ))}
                     </select>
@@ -247,19 +280,15 @@ export default function MorningStudents() {
                         Clear Filters
                     </button> */}
 
-                    <dev>
-                        {/* Search Button */}
-                        <button className={styles.searchButton} onClick={handleSearch}>
-                            Search
-                        </button>
-
-                        {/* Clear Button */}
+                     {/* Clear Button */}
+                    <div style={{ flex: 1 }}>
                         <button
                             className={styles.ClearButton}
-                            onClick={clearFilters}>
+                            onClick={clearFilters}
+                        >
                             Clear All
                         </button>
-                    </dev>
+                    </div>
                 </div>
 
 
@@ -295,7 +324,7 @@ export default function MorningStudents() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {[...students]  // Create a shallow copy of the students array
+                                {filteredStudents// Create a shallow copy of the students array
                                     .reverse()    // Reverse the copy of the array
                                     .map((student) => (
                                         <tr key={student.id}>

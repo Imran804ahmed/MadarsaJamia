@@ -283,6 +283,7 @@ export async function PUT(request) {
         std_foccupation: get('std_foccupation'),
         std_fcurrentaddress: get('std_fcurrentaddress'),
         std_tutorname: get('std_tutorname'),
+        std_tutorfeedback: get('std_tutorfeedback'),
         std_sponser: get('std_sponser'),
         std_class_urdu: get('std_class_urdu'),
       };
@@ -330,7 +331,7 @@ export async function PUT(request) {
 
     // Build dynamic update query
     const allowedFields = [
-      'std_Issue_date', 'std_Exp_date', 'std_name', 'std_name_urdu', 'std_fname_urdu', 'std_Address_urdu', 'std_fname', 'std_fphone', 'std_class', 'std_age', 'std_resident', 'std_fcnic', 'std_foccupation', 'std_fcurrentaddress', 'std_tutorname', 'std_sponser', 'std_class_urdu', 'std_picture'
+      'std_Issue_date', 'std_Exp_date', 'std_name', 'std_name_urdu', 'std_fname_urdu', 'std_Address_urdu', 'std_fname', 'std_fphone', 'std_class', 'std_age', 'std_resident', 'std_fcnic', 'std_foccupation', 'std_fcurrentaddress', 'std_tutorname', 'std_tutorfeedback', 'std_sponser', 'std_class_urdu', 'std_picture'
     ];
 
     const setClauses = [];

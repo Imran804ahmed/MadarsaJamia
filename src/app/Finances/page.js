@@ -3,7 +3,8 @@ import { useState, useEffect } from 'react';
 import styles from './Finances.module.css';
 import { useRouter } from 'next/navigation';
 import SessionGuard from '../components/SessionGuard';
-import { ShowFinPageTo } from '../utils/constants'
+import { ShowFinPageTo } from '../utils/constants' 
+// import {decryptValue} from '../components/encryption';
 
 export default function Finances() {
     const router = useRouter();

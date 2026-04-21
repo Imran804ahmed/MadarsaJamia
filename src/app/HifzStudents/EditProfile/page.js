@@ -217,6 +217,7 @@ function EditProfile() {
     // Create FormData to send data including files
     const formDataToSend = new FormData();
 
+    console.log("Form Data Before Submit:", formData);
     // Append all form data to FormData
     for (let key in formData) {
       if (formData[key] instanceof File) {
@@ -225,6 +226,7 @@ function EditProfile() {
         formDataToSend.append(key, formData[key]);
       }
     }
+    console.log("Form Data Before Submit:", formDataToSend);
 
     // Submit the form data to the backend
     try {
@@ -551,9 +553,19 @@ function EditProfile() {
               <input
                 type="file"
                 id="fileInput"
+                name="std_picture"
+                accept="image/*"
                 style={{ display: 'none' }} // Hides the input field
                 onChange={handleChange} // Calls your handleChange function on file selection
               />
+
+              {/* <input
+                type="file"
+                style={{ display: 'none' }} // Hides the input field
+                name="std_picture"
+                accept="image/*"
+                onChange={handleChange}
+              /> */}
 
               {/* Edit icon */}
               <div
