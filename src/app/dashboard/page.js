@@ -62,6 +62,10 @@ export default function DashboardPage() {
         e.preventDefault();
         router.push('/MorningStudents');
     };
+    const GotoEveningStudents = (e) => {
+        e.preventDefault();
+        router.push('/EveningStudents');
+    };
     const GotoFinances = (e) => {
         e.preventDefault();
         // router.push('/Finances/GenerateReceipt');
@@ -270,7 +274,7 @@ export default function DashboardPage() {
                             <p className={styles.cardTitle} style={{ color: 'rgb(166, 120, 5)' }}>Morning Students</p>
                         </div>
 
-                        <div className={styles.card}>
+                        <div className={styles.card} onClick={GotoEveningStudents}>
                             <div className={styles.cardImage} style={{
                                 backgroundImage: "url(https://png.pngtree.com/png-clipart/20250101/original/pngtree-the-day-the-students-sat-reading-the-koran-vector-png-image_18543057.png)",
                                 backgroundSize: "65%",

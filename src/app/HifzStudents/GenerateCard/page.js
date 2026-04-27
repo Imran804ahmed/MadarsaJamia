@@ -94,11 +94,12 @@ function GenerateCard() {
     });
     const imgData = canvas.toDataURL('image/jpeg');
 
-    const pdf = new jsPDF({
+   const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'mm',
-      format: 'a4',
+     format: [53.98, 85.6]
     });
+
 
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
@@ -479,7 +480,7 @@ function GenerateCard() {
                             row[1] === 'id' ? formData[row[1]] : formData[row[1]] // Handle student ID for display
                           )}
                         </td>
-                        <td style={cellLeftStyle}>{row[0]}</td>
+                     <td style={cellLeftStyle}><p> {':' + row[0]}</p></td>
                       </tr>
                     ))}
                   </tbody>
@@ -520,7 +521,7 @@ function GenerateCard() {
                               formData[row[1]] // Default case for other fields
                             )}
                           </td>
-                          <td style={cellLeftStyle}>{row[0]}</td>
+                         <td style={cellLeftStyle}><p> {':' + row[0]}</p></td>
                         </tr>
                       ))}
                     </tbody>

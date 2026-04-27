@@ -4,6 +4,9 @@ import { useState } from 'react';
 // import { useParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import imageCompression from 'browser-image-compression'; // Import the library
+import SessionGuard from '../../components/SessionGuard';
+import { ShowMornPageTo } from '../../utils/constants'
+
 
 export default function AddUserProfile() {
   const router = useRouter();
@@ -297,7 +300,9 @@ export default function AddUserProfile() {
   // };
 
   return (
-    <>
+    <SessionGuard
+               userRoll={ShowMornPageTo}
+           >
       {/* Custom Popup */}
       {popupVisible && (
         <div className={styles.popupOverlay}>
@@ -591,6 +596,6 @@ export default function AddUserProfile() {
           </button>
         </div>
       </form>
-    </>
+    </SessionGuard>
   );
 }

@@ -3,6 +3,8 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import SessionGuard from '../../components/SessionGuard';
+import { ShowMornPageTo } from '../../utils/constants'
 
 
 export default function ViewProfileLayout() {
@@ -315,6 +317,9 @@ function ViewProfile() {
 };
 
   return (
+     <SessionGuard
+            userRoll={ShowMornPageTo}
+        >
     <Suspense>
       <div id="marksheet" style={containerStyle}>
         <div >
@@ -562,6 +567,7 @@ function ViewProfile() {
         <button onClick={() => window.print()} style={{ ...btnStyle, backgroundColor: '#16a085' }}>🖨️ Print</button>
       </div>
     </Suspense>
+    </SessionGuard>
   );
 }
 

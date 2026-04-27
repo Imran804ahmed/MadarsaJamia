@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import imageCompression from 'browser-image-compression'; // Import the library
+import SessionGuard from '../../components/SessionGuard';
+import { ShowMornPageTo } from '../../utils/constants'
 
 
 export default function EditProfileLayout() {
@@ -463,6 +465,9 @@ function EditProfile() {
 
 
   return (
+     <SessionGuard
+            userRoll={ShowMornPageTo}
+        >
     <Suspense >
       {/* Custom Popup */}
       {popupVisible && (
@@ -771,5 +776,6 @@ function EditProfile() {
         </div>
       </form>
     </Suspense>
+    </SessionGuard>
   );
 }

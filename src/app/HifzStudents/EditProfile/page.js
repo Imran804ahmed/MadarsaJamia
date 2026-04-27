@@ -505,10 +505,7 @@ function EditProfile() {
     <SessionGuard
       userRoll={ShowHifzPageTo}
     >
-
-
       <Suspense>
-
         {/* Custom Popup */}
         {popupVisible && (
           <div className={styles.popupOverlay}>
