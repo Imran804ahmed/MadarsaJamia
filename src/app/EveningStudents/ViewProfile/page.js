@@ -1,11 +1,113 @@
 'use client';
-import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+
+import { useEffect, useMemo, useState, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowEvennPageTo } from '../../utils/constants';
+import styles from './ViewProfile.module.css';
 
+const CLASS_SUBJECTS = {
+  Oula: [
+    ['subj1', 'Irshad-us-Sarf', 'ارشاد الصرف'],
+    ['subj2', 'Jamal-ul-Quran', 'جمال القرآن'],
+    ['subj3', 'Tamreen-un-Nahw', 'تمرین النحو'],
+    ['subj4', 'Iqna-ud-Dameer', 'اقناع الضمیر'],
+    ['subj5', 'Tamreen-us-Sarf', 'تمرین الصرف'],
+    ['subj6', 'Al-Fiqh-ul-Muyassar', 'الفقہ المیسر'],
+    ['subj7', 'At-Tariqat-ul-Asriyyah', 'الطریقۃ العصریہ'],
+  ],
+  Sania: [
+    ['subj1', 'Tafseer-ul-Quran', 'تفسیر القرآن'],
+    ['subj2', 'Quduri Awwal', 'قدوری اول'],
+    ['subj3', 'Fawaid-e-Makkiyah / Tajweed / Imla / Khushkhatti', 'فوائد مکیہ / تجوید / املا / خوشخطی'],
+    ['subj4', 'Ilm-us-Sighah', 'علم الصیغہ'],
+    ['subj5', 'Hidayat-un-Nahw', 'ہدایۃ النحو'],
+    ['subj6', 'Taisir-ul-Mantiq', 'تیسیر المنطق'],
+    ['subj7', 'Al-Qiraat-ur-Rashidah / Muallim-ul-Insha', 'القراءة الراشدہ / معلم الانشاء'],
+  ],
+  Salisa: [
+    ['subj1', 'Kafiya', 'کافیہ'],
+    ['subj2', 'Quduri Sani', 'قدوری ثانی'],
+    ['subj3', 'Usul-ush-Shashi', 'اصول الشاشی'],
+    ['subj4', 'Tafseer-ul-Quran', 'تفسیر القرآن'],
+    ['subj5', 'Nafhat-ul-Arab', 'نفحۃ العرب'],
+    ['subj6', 'Sharh-ut-Tahzeeb', 'شرح التہذیب'],
+    ['subj7', 'Sharh-e-Miat-e-Abd-ur-Rasool', 'شرح مائۃ عبد الرسول'],
+  ],
+  Rabia: [
+    ['subj1', 'Tafseer-ul-Quran', 'تفسیر القرآن'],
+    ['subj2', 'Kanz Jild Sani', 'کنز جلد ثانی'],
+    ['subj3', 'Maqamat', 'مقامات'],
+    ['subj4', 'Qutbi', 'قطبی'],
+    ['subj5', 'Noor-ul-Anwar', 'نور الانوار'],
+    ['subj6', 'Sharh-e-Jami', 'شرح جامی'],
+    ['subj7', 'Kanz Jild Awwal', 'کنز جلد اول'],
+  ],
+  Khamisa: [
+    ['subj1', 'Tafseer-ul-Quran', 'تفسیر القرآن'],
+    ['subj2', 'Hidayah Jild Awwal', 'ہدایہ جلد اول'],
+    ['subj3', 'Mukhtasar-ul-Maani Awwal', 'مختصر المعانی اول'],
+    ['subj4', 'Diwan-e-Mutanabbi', 'دیوان متنبی'],
+    ['subj5', 'Mukhtasar-ul-Maani Sani', 'مختصر المعانی ثانی'],
+    ['subj6', 'Mueen-ul-Falsafa', 'معین الفلسفہ'],
+    ['subj7', 'Hasami', 'حسامی'],
+  ],
+  Sadisa: [
+    ['subj1', 'Al-Fauz-ul-Kabeer / Siraji', 'الفوز الکبیر / سراجی'],
+    ['subj2', 'Tauzeeh', 'توضیح'],
+    ['subj3', 'Hidayah Jild Sani', 'ہدایہ جلد ثانی'],
+    ['subj4', 'Jalalain Jild Awwal', 'جلالین جلد اول'],
+    ['subj5', 'Jalalain Jild Sani', 'جلالین جلد ثانی'],
+    ['subj6', 'Sharh-ul-Aqaid wa Fahm-e-Falakiyaat', 'شرح العقائد و فہم فلکیات'],
+    ['subj7', 'Diwan-e-Hamasah', 'دیوان حماسہ'],
+  ],
+  Sabia: [
+    ['subj1', 'Tafseer Baidawi', 'تفسیر بیضاوی'],
+    ['subj2', 'Hidayah Jild Suwwam', 'ہدایہ جلد سوم'],
+    ['subj3', 'Mishkat Jild Duwam', 'مشکوۃ جلد دوم'],
+    ['subj4', 'Al-Tibyan / Aaina-e-Qadiyaniyat', 'التبیان / آئینہ قادیانیت'],
+    ['subj5', 'Nukhbat-ul-Fikr / Taisir Mustalah-ul-Hadith', 'نخبۃ الفکر / تیسیر مصطلح الحدیث'],
+    ['subj6', 'Mishkat Jild Awwal', 'مشکوۃ جلد اول'],
+    ['subj7', 'Hidayah Jild Chaharam', 'ہدایہ جلد چہارم'],
+  ],
+  Dorah: [
+    ['subj1', 'Bukhari Awwal', 'بخاری اول'],
+    ['subj2', 'Bukhari Sani', 'بخاری ثانی'],
+    ['subj3', 'Tirmizi Awwal', 'ترمذی اول'],
+    ['subj4', 'Tirmizi Sani', 'ترمذی ثانی'],
+    ['subj5', 'Muslim', 'مسلم'],
+    ['subj6', 'Sunan Nasai / Ibn Majah', 'سنن نسائی و ابن ماجہ'],
+    ['subj7', 'Sunan Abu Dawood', 'سنن ابو داؤد'],
+    ['subj8', 'Tahawi Sharif', 'طحاوی شریف'],
+  ],
+};
+
+const CLASS_LABELS_URDU = {
+  Oula: 'درجہ اولی',
+  Sania: 'درجہ ثانیہ',
+  Salisa: 'درجہ ثالثہ',
+  Rabia: 'درجہ رابعہ',
+  Khamisa: 'درجہ خامسہ',
+  Sadisa: 'درجہ سادسہ',
+  Sabia: 'درجہ سابعہ',
+  Dorah: 'دورہ حدیث',
+};
+
+const RESIDENT_LABELS_URDU = {
+  Resident: 'رہائشی',
+  'Non-Resident': 'غیر رہائشی',
+};
+const buildSubjectSets = (studentClass) => {
+  const firstSet = CLASS_SUBJECTS[studentClass] || [];
+  const secondStart = studentClass === 'Dorah' ? 9 : 8;
+  const secondSet = firstSet.map(([, englishName, urduName], index) => [
+    `subj${secondStart + index}`,
+    englishName,
+    urduName,
+  ]);
+
+  return { firstSet, secondSet };
+};
 
 export default function ViewProfileLayout() {
   return (
@@ -16,629 +118,346 @@ export default function ViewProfileLayout() {
 }
 
 function ViewProfile() {
-  const searchParams = useSearchParams();
-  const id = searchParams.get('id');
-  console.log("id---->", id);
   const [student, setStudent] = useState(null);
   const [studentMarks, setStudentMarks] = useState({});
-
-  // const classSubjects = {
-  //   Oula: [
-  //     { name: "subj1", subName: "Arabic Grammar (Sarf and Nahv)" },
-  //     { name: "subj2", subName: "Arabic Rhetoric (Bayan, Ma'ani, and Badī')" },
-  //     { name: "subj3", subName: "Logic (Mantiq)" },
-  //     { name: "subj4", subName: "Islamic Studies (Aqa'id and Fiqh)" },
-  //     { name: "subj5", subName: "History (Tarikh)" },
-  //     { name: "subj6", subName: "Quranic Exegesis (Tafsir)" },
-  //     { name: "subj7", subName: "Principles of Jurisprudence (Usul al-Fiqh)" },
-  //     { name: "subj8", subName: "Theology (Ilm al-Kalam)" }
-  //   ],
-  //   Sania: [
-  //     { name: "subj1", subName: "Tafsir" },
-  //     { name: "subj2", subName: "Hadith" },
-  //     { name: "subj3", subName: "Fiqh" },
-  //     { name: "subj4", subName: "Aqa'id" },
-  //     { name: "subj5", subName: "Arabic Grammar" }
-  //   ],
-  //   Salisa: [
-  //     { name: "subj1", subName: "Tafsir" },
-  //     { name: "subj2", subName: "Hadith" },
-  //     { name: "subj3", subName: "Fiqh" },
-  //     { name: "subj4", subName: "Aqa'id" },
-  //     { name: "subj5", subName: "Arabic Grammar" }
-  //   ],
-  //   Rabia: [
-  //     { name: "subj1", subName: "Tafsir" },
-  //     { name: "subj2", subName: "Hadith" },
-  //     { name: "subj3", subName: "Fiqh" },
-  //     { name: "subj4", subName: "Aqa'id" },
-  //     { name: "subj5", subName: "Arabic Grammar" }
-  //   ],
-  //   Khamisa: [
-  //     { name: "subj1", subName: "Tafsir" },
-  //     { name: "subj2", subName: "Hadith" },
-  //     { name: "subj3", subName: "Fiqh" },
-  //     { name: "subj4", subName: "Aqa'id" },
-  //     { name: "subj5", subName: "Arabic Grammar" }
-  //   ],
-  //   Sadisa: [
-  //     { name: "subj1", subName: "Tafsir" },
-  //     { name: "subj2", subName: "Hadith" },
-  //     { name: "subj3", subName: "Fiqh" },
-  //     { name: "subj4", subName: "Aqa'id" },
-  //     { name: "subj5", subName: "Arabic Grammar" }
-  //   ],
-  //   Sabia: [
-  //     { name: "subj1", subName: "Tafsir" },
-  //     { name: "subj2", subName: "Hadith" },
-  //     { name: "subj3", subName: "Fiqh" },
-  //     { name: "subj4", subName: "Aqa'id" },
-  //     { name: "subj5", subName: "Arabic Grammar" }
-  //   ],
-  //   Dorah: [
-  //     { name: "subj1", subName: "Sahih-al-Bukhari" },
-  //     { name: "subj2", subName: "Sahih Muslim" },
-  //     { name: "subj3", subName: "Sunan Abu Dawood" },
-  //     { name: "subj4", subName: "Tirmidhi" },
-  //     { name: "subj5", subName: "Nasai" }
-  //   ]
-  // };
-
-
-  const classSubjects = {
-    Oula: [
-      { name: "subj1", subName: "Irshad-us-Sarf", subNameUr: "ارشاد الصرف", totalNum: '100', obtNum: '80' },
-      { name: "subj2", subName: "Jamal-ul-Quran", subNameUr: "جمال القرآن", totalNum: '100', obtNum: '80' },
-      { name: "subj3", subName: "Tamreen-un-Nahw", subNameUr: "تمرین النحو", totalNum: '100', obtNum: '80' },
-      { name: "subj4", subName: "Iqna-ud-Dameer", subNameUr: "اقناع الضمیر", totalNum: '100', obtNum: '80' },
-      { name: "subj5", subName: "Tamreen-us-Sarf", subNameUr: "تمرین الصرف", totalNum: '100', obtNum: '80' },
-      { name: "subj6", subName: "Al-Fiqh-ul-Muyassar", subNameUr: "الفقہ المیسر", totalNum: '100', obtNum: '80' },
-      { name: "subj7", subName: "At-Tariqat-ul-Asriyyah", subNameUr: "الطریقۃ العصریہ", totalNum: '100', obtNum: '80' },
-
-      { name: "subj8", subName: "Irshad-us-Sarf", subNameUr: "ارشاد الصرف", totalNum: '100', obtNum: '80' },
-      { name: "subj9", subName: "Jamal-ul-Quran", subNameUr: "جمال القرآن", totalNum: '100', obtNum: '80' },
-      { name: "subj10", subName: "Tamreen-un-Nahw", subNameUr: "تمرین النحو", totalNum: '100', obtNum: '80' },
-      { name: "subj11", subName: "Iqna-ud-Dameer", subNameUr: "اقناع الضمیر", totalNum: '100', obtNum: '80' },
-      { name: "subj12", subName: "Tamreen-us-Sarf", subNameUr: "تمرین الصرف", totalNum: '100', obtNum: '80' },
-      { name: "subj13", subName: "Al-Fiqh-ul-Muyassar", subNameUr: "الفقہ المیسر", totalNum: '100', obtNum: '80' },
-      { name: "subj14", subName: "At-Tariqat-ul-Asriyyah", subNameUr: "الطریقۃ العصریہ", totalNum: '100', obtNum: '80' },
-    ],
-    Sania: [
-      { name: "subj1", subName: "Tafseer-ul-Quran", subNameUr: "تفسیر القرآن", totalNum: '100', obtNum: '80' },
-      { name: "subj2", subName: "Quduri Awwal", subNameUr: "قدوری اول", totalNum: '100', obtNum: '80' },
-      { name: "subj3", subName: "Fawaid-e-Makkiyah / Tajweed / Imla / Khushkhatti", subNameUr: "فوائد مکیہ / تجوید / املا / خوشخطی", totalNum: '100', obtNum: '80' },
-      { name: "subj4", subName: "Ilm-us-Sighah", subNameUr: "علم الصیغہ", totalNum: '100', obtNum: '80' },
-      { name: "subj5", subName: "Hidayat-un-Nahw", subNameUr: "ھدایۃ النحو", totalNum: '100', obtNum: '80' },
-      { name: "subj6", subName: "Taisir-ul-Mantiq", subNameUr: "تیسیر المنطق", totalNum: '100', obtNum: '80' },
-      { name: "subj7", subName: "Al-Qiraat-ur-Rashidah / Muallim-ul-Insha", subNameUr: "لقراءۃ الراشدہ / معلم الانشاء", totalNum: '100', obtNum: '80' },
-
-      { name: "subj8", subName: "Tafseer-ul-Quran", subNameUr: "تفسیر القرآن", totalNum: '100', obtNum: '80' },
-      { name: "subj9", subName: "Quduri Awwal", subNameUr: "قدوری اول", totalNum: '100', obtNum: '80' },
-      { name: "subj10", subName: "Fawaid-e-Makkiyah / Tajweed / Imla / Khushkhatti", subNameUr: "فوائد مکیہ / تجوید / املا / خوشخطی", totalNum: '100', obtNum: '80' },
-      { name: "subj11", subName: "Ilm-us-Sighah", subNameUr: "علم الصیغہ", totalNum: '100', obtNum: '80' },
-      { name: "subj12", subName: "Hidayat-un-Nahw", subNameUr: "ھدایۃ النحو", totalNum: '100', obtNum: '80' },
-      { name: "subj13", subName: "Taisir-ul-Mantiq", subNameUr: "تیسیر المنطق", totalNum: '100', obtNum: '80' },
-      { name: "subj14", subName: "Al-Qiraat-ur-Rashidah / Muallim-ul-Insha", subNameUr: "لقراءۃ الراشدہ / معلم الانشاء", totalNum: '100', obtNum: '80' },
-    ],
-    Salisa: [
-      { name: "subj1", subName: "Kafiya", subNameUr: "کافیہ", totalNum: '100', obtNum: '80' },
-      { name: "subj2", subName: "Quduri Sani", subNameUr: "قدوری ثانی", totalNum: '100', obtNum: '80' },
-      { name: "subj3", subName: "Usul-ush-Shashi", subNameUr: "اصول الشاشی", totalNum: '100', obtNum: '80' },
-      { name: "subj4", subName: "Tafseer-ul-Quran", subNameUr: "تفسیر القرآن", totalNum: '100', obtNum: '80' },
-      { name: "subj5", subName: "Nafhat-ul-Arab", subNameUr: "نفحۃ العرب", totalNum: '100', obtNum: '80' },
-      { name: "subj6", subName: "Sharh-ut-Tahzeeb", subNameUr: "شرح التہذیب", totalNum: '100', obtNum: '80' },
-      { name: "subj7", subName: "Sharh-e-Miat-e-Abd-ur-Rasool", subNameUr: "شرح مائۃ عبد الرسول", totalNum: '100', obtNum: '80' },
-
-      { name: "subj8", subName: "Kafiya", subNameUr: "کافیہ", totalNum: '100', obtNum: '80' },
-      { name: "subj9", subName: "Quduri Sani", subNameUr: "قدوری ثانی", totalNum: '100', obtNum: '80' },
-      { name: "subj10", subName: "Usul-ush-Shashi", subNameUr: "اصول الشاشی", totalNum: '100', obtNum: '80' },
-      { name: "subj11", subName: "Tafseer-ul-Quran", subNameUr: "تفسیر القرآن", totalNum: '100', obtNum: '80' },
-      { name: "subj12", subName: "Nafhat-ul-Arab", subNameUr: "نفحۃ العرب", totalNum: '100', obtNum: '80' },
-      { name: "subj13", subName: "Sharh-ut-Tahzeeb", subNameUr: "شرح التہذیب", totalNum: '100', obtNum: '80' },
-      { name: "subj14", subName: "Sharh-e-Miat-e-Abd-ur-Rasool", subNameUr: "شرح مائۃ عبد الرسول", totalNum: '100', obtNum: '80' }
-    ],
-    Rabia: [
-      { name: "subj1", subName: "Tafseer-ul-Quran", subNameUr: "تفسیر القرآن", totalNum: '100', obtNum: '80' },
-      { name: "subj2", subName: "Kanz Jild Sani", subNameUr: "کنز جلد ثانی", totalNum: '100', obtNum: '80' },
-      { name: "subj3", subName: "Maqamat", subNameUr: "مقامات", totalNum: '100', obtNum: '80' },
-      { name: "subj4", subName: "Qutbi", subNameUr: "قطبی", totalNum: '100', obtNum: '80' },
-      { name: "subj5", subName: "Noor-ul-Anwar", subNameUr: "نور الانوار", totalNum: '100', obtNum: '80' },
-      { name: "subj6", subName: "Sharh-e-Jami", subNameUr: "شرح جامی", totalNum: '100', obtNum: '80' },
-      { name: "subj7", subName: "Kanz Jild Awwal", subNameUr: "کنز جلد اول", totalNum: '100', obtNum: '80' },
-
-      { name: "subj8", subName: "Tafseer-ul-Quran", subNameUr: "تفسیر القرآن", totalNum: '100', obtNum: '80' },
-      { name: "subj9", subName: "Kanz Jild Sani", subNameUr: "کنز جلد ثانی", totalNum: '100', obtNum: '80' },
-      { name: "subj10", subName: "Maqamat", subNameUr: "مقامات", totalNum: '100', obtNum: '80' },
-      { name: "subj11", subName: "Qutbi", subNameUr: "قطبی", totalNum: '100', obtNum: '80' },
-      { name: "subj12", subName: "Noor-ul-Anwar", subNameUr: "نور الانوار", totalNum: '100', obtNum: '80' },
-      { name: "subj13", subName: "Sharh-e-Jami", subNameUr: "شرح جامی", totalNum: '100', obtNum: '80' },
-      { name: "subj14", subName: "Kanz Jild Awwal", subNameUr: "کنز جلد اول", totalNum: '100', obtNum: '80' },
-    ],
-    Khamisa: [
-      { name: "subj1", subName: "Tafseer-ul-Quran", subNameUr: "تفسیر القرآن", totalNum: '100', obtNum: '80' },
-      { name: "subj2", subName: "Hidayah Jild Awwal", subNameUr: "الفوز الکبیر / سراجی", totalNum: '100', obtNum: '80' },
-      { name: "subj3", subName: "Mukhtasar-ul-Maani Awwal", subNameUr: "مختصر المعانی اول", totalNum: '100', obtNum: '80' },
-      { name: "subj4", subName: "Diwan-e-Mutanabbi", subNameUr: "دیوان متنبی", totalNum: '100', obtNum: '80' },
-      { name: "subj5", subName: "Mukhtasar-ul-Maani Sani", subNameUr: "مختصر المعانی ثانی", totalNum: '100', obtNum: '80' },
-      { name: "subj6", subName: "Mueen-ul-Falsafa", subNameUr: "معین الفلسفہ", totalNum: '100', obtNum: '80' },
-      { name: "subj7", subName: "Hasami", subNameUr: "حسامی", totalNum: '100', obtNum: '80' },
-
-      { name: "subj8", subName: "Tafseer-ul-Quran", subNameUr: "تفسیر القرآن", totalNum: '100', obtNum: '80' },
-      { name: "subj9", subName: "Hidayah Jild Awwal", subNameUr: "الفوز الکبیر / سراجی", totalNum: '100', obtNum: '80' },
-      { name: "subj10", subName: "Mukhtasar-ul-Maani Awwal", subNameUr: "مختصر المعانی اول", totalNum: '100', obtNum: '80' },
-      { name: "subj11", subName: "Diwan-e-Mutanabbi", subNameUr: "دیوان متنبی", totalNum: '100', obtNum: '80' },
-      { name: "subj12", subName: "Mukhtasar-ul-Maani Sani", subNameUr: "مختصر المعانی ثانی", totalNum: '100', obtNum: '80' },
-      { name: "subj13", subName: "Mueen-ul-Falsafa", subNameUr: "معین الفلسفہ", totalNum: '100', obtNum: '80' },
-      { name: "subj14", subName: "Hasami", subNameUr: "حسامی", totalNum: '100', obtNum: '80' },
-    ],
-    Sadisa: [
-      { name: "subj1", subName: "Al-Fauz-ul-Kabeer / Siraji", subNameUr: "الفوز الکبیر / سراجی", totalNum: '100', obtNum: '80' },
-      { name: "subj2", subName: "Tauzeeh", subNameUr: "توضیح", totalNum: '100', obtNum: '80' },
-      { name: "subj3", subName: "Hidayah Jild Sani", subNameUr: "ھدایہ جلد ثانی", totalNum: '100', obtNum: '80' },
-      { name: "subj4", subName: "Jalalain Jild Awwal", subNameUr: "جلالین جلد اول", totalNum: '100', obtNum: '80' },
-      { name: "subj5", subName: "Jalalain Jild Sani", subNameUr: "جلالین جلد ثانی", totalNum: '100', obtNum: '80' },
-      { name: "subj6", subName: "Sharh-ul-Aqaid wa Fahm-e-Falakiyaat", subNameUr: "شرح العقائد و فہم فلکیات", totalNum: '100', obtNum: '80' },
-      { name: "subj7", subName: "Diwan-e-Hamasah", subNameUr: "دیوان حماسہ", totalNum: '100', obtNum: '80' },
-
-      { name: "subj8", subName: "Al-Fauz-ul-Kabeer / Siraji", subNameUr: "الفوز الکبیر / سراجی", totalNum: '100', obtNum: '80' },
-      { name: "subj9", subName: "Tauzeeh", subNameUr: "توضیح", totalNum: '100', obtNum: '80' },
-      { name: "subj10", subName: "Hidayah Jild Sani", subNameUr: "ھدایہ جلد ثانی", totalNum: '100', obtNum: '80' },
-      { name: "subj11", subName: "Jalalain Jild Awwal", subNameUr: "جلالین جلد اول", totalNum: '100', obtNum: '80' },
-      { name: "subj12", subName: "Jalalain Jild Sani", subNameUr: "جلالین جلد ثانی", totalNum: '100', obtNum: '80' },
-      { name: "subj13", subName: "Sharh-ul-Aqaid wa Fahm-e-Falakiyaat", subNameUr: "شرح العقائد و فہم فلکیات", totalNum: '100', obtNum: '80' },
-      { name: "subj14", subName: "Diwan-e-Hamasah", subNameUr: "دیوان حماسہ", totalNum: '100', obtNum: '80' },
-
-    ],
-    Sabia: [
-      { name: "subj1", subName: "Tafseer Baidawi", subNameUr: "تفسیر بیضاوی", totalNum: '100', obtNum: '80' },
-      { name: "subj2", subName: "Hidayah Jild Suwwam", subNameUr: "ھدایہ جلد سوم", totalNum: '100', obtNum: '80' },
-      { name: "subj3", subName: "Mishkat Jild Duwam", subNameUr: "مشکوۃ جلد دوم", totalNum: '100', obtNum: '80' },
-      { name: "subj4", subName: "Al-Tibyan / Aaina-e-Qadiyaniyat", subNameUr: "التبیان / آئینہ قادیانیت", totalNum: '100', obtNum: '80' },
-      { name: "subj5", subName: "Nukhbat-ul-Fikr / Taisir Mustalah-ul-Hadith", subNameUr: "نخبۃالفکر / تیسیر مصطلح الحدیث", totalNum: '100', obtNum: '80' },
-      { name: "subj6", subName: "Mishkat Jild Awwal", subNameUr: "مشکوۃ جلد اول", totalNum: '100', obtNum: '80' },
-      { name: "subj7", subName: "Hidayah Jild Chaharam", subNameUr: "ھدایہ جلد چہارم", totalNum: '100', obtNum: '80' },
-
-      { name: "subj8", subName: "Tafseer Baidawi", subNameUr: "تفسیر بیضاوی", totalNum: '100', obtNum: '80' },
-      { name: "subj9", subName: "Hidayah Jild Suwwam", subNameUr: "ھدایہ جلد سوم", totalNum: '100', obtNum: '80' },
-      { name: "subj10", subName: "Mishkat Jild Duwam", subNameUr: "مشکوۃ جلد دوم", totalNum: '100', obtNum: '80' },
-      { name: "subj11", subName: "Al-Tibyan / Aaina-e-Qadiyaniyat", subNameUr: "التبیان / آئینہ قادیانیت", totalNum: '100', obtNum: '80' },
-      { name: "subj12", subName: "Nukhbat-ul-Fikr / Taisir Mustalah-ul-Hadith", subNameUr: "نخبۃالفکر / تیسیر مصطلح الحدیث", totalNum: '100', obtNum: '80' },
-      { name: "subj13", subName: "Mishkat Jild Awwal", subNameUr: "مشکوۃ جلد اول", totalNum: '100', obtNum: '80' },
-      { name: "subj14", subName: "Hidayah Jild Chaharam", subNameUr: "ھدایہ جلد چہارم", totalNum: '100', obtNum: '80' },
-
-    ],
-    Dorah: [
-      { name: "subj1", subName: "Bukhari Awwal", subNameUr: "بخاری اول", totalNum: '100', obtNum: '80' },
-      { name: "subj2", subName: "Bukhari Sani", subNameUr: "بخاری ثانی", totalNum: '100', obtNum: '80' },
-      { name: "subj3", subName: "Tirmizi Awwal", subNameUr: "ترمذی اول", totalNum: '100', obtNum: '80' },
-      { name: "subj4", subName: "Tirmizi Sani", subNameUr: "ترمذی ثانی", totalNum: '100', obtNum: '80' },
-      { name: "subj5", subName: "Muslim", subNameUr: "مسلم", totalNum: '100', obtNum: '80' },
-      { name: "subj6", subName: "Sunan Nasai / Ibn Majah", subNameUr: "سنن نسائی و ابن ماجہ", totalNum: '100', obtNum: '80' },
-      { name: "subj7", subName: "Sunan Abu Dawood ", subNameUr: "سنن ابو داؤد", totalNum: '100', obtNum: '80' },
-      { name: "subj8", subName: "Tahawi Sharif", subNameUr: "طحاوی شریف", totalNum: '100', obtNum: '80' },
-
-      { name: "subj9", subName: "Bukhari Awwal", subNameUr: "بخاری اول", totalNum: '100', obtNum: '80' },
-      { name: "subj10", subName: "Bukhari Sani", subNameUr: "بخاری ثانی", totalNum: '100', obtNum: '80' },
-      { name: "subj11", subName: "Tirmizi Awwal", subNameUr: "ترمذی اول", totalNum: '100', obtNum: '80' },
-      { name: "subj12", subName: "Tirmizi Sani", subNameUr: "ترمذی ثانی", totalNum: '100', obtNum: '80' },
-      { name: "subj13", subName: "Muslim", subNameUr: "مسلم", totalNum: '100', obtNum: '80' },
-      { name: "subj14", subName: "Sunan Nasai / Ibn Majah", subNameUr: "سنن نسائی و ابن ماجہ", totalNum: '100', obtNum: '80' },
-      { name: "subj15", subName: "Sunan Abu Dawood ", subNameUr: "سنن ابو داؤد", totalNum: '100', obtNum: '80' },
-      { name: "subj16", subName: "Tahawi Sharif", subNameUr: "طحاوی شریف", totalNum: '100', obtNum: '80' },
-
-
-    ]
-  };
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const id = searchParams.get('id');
 
   useEffect(() => {
     const stored = sessionStorage.getItem('viewStudent');
-
     if (!stored) return;
 
     const parsed = JSON.parse(stored);
     if (parsed.id != id) return;
 
     setStudent(parsed);
-    console.log("parsed --->", parsed);
-    console.log("parsed.std_class --->", parsed.std_class);
 
     const fetchMarks = async () => {
       try {
-        const data = await fetch(`/portal/api/even_stds_table?std_class=${parsed.std_class}&roll_number=${parsed.roll_number}`);
-
-        const response = await data.json();
-        console.log("response.data-4545---->", response.data);
-        setStudentMarks(response?.data)
-        const foundStudentmarks = response.data;
-        console.log("foundStudentmarks----->", foundStudentmarks);
-        // setStudentMarks(foundStudentmarks);
+        const response = await fetch(`/portal/api/even_stds_table?std_class=${parsed.std_class}&roll_number=${parsed.roll_number}`);
+        const json = await response.json();
+        setStudentMarks(json?.data || {});
       } catch (error) {
-        console.log("error----->", error);
-        // setError('Failed to load student data');
+        console.error('Failed to load student marks:', error);
       }
     };
 
     fetchMarks();
-
   }, [id]);
 
+  const { firstSet, secondSet } = useMemo(() => buildSubjectSets(student?.std_class), [student?.std_class]);
+
+  const handleBack = () => {
+    router.back();
+  };
+
+  const waitForImages = async (element) => {
+    const images = Array.from(element.querySelectorAll('img'));
+    await Promise.all(
+      images.map((image) => {
+        if (image.complete) return Promise.resolve();
+        return new Promise((resolve) => {
+          image.onload = resolve;
+          image.onerror = resolve;
+        });
+      })
+    );
+  };
+
+  const loadReportFonts = async () => {
+    if (!document.fonts || typeof FontFace === 'undefined') return;
+
+    const fontDefinitions = [
+      ['Jameel', '/portal/fonts/Jameel%20Noori%20Nastaleeq%20Regular.ttf'],
+      ['Faiz', '/portal/fonts/Faiz%20Lahori%20Nastaleeq%20Regular.ttf'],
+    ];
+
+    await Promise.all(
+      fontDefinitions.map(async ([family, source]) => {
+        const alreadyLoaded = Array.from(document.fonts).some(
+          (fontFace) => fontFace.family.replaceAll('"', '') === family && fontFace.status === 'loaded'
+        );
+        if (alreadyLoaded) return;
+
+        const fontFace = new FontFace(family, `url("${source}")`);
+        const loadedFont = await fontFace.load();
+        document.fonts.add(loadedFont);
+      })
+    );
+
+    await document.fonts.load('20px Jameel');
+    await document.fonts.load('20px Faiz');
+    await document.fonts.ready;
+  };
+
+  const captureReport = async () => {
+    const html2canvas = (await import('html2canvas')).default;
+    const element = document.getElementById('marksheet');
+    if (!element) return null;
+
+    await loadReportFonts();
+    if (document.fonts?.ready) {
+      await document.fonts.ready;
+    }
+    await waitForImages(element);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    return html2canvas(element, {
+      scale: 4,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      width: element.scrollWidth,
+      height: element.scrollHeight,
+      windowWidth: element.scrollWidth,
+      windowHeight: element.scrollHeight,
+      logging: false,
+    });
+  };
 
   const handleSavePDF = async () => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !student) return;
 
-    const html2canvas = (await import('html2canvas')).default;
     const jsPDF = (await import('jspdf')).jsPDF;
+    const canvas = await captureReport();
+    if (!canvas) return;
 
-    const element = document.getElementById('marksheet');
-
-    const canvas = await html2canvas(element, {
-      scale: 2,
-      useCORS: true,
-    });
-
-    const imgData = canvas.toDataURL('image/jpeg');
-    console.log(imgData);
-
+    const imgData = canvas.toDataURL('image/png');
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'mm',
       format: 'a4',
+      compress: false,
+      precision: 16,
     });
 
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
+    const imageHeight = (canvas.height * pageWidth) / canvas.width;
+    const fittedHeight = Math.min(imageHeight, pageHeight);
 
-    const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-    pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, imgHeight);
-    pdf.save(`monthly_report_${student.std_name + ' ' + `s/o` + ' ' + student.std_fname}.pdf`);
+    pdf.addImage(imgData, 'PNG', 0, 0, pageWidth, fittedHeight, undefined, 'NONE');
+    pdf.save(`monthly_report_${student.std_name}_${student.std_fname}.pdf`);
   };
 
+  const handleSaveJPG = async () => {
+    if (typeof window === 'undefined' || !student) return;
 
-  const getRowStyle = (index) => ({
-    backgroundColor: index % 2 === 0 ? '#ffffff' : '#f9f9f9',
-  });
+    const canvas = await captureReport();
+    if (!canvas) return;
 
-  if (!student) return <p>Loading...</p>;
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/jpeg', 0.98);
+    link.download = `monthly_report_${student.std_name}_${student.std_fname}.jpg`;
+    link.click();
+  };
 
-  const date = new Date();
-  const options = { year: 'numeric', month: 'short' };
-  const currentMonthYear = date.toLocaleDateString('en-US', options).toUpperCase();
+  if (!student) {
+    return (
+      <SessionGuard userRoll={ShowEvennPageTo}>
+        <div className={styles.pageWrapper}>
+          <div style={{ textAlign: 'center', padding: '50px' }}>
+            <p style={{ color: '#64748b' }}>Loading...</p>
+          </div>
+        </div>
+      </SessionGuard>
+    );
+  }
 
-  const yearNames = {
-  "Oula": "درجہ اولی",
-  "Sania": "درجہ ثانیہ",
-  "Salisa": "درجہ ثالثہ",
-  "Rabia": "درجہ رابعہ",
-  "Khamisa": "درجہ خامسہ",
-  "Sadisa": "درجہ سادسہ",
-  "Sabia": "درجہ سابعہ",
-  "Dorah": "دورہ حدیث"
-};
+  const currentMonthYear = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
 
   return (
-      <SessionGuard
-          userRoll={ShowEvennPageTo}
-        >
-    <Suspense>
-      <div id="marksheet" style={containerStyle}>
-        <div >
-          <img
-            src="/portal/FormTopImg-01.jpg"
-            alt="Form Top"
-            style={{ width: '100%', height: 'auto' }}
-          />
+    <SessionGuard userRoll={ShowEvennPageTo}>
+      <div className={styles.pageWrapper}>
+        <button className={styles.backButton} onClick={handleBack}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+          Back
+        </button>
 
-          <div style={{ borderTop: "5px solid #2980b9", marginBottom: 2 }}></div>
-
-          <div style={{ display: 'flex' }}>
-            <div style={{ textAlign: 'center', width: '80%', paddingRight: 1, borderRight: 1, borderColor: 'white' }}>
-              <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>Students Report</h2>
-            </div>
-            <div style={{ textAlign: 'center', width: '20%' }}>
-              <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>{currentMonthYear}</h2>
-              {/* <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>JUN 2025</h2> */}
+        <div id="marksheet" className={styles.reportContainer}>
+          <div className={styles.reportHeader}>
+            <div className={styles.headerDecoration}></div>
+            <div className={styles.headerContent}>
+              <div className={styles.headerLeft}>
+                <div className={styles.headerLogo}>
+                  <span className={styles.logoText}>Jamia Ali Madarsa</span>
+                </div>
+                <p className={styles.branchText}>Islamic Educational Institution</p>
+                <p className={styles.deptText}>Evening Student</p>
+              </div>
+              <div className={styles.headerRight}>
+                <h1 className={styles.reportTitle}>Yearly Report</h1>
+                <span className={styles.monthBadge}>{currentMonthYear}</span>
+              </div>
             </div>
           </div>
 
-          <div style={{ borderBottom: "5px solid #2980b9", marginTop: 2 }}></div>
-
-          <h3 dir="rtl" style={sectionHeader}>طلبہ علم کی تفصیلات:</h3>
-          <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start', alignItems: 'center', justifyContent: 'center', flexDirection: 'row-reverse' }}>
-            {/* <img src={student.picture} alt="student" style={imageStyle} /> */}
-            <img
-              src={
-                student.std_picture
-                  ? `/portal${student.std_picture}`
-                  : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
-              }
-              alt="student"
-              style={imageStyle}
-            />
-
-            <table style={{ ...fancyTableStyle, width: '100%' }}>
-
-              <tbody>
-                {[['طالب علم کا نام', student.std_name], ['والد کا نام', student.std_fname], ['عمر',
-                  <div style={{ display: 'flex' }}>
-                    <div style={{ flex: 1 }} >{'سال - '}</div>
-                    <div style={{}}>{student.std_age}</div>
-
-                    {/* {`سال ${student.std_age}`} */}
-                  </div>], ['نگران', student.std_tutorname]]
-                  .slice(0, 4)
-                  .map((row, i) => (
-                    <tr key={i} style={getRowStyle(i)}>
-                      <td style={{ padding: '6px', textAlign: 'right', }}>{row[1]}</td>  {/* Swap the order */}
-                      <td style={{ padding: '6px', textAlign: 'right', }}><p style={{ fontWeight: 'bold', }}> {':' + " " + row[0]}</p></td>   {/* Swap the order */}
-                    </tr>
-                  ))}
-              </tbody>
-
-            </table>
-
-
-            <table style={{ ...fancyTableStyle, width: '100%' }}>
-
-              <tbody>
-                {[['رول نمبر', student.roll_number], ['فون نمبر', student.std_fphone],
-                  ['کلاس', yearNames[student.std_class] || student.std_class], // Using yearNames object to get Urdu class name
-                 ['رہائشی',
-                  student.std_resident === 'Resident' ? 'رہائشی' :
-                    student.std_resident === 'Non-Resident' ? 'غیر رہائشی' :
-                      'null'
-                ], ['Name of Sponsor:', student.std_sponser
-                ]].slice(0, 4).map((row, i) => (
-                  <tr key={i} style={getRowStyle(i)}>
-                    <td style={{ padding: '6px', textAlign: 'right' }}>{row[1]}</td>  {/* Swap the order */}
-                    <td style={{ padding: '6px', textAlign: 'right', }}><p style={{ fontWeight: 'bold', }}> {':' + " " + row[0]}</p></td>   {/* Swap the order */}
-                  </tr>
-                ))}
-              </tbody>
-
-            </table>
-
+          <div className={styles.studentSummary}>
+            <div className={styles.summaryContent}>
+              <div className={styles.profileImageWrapper}>
+                {student.std_picture ? (
+                  <img src={`/portal${student.std_picture}`} alt="Student" className={styles.profileImage} />
+                ) : (
+                  <img
+                    src="https://ui-avatars.com/api/?name=Student&background=f8fafc&color=0f3d66&size=160&bold=true"
+                    alt="No student picture available"
+                    className={styles.profileImage}
+                  />
+                )}
+              </div>
+              <div className={styles.summaryDetails}>
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>طالب علم کا نام</span>
+                  <span className={styles.summaryValue}>{student.std_name}</span>
+                </div>
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>والد کا نام</span>
+                  <span className={styles.summaryValue}>{student.std_fname}</span>
+                </div>
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>کلاس</span>
+                  <span className={`${styles.summaryValue} ${styles.urduValue}`} lang="ur" dir="rtl">{CLASS_LABELS_URDU[student.std_class] || student.std_class}</span>
+                </div>
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>رول نمبر</span>
+                  <span className={styles.summaryValue}>#{student.roll_number}</span>
+                </div>
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>فون نمبر</span>
+                  <span className={styles.summaryValue}>{student.std_fphone || 'N/A'}</span>
+                </div>
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>رہائشی</span>
+                  <span className={`${styles.summaryValue} ${styles.urduValue}`} lang="ur" dir="rtl">{RESIDENT_LABELS_URDU[student.std_resident] || student.std_resident || 'N/A'}</span>
+                </div>
+              </div>
+            </div>
           </div>
 
+          <div className={styles.reportSections}>
+            <div className={styles.educationRow}>
+              <div className={styles.sectionCard}>
+                <div className={styles.sectionHeader}>
+                  <div className={styles.sectionIcon}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                    </svg>
+                  </div>
+                  <h2 className={styles.sectionTitle} lang="ur" dir="rtl">سہ ماہی</h2>
+                </div>
+                <div className={styles.sectionContent}>
+                  {firstSet.length === 0 ? (
+                    <div className={styles.infoRow}>
+                      <span className={styles.infoLabel}>Subjects</span>
+                      <span className={styles.infoValue}>No subjects found</span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className={styles.subjectTableHeader}>
+                        <span lang="ur" dir="rtl">حاصل شدہ</span>
+                        <span lang="ur" dir="rtl">کل نمبرات</span>
+                        <span lang="ur" dir="rtl">مضامین</span>
+                      </div>
+                      {firstSet.map(([fieldName, englishName, urduName]) => (
+                        <div className={styles.subjectTableRow} key={fieldName}>
+                          <span className={styles.subjectMarkValue}>{studentMarks?.[fieldName] ?? student?.[fieldName] ?? '-'}</span>
+                          <span className={styles.subjectTotalValue}>100</span>
+                          <span className={styles.subjectName} lang="ur" dir="rtl">{urduName}</span>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                </div>
+              </div>
 
-          <div style={{ margin: '10px 0 10px', display: 'flex', width: '100%', justifyContent: 'space-around', flexDirection: 'row-reverse' }}>
-
-            <div style={{ width: '47%' }}>
-              {/* table one */}
-              <h3 style={{
-                textAlign: 'center',
-                width: '100%',
-                backgroundColor: '#2980b9',
-                color: 'white',
-                padding: '5px 10px',
-                margin: '10px 0 10px',
-                // fontWeight: 'bold',
-                borderRadius: '6px',
-                boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
-                fontSize: '20px',
-                fontFamily: 'Jameel',
-              }}>سہ ماہی</h3>
-              <table style={{ ...fancyTableStyle, borderSpacing: '10px', width: '100%' }}>
-                <thead style={{ backgroundColor: ' rgba(156, 190, 245, 0.2)', padding: '50px' }}>
-                  <tr>
-                    <th style={{ width: '10%', textAlign: 'center', fontSize: '20px', fontFamily: 'Jameel', color: 'black' }}>حاصل شدہ</th>
-                    <th style={{ width: '10%', textAlign: 'center', fontSize: '20px', fontFamily: 'Jameel', }}>کل نمبرات</th>
-                    <th style={{ padding: '5px', textAlign: 'right', fontSize: '20px', fontFamily: 'Jameel', }}>مضامین</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {classSubjects[student.std_class]?.slice(
-                    student.std_class === 'Dorah' ? 0 : 0,
-                    student.std_class === 'Dorah' ? 8 : 7
-                  ).map((subj, i) => (
-                    <tr key={i} style={getRowStyle(i)}>
-                      <td style={{ ...cellRightStyle, width: '10%', textAlign: 'center' }}>
-                        {studentMarks[subj.name] ??
-                          student[subj.name] ??
-                          '-'}
-                      </td>
-                      <td style={{ ...cellRightStyle, width: '10%', textAlign: 'center' }}>
-                        {subj.totalNum}
-                      </td>
-                      <td style={{ padding: '5px 10px 0px 0px', fontSize: '20px', width: '30%', textAlign: 'right', fontFamily: 'Jameel Noori Nastaleeq Kasheeda', }}>
-                        {subj.subNameUr + ' ' + '○'}
-                      </td>
-
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className={styles.sectionCard}>
+                <div className={styles.sectionHeader}>
+                  <div className={styles.sectionIcon}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                    </svg>
+                  </div>
+                  <h2 className={styles.sectionTitle} lang="ur" dir="rtl">ششماہی</h2>
+                </div>
+                <div className={styles.sectionContent}>
+                  {secondSet.length === 0 ? (
+                    <div className={styles.infoRow}>
+                      <span className={styles.infoLabel}>Subjects</span>
+                      <span className={styles.infoValue}>No subjects found</span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className={styles.subjectTableHeader}>
+                        <span lang="ur" dir="rtl">حاصل شدہ</span>
+                        <span lang="ur" dir="rtl">کل نمبرات</span>
+                        <span lang="ur" dir="rtl">مضامین</span>
+                      </div>
+                      {secondSet.map(([fieldName, englishName, urduName]) => (
+                        <div className={styles.subjectTableRow} key={fieldName}>
+                          <span className={styles.subjectMarkValue}>{studentMarks?.[fieldName] ?? student?.[fieldName] ?? '-'}</span>
+                          <span className={styles.subjectTotalValue}>100</span>
+                          <span className={styles.subjectName} lang="ur" dir="rtl">{urduName}</span>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                </div>
+              </div>
             </div>
 
-            <div style={{ width: '47%' }}>
-              {/* table two */}
-              {/* <h3 style={{ textAlign: 'center', color:'white',  backgroundColor: '#2980b9', width: '100%' }}>B</h3> */}
-              <h3 style={{
-                textAlign: 'center',
-                width: '100%',
-                backgroundColor: '#2980b9',
-                color: 'white',
-                padding: '5px 10px',
-                margin: '10px 0 10px',
-                // fontWeight: 'bold',
-                borderRadius: '6px',
-                boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
-                fontSize: '20px',
-                fontFamily: 'Jameel',
-              }}>ششمائی ماہی</h3>
-              <table style={{ ...fancyTableStyle, borderSpacing: '10px', width: '100%' }}>
-                <thead style={{ backgroundColor: ' rgba(156, 190, 245, 0.2)', padding: '50px' }}>
-                  <tr>
-                    <th style={{ width: '10%', textAlign: 'center', fontSize: '20px', fontFamily: 'Jameel', fontWeight: 'bold', color: 'black' }}>حاصل شدہ</th>
-                    <th style={{ width: '10%', textAlign: 'center', fontSize: '20px', fontFamily: 'Jameel', }}>کل نمبرات</th>
-                    <th style={{ padding: '5px', textAlign: 'right', fontSize: '20px', fontFamily: 'Jameel', }}>مضامین</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {classSubjects[student.std_class]?.slice(
-                    student.std_class === 'Dorah' ? 8 : 7,
-                    student.std_class === 'Dorah' ? 16 : 15
-                  ).map((subj, i) => (
-                    <tr key={i} style={getRowStyle(i)}>
-                      <td style={{ ...cellRightStyle, width: '10%', textAlign: 'center', }}>
-                        {studentMarks[subj.name] ??
-                          student[subj.name] ??
-                          '-'}
-                      </td>
-                      <td style={{ ...cellRightStyle, width: '10%', textAlign: 'center' }}>
-                        {subj.totalNum}
-                      </td>
-                      <td style={{ padding: '5px 10px 0px 0px', fontSize: '20px', width: '30%', textAlign: 'right', fontFamily: 'Jameel Noori Nastaleeq Kasheeda', }}>
-                        {subj.subNameUr + ' ' + '○'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className={`${styles.sectionCard} ${styles.feedbackSectionCard}`}>
+              <div className={styles.sectionHeader}>
+                <div className={styles.sectionIcon}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                </div>
+                <h2 className={`${styles.sectionTitle} ${styles.urduSectionTitle}`} lang="ur" dir="rtl">اساتذہ کے تاثرات طلبہ علم کیلئے:</h2>
+              </div>
+              <div className={styles.sectionContent}>
+                <div className={`${styles.feedbackRow} ${styles.urduFeedbackRow}`}>
+                  <p className={styles.feedbackValue} lang="ur" dir="rtl">{student.std_tutorfeedback || 'No feedback provided'}</p>
+                </div>
+              </div>
             </div>
-
           </div>
 
-
-          {/* <h3 style={{ ...sectionHeader, textAlign: 'center' }}>Shash Maahi/ششماہی</h3>
-          <table style={fancyTableStyle}>
-            <thead>
-           
-            </thead>
-            <tbody>
-              {classSubjects[student.std_class]?.map((subj, i) => (
-                <tr key={i} style={getRowStyle(i)}>
-                  <td style={cellLeftStyle}>{subj.subName}</td>
-                  <td style={cellRightStyle}>
-                    {studentMarks[subj.name] ?? student[subj.name] ?? '-'}
-                  </td>
-                  <td style={{ padding: '5px 10px 0px 0px', textAlign: 'right', fontWeight: 'bold' }}>{subj.subNameUr}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table> */}
-
-
-
-          <h3 dir="rtl" style={{ ...sectionHeader, marginTop: '20px' }}>اساتذہ کے تاثرات طلبہ علم کیلئے:</h3>
-          <table style={{ ...fancyTableStyle, textAlign: 'right', width: '100%' }}>
-            <tbody>
-              {[[student.std_tutorfeedback]].map((row, i) => (
-                <tr key={i} style={getRowStyle(i)}>
-
-                  <td style={{ ...cellLeftStyle, width: '100%', wordWrap: 'break-word' }}>
-                    {row[0]}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className={styles.reportFooter}>
+            <p className={styles.generatedText}>Generated on: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+          </div>
         </div>
 
-        <div >
-
-          <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-
-            <div style={{ padding: '5px', width: '30%' }}>
-              <div style={{ borderBottom: '1px solid black', width: '100%', marginTop: '5px' }}></div>
-              <div style={{ marginTop: '3px' }}><p style={{ textAlign: 'center', fontWeight: 'bold' }}>{'دستخط برائے سرپراست'}</p></div>
-            </div>
-
-            <div style={{ padding: '5px', width: '30%', }}>
-              <div style={{ borderBottom: '1px solid black', width: '100%', marginTop: '5px' }}></div>
-              <div style={{ marginTop: '3px' }}><p style={{ textAlign: 'center', fontWeight: 'bold' }}>{'دستخط برائے استاذ'}</p></div>
-            </div>
-
-            <div style={{ padding: '5px', width: '30%', }}>
-              <div style={{ borderBottom: '1px solid black', width: '100%', marginTop: '5px' }}></div>
-              <div style={{ marginTop: '3px' }}><p style={{ textAlign: 'center', fontWeight: 'bold' }}>{'دستخط برائے مہتمم'}</p></div>
-            </div>
-
-          </div>
-
-          <p style={{ marginTop: '0px', textAlign: 'center', fontStyle: 'italic', color: '#555' }}>
-            Generated on: {new Date().toLocaleDateString()}
-          </p>
+        <div className={styles.actionButtons}>
+          <button className={`${styles.actionButton} ${styles.pdfButton}`} onClick={handleSavePDF}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Save as PDF
+          </button>
+          <button className={`${styles.actionButton} ${styles.jpgButton}`} onClick={handleSaveJPG}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            Save JPG
+          </button>
+          <button className={`${styles.actionButton} ${styles.printButton}`} onClick={() => window.print()}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            Print
+          </button>
         </div>
       </div>
-
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', margin: '20px' }}>
-        <button onClick={handleSavePDF} style={btnStyle}>💾 Save as PDF</button>
-        <button onClick={() => window.print()} style={{ ...btnStyle, backgroundColor: '#16a085' }}>🖨️ Print</button>
-      </div>
-    </Suspense>
     </SessionGuard>
   );
 }
-
-// [Style definitions remain unchanged...]
-
-
-// Styles
-const containerStyle = {
-  display: 'flex',
-  flexDirection: 'column',  // Aligns the columns vertically
-  width: '210mm',
-  minHeight: '297mm',
-  padding: '2mm 5mm',
-  backgroundColor: 'white',
-  margin: 'auto',
-  boxShadow: '0 10px 25px rgba(0,0,0,0.2), 0 10px 10px rgba(0,0,0,0.1)',
-  borderRadius: '6px',
-  fontFamily: 'Segoe UI, sans-serif',
-  fontSize: '14px',
-  boxSizing: 'border-box',
-  // backgroundColor: 'green',
-  justifyContent: 'space-between',  // Ensures equal space between vertical columns
-};
-
-const sectionHeader = {
-  backgroundColor: '#2980b9',
-  color: 'white',
-  padding: '5px 10px',
-  margin: '10px 0 10px',
-  fontWeight: 'bold',
-  borderRadius: '6px',
-  boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
-
-};
-
-const imageStyle = {
-  width: '120px',
-  height: '120px',
-  objectFit: 'cover',
-  border: '3px solid #2980b9',
-  borderRadius: '10px',
-};
-
-const btnStyle = {
-  backgroundColor: '#3498db',
-  color: 'white',
-  padding: '10px 20px',
-  fontSize: '16px',
-  border: 'none',
-  borderRadius: '6px',
-  cursor: 'pointer',
-  boxShadow: '0 4px 8px rgba(0,0,0,0.2)',
-};
-
-const fancyTableStyle = {
-  // width: '100%',
-  borderCollapse: 'collapse',
-  fontSize: '14px',
-  textAlign: 'left',
-};
-
-const cellLeftStyle = {
-  padding: '5px',
-  // width: '50%',
-  fontWeight: 'bold',
-  // textAlign:'left'
-};
-
-const cellRightStyle = {
-  padding: '6px',
-  // width: '50%',
-  // textAlign:'right'
-  // textAlign:'right'
-};

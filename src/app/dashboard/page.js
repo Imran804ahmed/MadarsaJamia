@@ -6,45 +6,50 @@ import SessionGuard from "../components/SessionGuard";
 
 export default function DashboardPage() {
     const router = useRouter();
+    const [sidebarOpen, setSidebarOpen] = useState(true);
+    const [userRoll, setUserRoll] = useState('Admin');
+    const [userName, setUserName] = useState('User');
+    const [userInitial, setUserInitial] = useState('A');
 
     useEffect(() => {
-        const checkSession = async () => {
-            const local = localStorage.getItem("userDetails");
-            if (!local) {
-                localStorage.clear();
-                router.push("/");
+        const loadUserRoll = () => {
+            const localData = localStorage.getItem('userDetails');
+            if (!localData) {
+                console.warn('userDetails not found in localStorage. Using default role and avatar.');
                 return;
             }
 
-            const { email_id, session_id, expires_at } = JSON.parse(local);
+            try {
+                const parsed = JSON.parse(localData);
+                const { user_roll, user_name, email_id } = parsed || {};
 
-            // const res = await fetch('/portal/api/session', {
-            const res = await fetch('api/session', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email_id, session_id, expires_at })
-            });
+                if (user_roll) {
+                    setUserRoll(user_roll);
+                } else {
+                    console.warn('user_roll not present in userDetails:', parsed);
+                }
 
-            const data = await res.json();
-            console.log("Session Check Result:", data);
+                if (user_name && typeof user_name === 'string' && user_name.trim().length > 0) {
+                    const name = user_name.trim();
+                    setUserName(name);
+                    setUserInitial(name.charAt(0).toUpperCase());
+                } else {
+                    console.warn('user_name not present or invalid in userDetails:', parsed);
 
-            if (!data.correct_user) {
-                localStorage.clear();
-                router.push("/");
-                return;
+                    if (email_id && typeof email_id === 'string' && email_id.trim().length > 0) {
+                        const email = email_id.trim();
+                        setUserInitial(email.charAt(0).toUpperCase());
+                    } else {
+                        console.warn('email_id not present or invalid in userDetails:', parsed);
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to parse userDetails from localStorage:', error, localData);
             }
-
-            if (data.timeout) {
-                alert("Session Expired. Please login again.");
-                localStorage.clear();
-                router.push("/");
-                return;
-            }
-
-            // Still valid — continue to dashboard etc.
         };
-        // checkSession()
-    }, [])
+
+        loadUserRoll();
+    }, []);
 
     const GotoAdmissionForms = (e) => {
         e.preventDefault();
@@ -89,222 +94,151 @@ export default function DashboardPage() {
 
     return (
         <SessionGuard>
-
             <main className={styles.container}>
-                <div className={styles.sidebar}>
-                    <h2 className={styles.sidebarTitle}>Dashboard</h2>
-                    <ul>
-                        <li><a href="#Nazara" className={styles.sidebarLink}>Nazara Student</a></li>
-                        <li><a href="#Hifz" className={styles.sidebarLink}>Hifz Student</a></li>
-                        <li><a href="#MorningStd" className={styles.sidebarLink}>Morning Student</a></li>
-                        <li><a href="#EveningStd" className={styles.sidebarLink}>Evening Student</a></li>
-                        <li><a href="#MorningTech" className={styles.sidebarLink}>Morning Teacher</a></li>
-                        <li><a href="#EveningTech" className={styles.sidebarLink}>Evening Teacher</a></li>
-                        {/* <li>
-                            <a
-                                onClick={goToFinancesSummary}
-                                className={styles.sidebarLink}
-                                style={{ cursor: 'pointer' }}
-                            >
-                                Finances Summary
-                            </a>
-                        </li> */}
-                        <li>
-                            <a href="#" onClick={handleLogout} className={styles.sidebarLink}>
-                                Logout
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <div className={styles.dashboard}>
-                    {/* <h1 className={styles.pageTitle}>Welcome to Your Dashboard</h1> */}
-
-                    <div className={styles.cardsContainerTop}>
-                        <div
-                            className={styles.cardTop}
-                            style={{
-                                // backgroundColor: 'green',
-                                backgroundColor: '#c0392b',
-                                display: 'flex',          // Enables flex layout
-                                justifyContent: 'space-around', // Optional: space between text and image
-                                alignItems: 'center',     // Optional: vertically center items
-                                padding: '20px'           // Optional: spacing
-                            }}
-                        >
-                            <div
-                                className={styles.cardImageTop}
-                                style={{
-                                    // backgroundColor: 'red',
-                                    // backgroundImage: "url('https://cdn-icons-png.flaticon.com/512/3135/3135755.png')",
-                                    backgroundImage: "url('/portal/graduated-icon.png')",
-                                    backgroundSize: 'contain',
-                                    backgroundRepeat: 'no-repeat',
-                                    backgroundPosition: 'center',
-                                    width: '50%', // adjust as needed
-                                    height: '100%' // adjust as needed
-                                }}
-                            ></div>
-                            <div
-                                className={styles.cardContentTop}
-                                style={{ color: 'white', padding: '0px' }}
-                            >
-                                <h3>Total Students</h3>
-                                <p>350+</p>
-
-                            </div>
-                        </div>
-
-                        {/* Second Card */}
-                        <div
-                            className={styles.cardTop}
-                            style={{
-                                // backgroundColor: 'green',
-                                backgroundColor: '#f5b041',
-                                display: 'flex',          // Enables flex layout
-                                justifyContent: 'space-around', // Optional: space between text and image
-                                alignItems: 'center',     // Optional: vertically center items
-                                padding: '20px'           // Optional: spacing
-                            }}
-                        >
-                            <div
-                                className={styles.cardImageTop}
-                                style={{
-                                    // backgroundColor: 'red',
-
-                                    backgroundImage: "url('/portal/teacher-icon.png')",
-                                    // backgroundImage: "url('https://cdn-icons-png.flaticon.com/512/1995/1995574.png')",
-                                    backgroundSize: 'contain',
-                                    backgroundRepeat: 'no-repeat',
-                                    backgroundPosition: 'center',
-                                    width: '50%', // adjust as needed
-                                    height: '100%' // adjust as needed
-                                }}
-                            ></div>
-                            <div
-                                className={styles.cardContentTop}
-                                style={{ color: 'white', padding: '0px' }}
-                            >
-                                <h3>Total Teachers</h3>
-                                <p>25+</p>
-
-                            </div>
-                        </div>
-
-                        {/* Third Card */}
-                        <div
-                            className={styles.cardTop}
-                            style={{
-                                // backgroundColor: 'green',
-                                backgroundColor: '#2e86c1',
-                                display: 'flex',          // Enables flex layout
-                                justifyContent: 'space-around', // Optional: space between text and image
-                                alignItems: 'center',     // Optional: vertically center items
-                                padding: '20px'           // Optional: spacing
-                            }}
-                        >
-                            <div
-                                className={styles.cardImageTop}
-                                style={{
-                                    // backgroundColor: 'red',
-                                    backgroundImage: "url('/portal/chest-icon.png')",
-                                    // backgroundImage: "url('https://www.pngmart.com/files/23/Gift-Icon-PNG-Isolated-HD.png')",
-                                    backgroundSize: 'contain',
-                                    backgroundRepeat: 'no-repeat',
-                                    backgroundPosition: 'center',
-                                    width: '50%', // adjust as needed
-                                    height: '120%' // adjust as needed
-                                }}
-                            ></div>
-                            <div
-                                className={styles.cardContentTop}
-                                style={{ color: 'white', padding: '0px' }}
-                            >
-                                <h3>Total Donors</h3>
-                                <p>12+</p>
-
-                            </div>
-                        </div>
-
+                <aside className={`${styles.sidebar} ${sidebarOpen ? styles.open : ''}`}>
+                    <div className={styles.sidebarHeader}>
+                        <div className={styles.brandLogo}>📚</div>
+                        <h2 className={styles.brandName}>Jamia Ali<br />Madarsa</h2>
                     </div>
 
+                    <nav className={styles.sidebarNav}>
+                        <a href="#Dashboard" className={`${styles.navItem} ${styles.active}`}>
+                            <span className={styles.navIcon}>📊</span>
+                            <span className={styles.navText}>Dashboard</span>
+                        </a>
+                        <a href="#Nazara" className={styles.navItem} onClick={(e) => { e.preventDefault(); GotoNazraStudents(e); }}>
+                            <span className={styles.navIcon}>📖</span>
+                            <span className={styles.navText}>Nazrah Student</span>
+                        </a>
+                        <a href="#Hifz" className={styles.navItem} onClick={(e) => { e.preventDefault(); GotoHifzStudents(e); }}>
+                            <span className={styles.navIcon}>✨</span>
+                            <span className={styles.navText}>Hifz Student</span>
+                        </a>
+                        <a href="#MorningStd" className={styles.navItem} onClick={(e) => { e.preventDefault(); GotoMorningStudents(e); }}>
+                            <span className={styles.navIcon}>🌅</span>
+                            <span className={styles.navText}>Morning Student</span>
+                        </a>
+                        <a href="#EveningStd" className={styles.navItem} onClick={(e) => { e.preventDefault(); GotoEveningStudents(e); }}>
+                            <span className={styles.navIcon}>🌙</span>
+                            <span className={styles.navText}>Evening Student</span>
+                        </a>
+                        <a href="#MorningTech" className={styles.navItem}>
+                            <span className={styles.navIcon}>👨‍🏫</span>
+                            <span className={styles.navText}>Morning Teacher</span>
+                        </a>
+                        <a href="#EveningTech" className={styles.navItem}>
+                            <span className={styles.navIcon}>👩‍🏫</span>
+                            <span className={styles.navText}>Evening Teacher</span>
+                        </a>
+                    </nav>
 
+                    <div className={styles.sidebarFooter}>
+                        <a href="#" onClick={(e) => { e.preventDefault(); handleLogout(); }} className={styles.logoutBtn}>
+                            <span className={styles.navIcon}>🚪</span>
+                            <span className={styles.navText}>Logout</span>
+                        </a>
+                    </div>
+                </aside>
 
-
-                    <div className={styles.cardsContainer}>
-
-                        {/* <div className={styles.card} onClick={GotoAdmissionForms} style={{ cursor: 'pointer' }}>
-                            <div className={styles.cardImage} style={{
-                                backgroundImage: "url(https://icons.veryicon.com/png/o/education-technology/education-5/admission-4.png)",
-                                backgroundSize: "60%",
-                                backgroundRepeat: 'no-repeat',
-                                borderBottom: "5px solid #f5b041",
-                            }}></div>
-                            <p className={styles.cardTitle} style={{ color: '#f5b041' }}>Admission Form</p>
-                        </div> */}
-
-                        <div className={styles.card} onClick={GotoNazraStudents}>
-                            <div className={styles.cardImage} style={{
-                                backgroundImage: "url(https://www.freeiconspng.com/uploads/quran-icon-png-7.png)",
-                                backgroundSize: "45%",
-                                backgroundRepeat: 'no-repeat',
-                                borderBottom: "5px solid #34495e",
-                            }}></div>
-                            <p className={styles.cardTitle} style={{ color: '#34495e' }}>Nazrah Students</p>
+                <div className={styles.mainContent}>
+                    <header className={styles.header}>
+                        <div className={styles.headerLeft}>
+                            <button className={styles.menuToggle} onClick={() => setSidebarOpen(!sidebarOpen)}>
+                                ☰
+                            </button>
+                            <div>
+                                <h1 className={styles.pageTitle}>Dashboard</h1>
+                                <p className={styles.pageSubtitle}>
+                                    Welcome back, {userName}
+                                    <span className={styles.subtitleIcon}>👋</span>
+                                </p>
+                            </div>
                         </div>
-
-                        <div className={styles.card} onClick={GotoHifzStudents}>
-                            <div className={styles.cardImage} style={{
-                                backgroundImage: "url(https://static.vecteezy.com/system/resources/previews/022/786/969/non_2x/3d-render-of-holy-quran-on-podium-display-suitable-for-ramadan-mubarak-or-islamic-illustration-free-png.png)",
-                                backgroundSize: "60%",
-                                backgroundRepeat: 'no-repeat',
-                                borderBottom: "5px solid #196f3d",
-                            }}></div>
-                            <p className={styles.cardTitle} style={{ color: '#196f3d' }}>Hifz Students</p>
+                        <div className={styles.headerRight}>
+                            <div className={styles.searchBar}>
+                                <span className={styles.searchIcon}>🔍</span>
+                                <input
+                                    type="text"
+                                    placeholder="Search..."
+                                    className={styles.searchInput}
+                                />
+                            </div>
+                            <button className={styles.notificationBtn}>🔔</button>
+                            <div className={styles.profileBlock}>
+                                <div className={styles.profileAvatar}>{userInitial}</div>
+                                <span className={styles.profileRole}>{userRoll}</span>
+                            </div>
                         </div>
+                    </header>
 
-                        <div className={styles.card} onClick={GotoMorningStudents}>
-                            <div className={styles.cardImage} style={{
-                                // backgroundImage: "url(https://bedaya.academy/storage/courses/January2023/JEKyQwiub1GvDRFWwNhl.png)",
-                                backgroundImage: "url('/portal/morning-icon.png')",
-                                backgroundSize: "50%",
-                                backgroundRepeat: 'no-repeat',
-                                borderBottom: "5px solid rgb(166, 120, 5)",
-                            }}></div>
-                            <p className={styles.cardTitle} style={{ color: 'rgb(166, 120, 5)' }}>Morning Students</p>
-                        </div>
+                    <div className={styles.dashboard}>
+                        <section className={styles.statsSection}>
+                            {/* <h2 className={styles.sectionTitle}>Statistics</h2> */}
+                            <div className={styles.statsGrid}>
+                                <div className={styles.statCard}>
+                                    <div className={styles.statIcon} style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }}>👥</div>
+                                    <div className={styles.statContent}>
+                                        <p className={styles.statLabel}>Total Students</p>
+                                        <p className={styles.statNumber}>350+</p>
+                                    </div>
+                                </div>
+                                <div className={styles.statCard}>
+                                    <div className={styles.statIcon} style={{ background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)' }}>👨‍🏫</div>
+                                    <div className={styles.statContent}>
+                                        <p className={styles.statLabel}>Total Teachers</p>
+                                        <p className={styles.statNumber}>50+</p>
+                                    </div>
+                                </div>
+                                <div className={styles.statCard}>
+                                    <div className={styles.statIcon} style={{ background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)' }}>🤝</div>
+                                    <div className={styles.statContent}>
+                                        <p className={styles.statLabel}>Total Donors</p>
+                                        <p className={styles.statNumber}>200+</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
 
-                        <div className={styles.card} onClick={GotoEveningStudents}>
-                            <div className={styles.cardImage} style={{
-                                backgroundImage: "url(https://png.pngtree.com/png-clipart/20250101/original/pngtree-the-day-the-students-sat-reading-the-koran-vector-png-image_18543057.png)",
-                                backgroundSize: "65%",
-                                backgroundRepeat: 'no-repeat',
-                                borderBottom: "5px solid rgb(4, 71, 21)",
-                            }}></div>
-                            <p className={styles.cardTitle} style={{ color: 'rgb(4, 71, 21)' }}>Evening Students</p>
-                        </div>
+                        <section className={styles.modulesSection}>
+                            <h2 className={styles.sectionTitle}>Modules</h2>
+                            <div className={styles.modulesGrid}>
+                                <div className={styles.moduleCard} onClick={GotoNazraStudents}>
+                                    <div className={styles.moduleIcon}>📖</div>
+                                    <h3 className={styles.moduleTitle}>Nazrah Students</h3>
+                                    <p className={styles.moduleDesc}>Manage Quranic reading students</p>
+                                </div>
 
-                        <div className={styles.card}>
-                            <div className={styles.cardImage} style={{
-                                backgroundImage: "url(https://png.pngtree.com/png-vector/20231111/ourmid/pngtree-muslim-islamic-teacher-teaching-student-png-image_10559403.png)",
-                                backgroundSize: "50%",
-                                backgroundRepeat: 'no-repeat',
-                                borderBottom: "5px solid rgba(199, 102, 23, 0.94)",
-                            }}></div>
-                            <p className={styles.cardTitle} style={{ color: 'rgba(199, 102, 23, 0.94)' }}>Teachers</p>
-                        </div>
+                                <div className={styles.moduleCard} onClick={GotoHifzStudents}>
+                                    <div className={styles.moduleIcon}>✨</div>
+                                    <h3 className={styles.moduleTitle}>Hifz Students</h3>
+                                    <p className={styles.moduleDesc}>Manage Quran memorization</p>
+                                </div>
 
-                        <div className={styles.card} onClick={GotoFinances}>
-                            <div className={styles.cardImage} style={{
-                                backgroundImage: "url(https://clipart-library.com/image_gallery2/Finance-PNG-File.png)",
-                                backgroundSize: "50%",
-                                backgroundRepeat: 'no-repeat',
-                                borderBottom: "5px solid rgba(240, 131, 41, 0.94)",
-                            }}></div>
-                            <p className={styles.cardTitle} style={{ color: 'rgba(240, 131, 41, 0.94)' }}>Finances</p>
-                        </div>
+                                <div className={styles.moduleCard} onClick={GotoMorningStudents}>
+                                    <div className={styles.moduleIcon}>🌅</div>
+                                    <h3 className={styles.moduleTitle}>Morning Students</h3>
+                                    <p className={styles.moduleDesc}>Track morning session</p>
+                                </div>
 
+                                <div className={styles.moduleCard} onClick={GotoEveningStudents}>
+                                    <div className={styles.moduleIcon}>🌙</div>
+                                    <h3 className={styles.moduleTitle}>Evening Students</h3>
+                                    <p className={styles.moduleDesc}>Track evening session</p>
+                                </div>
 
+                                <div className={styles.moduleCard}>
+                                    <div className={styles.moduleIcon}>👨‍🏫</div>
+                                    <h3 className={styles.moduleTitle}>Teachers</h3>
+                                    <p className={styles.moduleDesc}>Manage all instructors</p>
+                                </div>
+
+                                <div className={styles.moduleCard} onClick={GotoFinances}>
+                                    <div className={styles.moduleIcon}>💰</div>
+                                    <h3 className={styles.moduleTitle}>Finances</h3>
+                                    <p className={styles.moduleDesc}>Manage financial records</p>
+                                </div>
+                            </div>
+                        </section>
                     </div>
                 </div>
             </main>

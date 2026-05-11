@@ -133,21 +133,21 @@
 .formGrid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  /* gap: 5px; */
-  margin-top: 15px;
-  padding-top: 15px;
-  border-top: 2px solid #ddd;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1.5px solid #ddd;
 }
 
 /* Dropdown Styling */
 .dropdown {
-  width: 150px;
-  padding: 12px 16px;
-  margin: 10px 0;
+  width: 120px;
+  padding: 8px 12px;
+  margin: 6px 0;
   background-color: #ffffff;
-  border: 2px solid #ccc;
-  border-radius: 8px;
-  font-size: 16px;
+  border: 1.5px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
   color: #333;
   font-family: 'Segoe UI', sans-serif;
   transition: all 0.3s ease;
@@ -164,8 +164,8 @@
 }
 
 .dropdown option {
-  font-size: 16px;
-  padding: 8px;
+  font-size: 14px;
+  padding: 6px;
 }
 
 .formGrid select {

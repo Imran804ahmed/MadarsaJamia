@@ -24,6 +24,11 @@ export async function POST(request) {
 
       const user = rows[0];
 
+      // Check if password matches
+      if (user.password !== password) {
+        return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
+      }
+
       // Generate a unique session ID
       const session_id = crypto.randomBytes(16).toString("hex"); // Random session ID
 

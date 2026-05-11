@@ -276,6 +276,7 @@ function GenerateReceipt() {
       { value: "For Weddings / شادی فنڈ", label: "For Weddings / شادی فنڈ" },
       { value: "Col Box / چندہ باکس", label: "Col Box / چندہ باکس" },
       { value: "Aitakaf / عطیہ برائے معتکفین", label: "Aitakaf / عطیہ برائے معتکفین" },
+      { value: "Medical / میڈیکل", label: "Medical / میڈیکل" },
       { value: "Welfare Expenses / ویلفیر اخراجات", label: "Welfare Expenses / ویلفیر اخراجات" },
     ]
   };

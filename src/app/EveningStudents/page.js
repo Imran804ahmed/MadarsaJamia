@@ -1,9 +1,22 @@
 'use client';
-import { useState, useEffect } from 'react';
-import styles from './EveningStudents.module.css';
+
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import SessionGuard from '../components/SessionGuard';
-import { ShowEvennPageTo } from '../utils/constants'
+import { ShowEvennPageTo } from '../utils/constants';
+import styles from './EveningStudents.module.css';
+
+const YEARS = ['2021', '2022', '2023', '2024', '2025', '2026'];
+const CLASSES = [
+    { value: 'Oula', label: 'Oula (First Year)' },
+    { value: 'Sania', label: 'Sania (Second Year)' },
+    { value: 'Salisa', label: 'Salisa (Third Year)' },
+    { value: 'Rabia', label: 'Rabia (Fourth Year)' },
+    { value: 'Khamisa', label: 'Khamisa (Fifth Year)' },
+    { value: 'Sadisa', label: 'Sadisa (Sixth Year)' },
+    { value: 'Sabia', label: 'Sabia (Seventh Year)' },
+    { value: 'Dorah', label: 'Dorah (Eighth Year)' },
+];
 
 export default function EveningStudents() {
     const router = useRouter();
@@ -11,52 +24,29 @@ export default function EveningStudents() {
     const [students, setStudents] = useState([]);
     const [popupVisible, setPopupVisible] = useState(false);
     const [popupMessage, setPopupMessage] = useState('');
-    const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
-
-    const [searchQuery, setSearchQuery] = useState("");  // For search input
+    const [popupType, setPopupType] = useState('success');
+    const [searchQuery, setSearchQuery] = useState('');
     const [selectedClass, setSelectedClass] = useState('');
     const [selectedYear, setSelectedYear] = useState('');
     const [selectedResident, setSelectedResident] = useState('');
     const [loading, setLoading] = useState(false);
 
-    // useEffect(() => {
-    //     const fetchData = async () => {
-    //         try {
-    //             const data = await fetch('api/even_stds');
-    //             const response = await data.json();
-    //             setStudents(response.data);
-    //             console.log("response--->", response);  
-    //         } catch (error) {
-    //             console.log(error);
-    //         }
-    //     }
-
-    //     fetchData();
-    // }, []);
-
-    useEffect(() => {
-        // initial load (all students)
-        fetchFiltered();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
     const fetchFiltered = async () => {
         try {
-            const params = new URLSearchParams();
+            setLoading(true);
 
+            const params = new URLSearchParams();
             if (selectedClass) params.set('class', selectedClass);
             if (selectedResident) params.set('resident', selectedResident);
-            if (selectedYear) params.set('year', selectedYear); // e.g. "2025"
-            console.log('selectedClass--->', selectedClass)
-            console.log("params.toString()--->", params.toString())
-            setLoading(true);
+            if (selectedYear) params.set('year', selectedYear);
+
             const res = await fetch(`api/even_stds?${params.toString()}`);
             const json = await res.json();
-            console.log('json.data-->', json.data)
             setStudents(json.data ?? []);
-            setLoading(false);
         } catch (err) {
             console.error(err);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -65,55 +55,50 @@ export default function EveningStudents() {
     }, [selectedClass, selectedResident, selectedYear]);
 
     const handleSearchChange = (event) => {
-        const query = event.target.value;
-        setSearchQuery(query); // Update the local state with the search query
+        setSearchQuery(event.target.value);
     };
 
-    // Filtered students based on the search query
     const filteredStudents = students.filter((student) => {
-        const lowerCaseQuery = searchQuery.toLowerCase();
-        return (
-            student.std_name.toLowerCase().includes(lowerCaseQuery) || // Search by name
-            student.roll_number.toLowerCase().includes(lowerCaseQuery) // Search by roll number
-        );
+        const query = searchQuery.toLowerCase();
+        const name = String(student.std_name || '').toLowerCase();
+        const rollNumber = String(student.roll_number || '').toLowerCase();
+
+        return name.includes(query) || rollNumber.includes(query);
     });
 
-    // const handleSearch = () => {
-    //     // fetchFiltered();
-    // };
+    const visibleStudents = [...filteredStudents].reverse();
 
     const clearFilters = async () => {
-        // Clear filters
         setSelectedClass('');
         setSelectedYear('');
         setSelectedResident('');
-        setSearchQuery('')
+        setSearchQuery('');
 
-        // Trigger fetch with the cleared filters
-        setTimeout(async () => {
-            try {
-                const res = await fetch(`api/even_stds`);
-                const json = await res.json();
-                console.log('json.data-->', json.data)
-                setStudents(json.data ?? []);
-            } catch (err) {
-                console.error(err);
-            }
-        }, 100);
+        try {
+            setLoading(true);
+            const res = await fetch('api/even_stds');
+            const json = await res.json();
+            setStudents(json.data ?? []);
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleDelete = async (student) => {
-        console.log("student---->", student)
-
         if (!confirm(`Are you sure you want to delete student ID: ${student.roll_number}?`)) {
-            return; // user cancelled
+            return;
         }
 
         try {
             const response = await fetch('api/even_stds', {
                 method: 'DELETE',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ roll_number: student.roll_number, std_class: student.std_class }),
+                body: JSON.stringify({
+                    roll_number: student.roll_number,
+                    std_class: student.std_class,
+                }),
             });
 
             if (!response.ok) {
@@ -124,16 +109,16 @@ export default function EveningStudents() {
             const result = await response.json();
 
             if (result.success) {
-                setPopupMessage(`Successfully Deleted student ID ${student.roll_number}`);
+                setPopupMessage(`Successfully deleted student ID ${student.roll_number}`);
                 setPopupType('success');
                 setPopupVisible(true);
 
                 setTimeout(() => {
                     setPopupVisible(false);
-                    window.location.reload();  // Reload page after successful deletion
-                }, 2000);
+                    fetchFiltered();
+                }, 1800);
             } else {
-                alert(`Failed to delete student: ${result.error}`);
+                throw new Error(result.error || 'Failed to delete student.');
             }
         } catch (error) {
             console.error('Delete error:', error);
@@ -148,236 +133,301 @@ export default function EveningStudents() {
     };
 
     const handleAddNewStudent = () => {
-        console.log("Add New Student button clicked");
-        router.push(`/EveningStudents/AddNewStdForm/`);
-        // router.push(`/EveningStudents/AddNewStdForm/${'Newstd'}`);
+        router.push('/EveningStudents/AddNewStdForm/');
     };
-
-    // const handleView = (student) => {
-    //     sessionStorage.setItem('viewStudent', JSON.stringify(student));
-    //     router.push(`/EveningStudents/ViewProfile/${student.id}`);
-    // };
 
     const handleView = (student) => {
         sessionStorage.setItem('viewStudent', JSON.stringify(student));
-        const userData = { id: student.id };
-        const queryParams = new URLSearchParams(userData).toString(); // Convert object to query string
+        const queryParams = new URLSearchParams({ id: student.id }).toString();
         router.push(`/EveningStudents/ViewProfile?${queryParams}`);
     };
 
-    // const handleEdit = (student) => {
-    //     // router.push(`/HifzStudents/EditProfile/${id}`);
-    //     router.push(`/EveningStudents/EditProfile/${student.roll_number}`);
-    // };
-
     const handleEdit = (student) => {
-        const userData = { id: student.roll_number };
-        const queryParams = new URLSearchParams(userData).toString(); // Convert object to query string
+        const queryParams = new URLSearchParams({ id: student.roll_number }).toString();
         router.push(`/EveningStudents/EditProfile?${queryParams}`);
     };
 
     const handleGenerateCard = (student) => {
-        // const userData = { name: 'John Doe', email: 'john@example.com' };
         sessionStorage.setItem('viewStudent', JSON.stringify(student));
-        // router.push(`/HifzStudents/ViewProfile/${student.id}`);
-        const userData = { id: student.id };
-        const queryParams = new URLSearchParams(userData).toString(); // Convert object to query string
+        const queryParams = new URLSearchParams({ id: student.id }).toString();
         router.push(`/EveningStudents/GenerateCard?${queryParams}`);
     };
 
-    const handleClassChange = (e) => {
-        setSelectedClass(e.target.value);
+    const formatLastUpdate = (value) => {
+        if (!value) return 'N/A';
+
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return 'N/A';
+
+        return new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Karachi',
+            hour12: true,
+            hour: '2-digit',
+            minute: '2-digit',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+        }).format(date);
     };
 
-    const handleYearChange = (e) => {
-        setSelectedYear(e.target.value);
-    };
-    const handleResidentChange = (e) => {
-        setSelectedResident(e.target.value);
-    };
+    const getAdmissionYear = (value) => {
+        if (!value) return 'N/A';
 
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return 'N/A';
+
+        return date.getFullYear();
+    };
 
     return (
-        <SessionGuard
-            userRoll={ShowEvennPageTo}
-        >
+        <SessionGuard userRoll={ShowEvennPageTo}>
             {popupVisible && (
                 <div className={styles.popupOverlay}>
                     <div className={`${styles.popupBox} ${popupType === 'error' ? styles.errorBox : styles.successBox}`}>
-                        {popupType === 'success' && <div className={styles.icon}>✅</div>}
-                        {popupType === 'error' && <div className={styles.icon}>❌</div>}
+                        <div className={styles.icon}>{popupType === 'error' ? '!' : 'OK'}</div>
                         <p>{popupMessage}</p>
                     </div>
                 </div>
             )}
 
-            <div className={styles.container}>
-                <button
-                    onClick={handleAddNewStudent}
-                    className={styles.addButton}
-                >
-                    Add New Student
-                </button>
-                <h1 className={styles.heading}>Evening Students</h1>
-                <h3 className={styles.Subheading} >Total Students: {students.length}</h3>
-                  <div className={styles.formGrid} 
-                //   style={{ display: 'flex', justifyContent: 'space-between', gap: '20px' }}
-                  >
-                    {/* Class Dropdown */}
-
-                    <input
-                        type="text"
-                        className={styles.dropdown}
-                        style={{  width: '280px', }}
-                        placeholder="Search by name or roll number"
-                        value={searchQuery} // Default value
-                        onChange={(e) => handleSearchChange(e)} // Update the state on change
-                    />
-
-                    <select
-                        className={styles.dropdown}
-                        value={selectedClass}
-                        onChange={handleClassChange}
-                    >
-                        <option value="">Select Darja</option>
-                        <option value="Oula">Oula (First Year)</option>
-                        <option value="Sania">Sania (Second Year)</option>
-                        <option value="Salisa">Salisa (Third Year)</option>
-                        <option value="Rabia">Rabia (Fourth Year)</option>
-                        <option value="Khamisa">Khamisa (Fifth Year)</option>
-                        <option value="Sadisa">Sadisa (Sixth Year)</option>
-                        <option value="Sabia">Sabia (Seventh Year)</option>
-                        <option value="Dorah">Dorah (Eighth Year)</option>
-                    </select>
-
-                    {/* Resident Dropdown */}
-                    <select
-                        className={styles.dropdown}
-                        name="std_resident"
-                        value={selectedResident}
-                        onChange={handleResidentChange}
-                    >
-                        <option value="">Select Resident Status</option>
-                        <option value="Resident">Resident</option>
-                        <option value="Non-Resident">Non-Resident</option>
-                    </select>
-
-                    {/* Year Dropdown */}
-                    <select
-                        className={styles.dropdown}
-                        value={selectedYear}
-                        onChange={handleYearChange}
-                    >
-                        <option value="">Select Year</option>
-                        {['2021', '2022', '2023', '2024', '2025','2026'].map((year) => (
-                            <option key={year} value={year}>{year}</option>
-                        ))}
-                    </select>
-
-                    {/* <button className={styles.clearButton} 
-                    onClick={clearFilters}
-                    >
-                        Clear Filters
-                    </button> */}
-
-                     {/* Clear Button */}
-                    <div style={{ flex: 1 }}>
-                        <button
-                            className={styles.ClearButton}
-                            onClick={clearFilters}
-                        >
-                            Clear All
-                        </button>
+            <div className={styles.pageContainer}>
+                <div className={styles.pageHeader}>
+                    <div className={styles.headerContent}>
+                        <div className={styles.headerLeft}>
+                            <h1 className={styles.pageTitle}>Evening Students</h1>
+                            <p className={styles.pageSubtitle}>Manage morning student records, classes, and details</p>
+                        </div>
+                        <div className={styles.headerRight}>
+                            <div className={styles.totalStudentsCard}>
+                                <div className={styles.studentCount}>{students.length}</div>
+                                <div className={styles.studentLabel}>Total Students</div>
+                            </div>
+                            <button
+                                onClick={handleAddNewStudent}
+                                className={styles.addNewBtn}
+                                title="Add a new morning student"
+                            >
+                                <svg className={styles.addBtnIcon} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                                <span className={styles.addBtnText}>Add New Student</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-
-                {
-                    loading ?
-
-                        <div className={styles.loader}>
-                            <img
-                                src="/portal/1203.gif"
-                                // src="https://miro.medium.com/v2/resize:fit:1400/0*4Gzjgh9Y7Gu8KEtZ.gif"
-                                alt="Loading..."
-                                style={{ width: '50%', height: '50%' }} // Adjust size as needed
-                            />
+                <div className={styles.filtersCard}>
+                    <div className={styles.filtersGrid}>
+                        <div className={styles.filterGroup}>
+                            <label htmlFor="searchInput" className={styles.filterLabel}>Search</label>
+                            <div className={styles.searchInputWrapper}>
+                                <svg className={styles.searchIcon} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                                <input
+                                    id="searchInput"
+                                    type="text"
+                                    className={styles.filterInput}
+                                    placeholder="Name or roll number"
+                                    value={searchQuery}
+                                    onChange={handleSearchChange}
+                                />
+                            </div>
                         </div>
-                        :
 
-                        <table className={styles.table}>
-                            <thead>
-                                <tr>
-                                    <th>Roll No.</th>
-                                    <th>Full Name</th>
-                                    <th>Father Name</th>
-                                    <th>Class</th>
-                                    <th>Phone Number</th>
-                                    <th>Age</th>
-                                    <th>Residential</th>
-                                    <th>Year</th>
-                                    <th>Status</th>
-                                    <th>View</th>
-                                    <th>Edit</th>
-                                    <th>ID Card</th>
-                                    <th>Delete</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {filteredStudents// Create a shallow copy of the students array
-                                    .reverse()    // Reverse the copy of the array
-                                    .map((student) => (
-                                        <tr key={student.id}>
-                                            <td>{student.roll_number}</td>
-                                            <td>{student.std_name}</td>
-                                            <td>{student.std_fname}</td>
-                                            <td>{student.std_class}</td>
-                                            <td>{student.std_fphone}</td>
-                                            <td>{student.std_age}</td>
-                                            <td>{student.std_resident}</td>
-                                            <td>{new Date(student.std_Adm_date).getFullYear()}</td>
-                                            <td>{student.std_status == 1 ? 'Active' : 'Inactive'}</td>
-                                            <td>
-                                                <button
-                                                    onClick={() => handleView(student)}
-                                                    title="View"
-                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                                >
-                                                    💼
-                                                </button>
-                                            </td>
-                                            <td>
-                                                <button
-                                                    onClick={() => handleEdit(student)}
-                                                    title="Edit"
-                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                                >
-                                                    ✏️
-                                                </button>
-                                            </td>
-                                            <td>
-                                                <button
-                                                    onClick={() => handleGenerateCard(student)}
-                                                    title="GenerateCard"
-                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                                >
-                                                    🆔
-                                                </button>
-                                            </td>
-                                            <td>
-                                                <button
-                                                    onClick={() => handleDelete(student)}
-                                                    title="Delete"
-                                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                                >
-                                                    🗑️
-                                                </button>
-                                            </td>
+                        <div className={styles.filterGroup}>
+                            <label htmlFor="classSelect" className={styles.filterLabel}>Darja</label>
+                            <select
+                                id="classSelect"
+                                className={styles.filterSelect}
+                                value={selectedClass}
+                                onChange={(event) => setSelectedClass(event.target.value)}
+                            >
+                                <option value="">All Darja</option>
+                                {CLASSES.map((classOption) => (
+                                    <option key={classOption.value} value={classOption.value}>
+                                        {classOption.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className={styles.filterGroup}>
+                            <label htmlFor="residentSelect" className={styles.filterLabel}>Resident Status</label>
+                            <select
+                                id="residentSelect"
+                                className={styles.filterSelect}
+                                value={selectedResident}
+                                onChange={(event) => setSelectedResident(event.target.value)}
+                            >
+                                <option value="">All Status</option>
+                                <option value="Resident">Resident</option>
+                                <option value="Non-Resident">Non-Resident</option>
+                            </select>
+                        </div>
+
+                        <div className={styles.filterGroup}>
+                            <label htmlFor="yearSelect" className={styles.filterLabel}>Year</label>
+                            <select
+                                id="yearSelect"
+                                className={styles.filterSelect}
+                                value={selectedYear}
+                                onChange={(event) => setSelectedYear(event.target.value)}
+                            >
+                                <option value="">All Years</option>
+                                {YEARS.map((year) => (
+                                    <option key={year} value={year}>{year}</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className={styles.filterGroup}>
+                            <button className={styles.clearBtn} onClick={clearFilters} title="Clear all filters">
+                                Clear All
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div className={styles.contentSection}>
+                    {loading ? (
+                        <div className={styles.loadingContainer}>
+                            <div className={styles.loaderSpinner}></div>
+                            <p className={styles.loaderText}>Loading students...</p>
+                        </div>
+                    ) : filteredStudents.length === 0 ? (
+                        <div className={styles.emptyState}>
+                            <div className={styles.emptyIcon}>No Data</div>
+                            <h3 className={styles.emptyTitle}>No Students Found</h3>
+                            <p className={styles.emptyDescription}>
+                                {searchQuery || selectedClass || selectedResident || selectedYear
+                                    ? 'Try adjusting your filters to find what you are looking for.'
+                                    : 'No morning students have been added yet. Click "Add New Student" to get started.'}
+                            </p>
+                            {(searchQuery || selectedClass || selectedResident || selectedYear) && (
+                                <button className={styles.resetBtn} onClick={clearFilters}>
+                                    Reset Filters
+                                </button>
+                            )}
+                        </div>
+                    ) : (
+                        <>
+                            <div className={styles.resultInfo}>
+                                Showing <strong>{filteredStudents.length}</strong> of <strong>{students.length}</strong> students
+                            </div>
+
+                            <div className={styles.tableWrapper}>
+                                <table className={styles.studentsTable}>
+                                    <thead>
+                                        <tr>
+                                            <th>Roll No.</th>
+                                            <th>Name</th>
+                                            <th>Father Name</th>
+                                            <th>Class</th>
+                                            <th>Phone</th>
+                                            <th>Age</th>
+                                            <th>Residential</th>
+                                            <th>Year</th>
+                                            {/* <th>Status</th> */}
+                                            <th colSpan="4" className={styles.actionsHeader}>Actions</th>
                                         </tr>
-                                    ))}
-                            </tbody>
-                        </table>
-                }
+                                    </thead>
+                                    <tbody>
+                                        {visibleStudents.map((student) => (
+                                            <tr key={student.id} className={styles.tableRow}>
+                                                <td className={styles.rollNoCell}>{student.roll_number}</td>
+                                                <td className={styles.nameCell}>{student.std_name}</td>
+                                                <td>{student.std_fname}</td>
+                                                <td>{student.std_class}</td>
+                                                <td>{student.std_fphone}</td>
+                                                <td>{student.std_age}</td>
+                                                <td>{student.std_resident}</td>
+                                                <td>{getAdmissionYear(student.std_Adm_date)}</td>
+                                                {/* <td>{student.std_status == 1 ? 'Active' : 'Inactive'}</td> */}
+                                                <td className={styles.actionCell}>
+                                                    <button className={`${styles.actionBtn} ${styles.viewBtn}`} onClick={() => handleView(student)} title="View student details" aria-label={`View ${student.std_name}`}>
+                                                        👁️
+                                                    </button>
+                                                </td>
+                                                <td className={styles.actionCell}>
+                                                    <button className={`${styles.actionBtn} ${styles.editBtn}`} onClick={() => handleEdit(student)} title="Edit student information" aria-label={`Edit ${student.std_name}`}>
+                                                        ✏️
+                                                    </button>
+                                                </td>
+                                                <td className={styles.actionCell}>
+                                                    <button className={`${styles.actionBtn} ${styles.cardBtn}`} onClick={() => handleGenerateCard(student)} title="Generate ID card" aria-label={`Generate ID card for ${student.std_name}`}>
+                                                        🆔
+                                                    </button>
+                                                </td>
+                                                <td className={styles.actionCell}>
+                                                    <button className={`${styles.actionBtn} ${styles.deleteBtn}`} onClick={() => handleDelete(student)} title="Delete student record" aria-label={`Delete ${student.std_name}`}>
+                                                        🗑️
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div className={styles.cardList}>
+                                {visibleStudents.map((student) => (
+                                    <article key={student.id} className={styles.studentCard}>
+                                        <div className={styles.cardHeader}>
+                                            <div>
+                                                <p className={styles.cardLabel}>Roll No.</p>
+                                                <p className={styles.cardValue}>{student.roll_number}</p>
+                                            </div>
+                                            <span className={styles.cardStatus}>{student.std_class}</span>
+                                        </div>
+                                        <div className={styles.cardBody}>
+                                            <div className={styles.cardField}>
+                                                <span className={styles.cardLabel}>Name</span>
+                                                <span className={styles.cardValue}>{student.std_name}</span>
+                                            </div>
+                                            <div className={styles.cardField}>
+                                                <span className={styles.cardLabel}>Father Name</span>
+                                                <span className={styles.cardValue}>{student.std_fname}</span>
+                                            </div>
+                                            <div className={styles.cardRow}>
+                                                <div className={styles.cardField}>
+                                                    <span className={styles.cardLabel}>Phone</span>
+                                                    <span className={styles.cardValue}>{student.std_fphone}</span>
+                                                </div>
+                                                <div className={styles.cardField}>
+                                                    <span className={styles.cardLabel}>Age</span>
+                                                    <span className={styles.cardValue}>{student.std_age}</span>
+                                                </div>
+                                            </div>
+                                            <div className={styles.cardRow}>
+                                                <div className={styles.cardField}>
+                                                    <span className={styles.cardLabel}>Residential</span>
+                                                    <span className={styles.cardValue}>{student.std_resident}</span>
+                                                </div>
+                                                <div className={styles.cardField}>
+                                                    <span className={styles.cardLabel}>Status</span>
+                                                    <span className={styles.cardValue}>{student.std_status == 1 ? 'Active' : 'Inactive'}</span>
+                                                </div>
+                                            </div>
+                                            <div className={styles.cardField}>
+                                                <span className={styles.cardLabel}>Last Update</span>
+                                                <span className={styles.cardValue}>{formatLastUpdate(student.std_lastupdate || student.std_Adm_date)}</span>
+                                            </div>
+                                        </div>
+                                        <div className={styles.cardActions}>
+                                            <button className={`${styles.actionBtn} ${styles.viewBtn}`} onClick={() => handleView(student)} title="View" aria-label={`View ${student.std_name}`}>👁️</button>
+                                            <button className={`${styles.actionBtn} ${styles.editBtn}`} onClick={() => handleEdit(student)} title="Edit" aria-label={`Edit ${student.std_name}`}>✏️</button>
+                                            <button className={`${styles.actionBtn} ${styles.cardBtn}`} onClick={() => handleGenerateCard(student)} title="ID Card" aria-label={`ID Card for ${student.std_name}`}>🆔</button>
+                                            <button className={`${styles.actionBtn} ${styles.deleteBtn}`} onClick={() => handleDelete(student)} title="Delete" aria-label={`Delete ${student.std_name}`}>🗑️</button>
+                                        </div>
+                                    </article>
+                                ))}
+                            </div>
+                        </>
+                    )}
+                </div>
             </div>
         </SessionGuard>
     );

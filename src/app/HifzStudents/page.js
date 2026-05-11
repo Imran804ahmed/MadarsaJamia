@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import styles from './NazraStudents.module.css';
+import styles from './HifzStudents.module.css';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link'
 import SessionGuard from '../components/SessionGuard';
@@ -189,6 +189,7 @@ export default function NazraStudents() {
         );
     });
 
+    const visibleStudents = [...filteredStudents].reverse();
 
 
     const handleYearChange = (e) => {
@@ -220,10 +221,8 @@ export default function NazraStudents() {
     };
 
     return (
-        <SessionGuard
-            userRoll={ShowHifzPageTo}
-        >
-            {/* Custom Popup */}
+        <SessionGuard userRoll={ShowHifzPageTo}>
+            {/* Custom Popup Notification */}
             {popupVisible && (
                 <div className={styles.popupOverlay}>
                     <div className={`${styles.popupBox} ${popupType === 'error' ? styles.errorBox : styles.successBox}`}>
@@ -234,173 +233,277 @@ export default function NazraStudents() {
                 </div>
             )}
 
-            <div className={styles.container}>
-                <button
-                    onClick={handleAddNewStudent}
-                    className={styles.addButton}
-                >
-                    Add New Student
-                </button>
-                <h1 className={styles.heading}>Hafiz Students</h1>
-                <h3 className={styles.Subheading} >Total Students: {students.length}</h3>
-                <div className={styles.formGrid} style={{ display: 'flex', justifyContent: 'space-between', gap: '20px' }}>
-
-                    <input
-                        type="text"
-                        className={styles.dropdown}
-                        style={{ flex: 1 }}
-                        placeholder="Search by name or roll number"
-                        value={searchQuery} // Default value
-                        onChange={(e) => handleSearchChange(e)} // Update the state on change
-                    />
-
-                    {/* Resident Dropdown */}
-                    <select
-                        className={styles.dropdown}
-                        name="std_resident"
-                        value={selectedResident}
-                        onChange={handleResidentChange}
-                        style={{ flex: 1 }}
-                    >
-                        <option value="">Select Resident Status</option>
-                        <option value="Resident">Resident</option>
-                        <option value="Non-Resident">Non-Resident</option>
-                    </select>
-
-                    {/* Year Dropdown */}
-                    <select
-                        className={styles.dropdown}
-                        value={selectedYear}
-                        onChange={handleYearChange}
-                        style={{ flex: 1 }}
-                    >
-                        <option value="">Select Year</option>
-                        {['2021', '2022', '2023', '2024', '2025', '2026'].map((year) => (
-                            <option key={year} value={year}>{year}</option>
-                        ))}
-                    </select>
-
-                    {/* Clear Button */}
-                    <div style={{ flex: 1 }}>
-                        <button
-                            className={styles.ClearButton}
-                            onClick={clearFilters}
-                        >
-                            Clear All
-                        </button>
+            <div className={styles.pageContainer}>
+                {/* Page Header */}
+                <div className={styles.pageHeader}>
+                    <div className={styles.headerContent}>
+                        <div className={styles.headerLeft}>
+                            <h1 className={styles.pageTitle}>Hifz Students</h1>
+                            <p className={styles.pageSubtitle}>Manage Hifz student records, classes, and details</p>
+                        </div>
+                        <div className={styles.headerRight}>
+                            <div className={styles.totalStudentsCard}>
+                                <div className={styles.studentCount}>{students.length}</div>
+                                <div className={styles.studentLabel}>Total Students</div>
+                            </div>
+                            <button
+                                onClick={handleAddNewStudent}
+                                className={styles.addNewBtn}
+                                title="Add a new Hifz student"
+                            >
+                                <svg className={styles.addBtnIcon} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                                <span className={styles.addBtnText}>Add New Student</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-
-
-                {
-                    loading ?
-
-                        <div className={styles.loader}>
-                            <img
-                                src="/portal/1203.gif"
-                                // src="https://miro.medium.com/v2/resize:fit:1400/0*4Gzjgh9Y7Gu8KEtZ.gif"
-                                alt="Loading..."
-                                style={{ width: '50%', height: '50%' }} // Adjust size as needed
-                            />
+                {/* Filters Section */}
+                <div className={styles.filtersCard}>
+                    <div className={styles.filtersGrid}>
+                        <div className={styles.filterGroup}>
+                            <label htmlFor="searchInput" className={styles.filterLabel}>Search</label>
+                            <div className={styles.searchInputWrapper}>
+                                <svg className={styles.searchIcon} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                                <input
+                                    id="searchInput"
+                                    type="text"
+                                    className={styles.filterInput}
+                                    placeholder="Name or roll number"
+                                    value={searchQuery}
+                                    onChange={(e) => handleSearchChange(e)}
+                                />
+                            </div>
                         </div>
-                        :
 
-                        <table className={styles.table}>
-                            <thead>
-                                <tr>
-                                    <th>Roll No.</th>
-                                    <th>Name</th>
-                                    <th>Father Name</th>
-                                    <th>Class</th>
-                                    <th>Phone Number</th>
-                                    <th>Age</th>
-                                    <th>Last Update</th>
-                                    <th>View</th>
-                                    <th>Edit</th>
-                                    <th>ID Card</th>
-                                    <th>Delete</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {filteredStudents // Use the filtered array here
-                                    .reverse()  // Reverse the filtered data if needed
-                                    .map((student) => {
-                                        // Extract day, month, and year from student.std_lastupdate
-                                        const date = new Date(student.std_lastupdate);
+                        <div className={styles.filterGroup}>
+                            <label htmlFor="residentSelect" className={styles.filterLabel}>Resident Status</label>
+                            <select
+                                id="residentSelect"
+                                className={styles.filterSelect}
+                                value={selectedResident}
+                                onChange={handleResidentChange}
+                            >
+                                <option value="">All Status</option>
+                                <option value="Resident">Resident</option>
+                                <option value="Non-Resident">Non-Resident</option>
+                            </select>
+                        </div>
 
-                                        // Convert to Islamabad (Asia/Karachi) time zone
-                                        const options = {
-                                            timeZone: 'Asia/Karachi',
-                                            hour12: true,  // For 12-hour format
-                                            hour: '2-digit',
-                                            minute: '2-digit',
-                                            // second: '2-digit',
-                                            day: '2-digit',
-                                            month: '2-digit',
-                                            year: 'numeric',
-                                        };
+                        <div className={styles.filterGroup}>
+                            <label htmlFor="yearSelect" className={styles.filterLabel}>Year</label>
+                            <select
+                                id="yearSelect"
+                                className={styles.filterSelect}
+                                value={selectedYear}
+                                onChange={handleYearChange}
+                            >
+                                <option value="">All Years</option>
+                                {['2021', '2022', '2023', '2024', '2025', '2026'].map((year) => (
+                                    <option key={year} value={year}>{year}</option>
+                                ))}
+                            </select>
+                        </div>
 
-                                        const formattedDate = new Intl.DateTimeFormat('en-GB', options).format(date);
+                        <div className={styles.filterGroup}>
+                            <button
+                                className={styles.clearBtn}
+                                onClick={clearFilters}
+                                title="Clear all filters"
+                            >
+                                Clear All
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
-                                        return (
-                                            <tr key={student.id}>
-                                                <td>{student.roll_number}</td>
-                                                <td>{student.std_name}</td>
-                                                <td>{student.std_fname}</td>
-                                                <td>{student.std_class}</td>
-                                                <td>{student.std_fphone}</td>
-                                                <td>{student.std_age}</td>
-                                                <td>{formattedDate}</td>
+                {/* Content Section */}
+                <div className={styles.contentSection}>
+                    {loading ? (
+                        <div className={styles.loadingContainer}>
+                            <div className={styles.loaderSpinner}></div>
+                            <p className={styles.loaderText}>Loading students...</p>
+                        </div>
+                    ) : filteredStudents.length === 0 ? (
+                        <div className={styles.emptyState}>
+                            <div className={styles.emptyIcon}>📚</div>
+                            <h3 className={styles.emptyTitle}>No Students Found</h3>
+                            <p className={styles.emptyDescription}>
+                                {searchQuery || selectedResident || selectedYear
+                                    ? 'Try adjusting your filters to find what you\'re looking for.'
+                                    : 'No Hifz students have been added yet. Click "Add New Student" to get started.'}
+                            </p>
+                            {(searchQuery || selectedResident || selectedYear) && (
+                                <button
+                                    className={styles.resetBtn}
+                                    onClick={clearFilters}
+                                >
+                                    Reset Filters
+                                </button>
+                            )}
+                        </div>
+                    ) : (
+                        <>
+                            <div className={styles.resultInfo}>
+                                Showing <strong>{filteredStudents.length}</strong> of <strong>{students.length}</strong> students
+                            </div>
+                            <div className={styles.tableWrapper}>
+                                <table className={styles.studentsTable}>
+                                    <thead>
+                                        <tr>
+                                            <th>Roll No.</th>
+                                            <th>Name</th>
+                                            <th>Father Name</th>
+                                            <th>Class</th>
+                                            <th>Phone</th>
+                                            <th>Age</th>
+                                            <th>Last Update</th>
+                                            <th colSpan="4" className={styles.actionsHeader}>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {visibleStudents.map((student) => {
+                                            const date = new Date(student.std_lastupdate);
+                                            const options = {
+                                                timeZone: 'Asia/Karachi',
+                                                hour12: true,
+                                                hour: '2-digit',
+                                                minute: '2-digit',
+                                                day: '2-digit',
+                                                month: '2-digit',
+                                                year: 'numeric',
+                                            };
+                                            const formattedDate = new Intl.DateTimeFormat('en-GB', options).format(date);
 
-                                                {/* <td>{student.std_status == 1 ? 'Active' : 'Inactive'}</td> */}
-                                                <td>
-                                                    <button
-                                                        onClick={() => handleView(student)}
-                                                        title="View"
-                                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                                    >
-                                                        💼
-                                                    </button>
-                                                </td>
-                                                <td>
-                                                    <button
-                                                        onClick={() => handleEdit(student)}
-                                                        title="Edit"
-                                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                                    >
-                                                        ✏️
-                                                    </button>
-                                                </td>
-                                                <td>
-                                                    <button
-                                                        onClick={() => handleGenerateCard(student)}
-                                                        title="Delete"
-                                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                                    >
-                                                        🆔
-                                                    </button>
-                                                </td>
-                                                <td>
-                                                    <button
-                                                        onClick={() => handleDelete(student)}
-                                                        title="Delete"
-                                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
-                                                    >
-                                                        🗑️
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                            </tbody>
+                                            return (
+                                                <tr key={student.id} className={styles.tableRow}>
+                                                    <td className={styles.rollNoCell}>{student.roll_number}</td>
+                                                    <td className={styles.nameCell}>{student.std_name}</td>
+                                                    <td>{student.std_fname}</td>
+                                                    <td>{student.std_class}</td>
+                                                    <td>{student.std_fphone}</td>
+                                                    <td>{student.std_age}</td>
+                                                    <td>{formattedDate}</td>
+                                                    <td className={styles.actionCell}>
+                                                        <button
+                                                            className={`${styles.actionBtn} ${styles.viewBtn}`}
+                                                            onClick={() => handleView(student)}
+                                                            title="View student details"
+                                                            aria-label={`View ${student.std_name}`}
+                                                        >
+                                                            👁️
+                                                        </button>
+                                                    </td>
+                                                    <td className={styles.actionCell}>
+                                                        <button
+                                                            className={`${styles.actionBtn} ${styles.editBtn}`}
+                                                            onClick={() => handleEdit(student)}
+                                                            title="Edit student information"
+                                                            aria-label={`Edit ${student.std_name}`}
+                                                        >
+                                                            ✏️
+                                                        </button>
+                                                    </td>
+                                                    <td className={styles.actionCell}>
+                                                        <button
+                                                            className={`${styles.actionBtn} ${styles.cardBtn}`}
+                                                            onClick={() => handleGenerateCard(student)}
+                                                            title="Generate ID card"
+                                                            aria-label={`Generate ID card for ${student.std_name}`}
+                                                        >
+                                                            🆔
+                                                        </button>
+                                                    </td>
+                                                    <td className={styles.actionCell}>
+                                                        <button
+                                                            className={`${styles.actionBtn} ${styles.deleteBtn}`}
+                                                            onClick={() => handleDelete(student)}
+                                                            title="Delete student record"
+                                                            aria-label={`Delete ${student.std_name}`}
+                                                        >
+                                                            🗑️
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div className={styles.cardList}>
+                                {visibleStudents.map((student) => {
+                                    const date = new Date(student.std_lastupdate);
+                                    const options = {
+                                        timeZone: 'Asia/Karachi',
+                                        hour12: true,
+                                        hour: '2-digit',
+                                        minute: '2-digit',
+                                        day: '2-digit',
+                                        month: '2-digit',
+                                        year: 'numeric',
+                                    };
+                                    const formattedDate = new Intl.DateTimeFormat('en-GB', options).format(date);
 
-                        </table>
-
-
-                }
-
-
+                                    return (
+                                        <article key={student.id} className={styles.studentCard}>
+                                            <div className={styles.cardHeader}>
+                                                <div>
+                                                    <p className={styles.cardLabel}>Roll No.</p>
+                                                    <p className={styles.cardValue}>{student.roll_number}</p>
+                                                </div>
+                                                <span className={styles.cardStatus}>{student.std_class}</span>
+                                            </div>
+                                            <div className={styles.cardBody}>
+                                                <div className={styles.cardField}>
+                                                    <span className={styles.cardLabel}>Name</span>
+                                                    <span className={styles.cardValue}>{student.std_name}</span>
+                                                </div>
+                                                <div className={styles.cardField}>
+                                                    <span className={styles.cardLabel}>Father Name</span>
+                                                    <span className={styles.cardValue}>{student.std_fname}</span>
+                                                </div>
+                                                <div className={styles.cardRow}>
+                                                    <div className={styles.cardField}>
+                                                        <span className={styles.cardLabel}>Phone</span>
+                                                        <span className={styles.cardValue}>{student.std_fphone}</span>
+                                                    </div>
+                                                    <div className={styles.cardField}>
+                                                        <span className={styles.cardLabel}>Age</span>
+                                                        <span className={styles.cardValue}>{student.std_age}</span>
+                                                    </div>
+                                                </div>
+                                                <div className={styles.cardField}>
+                                                    <span className={styles.cardLabel}>Last Update</span>
+                                                    <span className={styles.cardValue}>{formattedDate}</span>
+                                                </div>
+                                            </div>
+                                            <div className={styles.cardActions}>
+                                                <button className={`${styles.actionBtn} ${styles.viewBtn}`} onClick={() => handleView(student)} title="View" aria-label={`View ${student.std_name}`}>
+                                                    👁️
+                                                </button>
+                                                <button className={`${styles.actionBtn} ${styles.editBtn}`} onClick={() => handleEdit(student)} title="Edit" aria-label={`Edit ${student.std_name}`}>
+                                                    ✏️
+                                                </button>
+                                                <button className={`${styles.actionBtn} ${styles.cardBtn}`} onClick={() => handleGenerateCard(student)} title="ID Card" aria-label={`ID Card for ${student.std_name}`}>
+                                                    🆔
+                                                </button>
+                                                <button className={`${styles.actionBtn} ${styles.deleteBtn}`} onClick={() => handleDelete(student)} title="Delete" aria-label={`Delete ${student.std_name}`}>
+                                                    🗑️
+                                                </button>
+                                            </div>
+                                        </article>
+                                    );
+                                })}
+                            </div>
+                        </>
+                    )}
+                </div>
             </div>
         </SessionGuard>
     );

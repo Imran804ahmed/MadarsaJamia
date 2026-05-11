@@ -23,18 +23,18 @@ function EditProfile() {
   // const { id } = useParams();
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
-  console.log("id---->", id);
 
   const [previewImage, setPreviewImage] = useState(null);
+  const [prevImg, setPrevImg] = useState(null);
   const [popupVisible, setPopupVisible] = useState(false);
   const [popupMessage, setPopupMessage] = useState('');
   const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
 
-  const [formType, setFormType] = useState('Nazra'); // Default form type
   const [formData, setFormData] = useState({
     std_name: "",
     std_fname: "",
     std_fphone: '',
+    std_em_phone: '',
     roll_number: "",
     std_class: "",
     std_status: 1,
@@ -79,7 +79,6 @@ function EditProfile() {
 
         const foundStudent = response.data.find(s => String(s.roll_number) === String(id));
         setStudent(foundStudent);
-        console.log("foundStudent--->", foundStudent)
 
         if (foundStudent) {
           // setFormData({
@@ -97,15 +96,14 @@ function EditProfile() {
           try {
             const data = await fetch(`/portal/api/morn_stds_table?std_class=${foundStudent.std_class}&roll_number=${foundStudent.roll_number}`);
             const response = await data.json();
-            console.log('response.data-4545---->', response.data);
             const foundStudentmarks = response.data;
-            console.log('foundStudentmarks----->', foundStudentmarks);
             if (foundStudentmarks) {
               setFormData({
                 roll_number: foundStudent.roll_number,
                 std_name: foundStudent.std_name || '',
                 std_fname: foundStudent.std_fname || '',
                 std_fphone: foundStudent.std_fphone || '',
+                std_em_phone: foundStudent.std_em_phone || '',
                 std_class: foundStudent.std_class || '',
                 std_status: foundStudent.std_status || 1,
                 std_age: foundStudent.std_age || '',
@@ -127,11 +125,29 @@ function EditProfile() {
                 subj7: foundStudentmarks.subj7 || '',
                 subj8: foundStudentmarks.subj8 || '',
               });
-              console.log("data set---->")
+              setPrevImg(foundStudent.std_picture || '');
             }
             else {
-              console.log("data not set---->")
-
+              setFormData(prev => ({
+                ...prev,
+                roll_number: foundStudent.roll_number,
+                std_name: foundStudent.std_name || '',
+                std_fname: foundStudent.std_fname || '',
+                std_fphone: foundStudent.std_fphone || '',
+                std_em_phone: foundStudent.std_em_phone || '',
+                std_class: foundStudent.std_class || '',
+                std_status: foundStudent.std_status || 1,
+                std_age: foundStudent.std_age || '',
+                std_resident: foundStudent.std_resident || '',
+                std_fcnic: foundStudent.std_fcnic || '',
+                std_foccupation: foundStudent.std_foccupation || '',
+                std_fcurrentaddress: foundStudent.std_fcurrentaddress || '',
+                std_tutorname: foundStudent.std_tutorname || '',
+                std_tutorfeedback: foundStudent.std_tutorfeedback || '',
+                std_sponser: foundStudent.std_sponser || '',
+                stdpicture: foundStudent.std_picture || '',
+              }));
+              setPrevImg(foundStudent.std_picture || '');
             }
           }
           catch (error) {
@@ -153,6 +169,7 @@ function EditProfile() {
 
   if (loading) return <div>Loading student info...</div>;
   if (error) return <div>{error}</div>;
+  if (!student) return <div>Student not found.</div>;
 
   const classSubjects = {
     Oula: [
@@ -169,9 +186,9 @@ function EditProfile() {
       { name: "subj2", placeholder: "Quduri Awwal / قدوری اول" },
       { name: "subj3", placeholder: "Fawaid-e-Makkiyah / Tajweed / Imla / Khushkhatti / فوائد مکیہ / تجوید / املا / خوشخطی" },
       { name: "subj4", placeholder: "Ilm-us-Sighah / علم الصیغہ" },
-      { name: "subj5", placeholder: "Hidayat-un-Nahw / ھدایۃ النحو" },
+      { name: "subj5", placeholder: "Hidayat-un-Nahw / ہدایۃ النحو" },
       { name: "subj6", placeholder: "Taisir-ul-Mantiq / تیسیر المنطق" },
-      { name: "subj7", placeholder: "Al-Qiraat-ur-Rashidah / Muallim-ul-Insha / لقراءۃ الراشدہ / معلم الانشاء" },
+      { name: "subj7", placeholder: "Al-Qiraat-ur-Rashidah / Muallim-ul-Insha / القراءة الراشدہ / معلم الانشاء" },
     ],
     Salisa: [
       { name: "subj1", placeholder: "Kafiya / کافیہ" },
@@ -180,7 +197,7 @@ function EditProfile() {
       { name: "subj4", placeholder: "Tafseer-ul-Quran / تفسیر القرآن" },
       { name: "subj5", placeholder: "Nafhat-ul-Arab / نفحۃ العرب" },
       { name: "subj6", placeholder: "Sharh-ut-Tahzeeb / شرح التہذیب" },
-      { name: "subj7", placeholder: "Sharh-e-Mi’at-e-Abd-ur-Rasool / شرح مائۃ عبد الرسول" }
+      { name: "subj7", placeholder: "Sharh-e-Miat-e-Abd-ur-Rasool / شرح مائۃ عبد الرسول" }
     ],
     Rabia: [
       { name: "subj1", placeholder: "Tafseer-ul-Quran / تفسیر القرآن" },
@@ -193,7 +210,7 @@ function EditProfile() {
     ],
     Khamisa: [
       { name: "subj1", placeholder: "Tafseer-ul-Quran / تفسیر القرآن" },
-      { name: "subj2", placeholder: "Hidayah Jild Awwal / ھدایہ جلد اول" },
+      { name: "subj2", placeholder: "Hidayah Jild Awwal / ہدایہ جلد اول" },
       { name: "subj3", placeholder: "Mukhtasar-ul-Maani Awwal / مختصر المعانی اول" },
       { name: "subj4", placeholder: "Diwan-e-Mutanabbi / دیوان متنبی" },
       { name: "subj5", placeholder: "Mukhtasar-ul-Maani Sani / مختصر المعانی ثانی" },
@@ -203,7 +220,7 @@ function EditProfile() {
     Sadisa: [
       { name: "subj1", placeholder: "Al-Fauz-ul-Kabeer / Siraji / الفوز الکبیر / سراجی" },
       { name: "subj2", placeholder: "Tauzeeh / توضیح" },
-      { name: "subj3", placeholder: "Hidayah Jild Sani / ھدایہ جلد ثانی" },
+      { name: "subj3", placeholder: "Hidayah Jild Sani / ہدایہ جلد ثانی" },
       { name: "subj4", placeholder: "Jalalain Jild Awwal / جلالین جلد اول" },
       { name: "subj5", placeholder: "Jalalain Jild Sani / جلالین جلد ثانی" },
       { name: "subj6", placeholder: "Sharh-ul-Aqaid wa Fahm-e-Falakiyaat / شرح العقائد و فہم فلکیات" },
@@ -211,12 +228,12 @@ function EditProfile() {
     ],
     Sabia: [
       { name: "subj1", placeholder: "Tafseer Baidawi / تفسیر بیضاوی" },
-      { name: "subj2", placeholder: "Hidayah Jild Suwwam / ھدایہ جلد سوم" },
+      { name: "subj2", placeholder: "Hidayah Jild Suwwam / ہدایہ جلد سوم" },
       { name: "subj3", placeholder: "Mishkat Jild Duwam / مشکوۃ جلد دوم" },
       { name: "subj4", placeholder: "Al-Tibyan / Aaina-e-Qadiyaniyat / التبیان / آئینہ قادیانیت" },
-      { name: "subj5", placeholder: "Nukhbat-ul-Fikr / Taisir Mustalah-ul-Hadith / نخبۃالفکر / تیسیر مصطلح الحدیث" },
+      { name: "subj5", placeholder: "Nukhbat-ul-Fikr / Taisir Mustalah-ul-Hadith / نخبۃ الفکر / تیسیر مصطلح الحدیث" },
       { name: "subj6", placeholder: "Mishkat Jild Awwal / مشکوۃ جلد اول" },
-      { name: "subj7", placeholder: "Hidayah Jild Chaharam / ھدایہ جلد چہارم" },
+      { name: "subj7", placeholder: "Hidayah Jild Chaharam / ہدایہ جلد چہارم" },
     ],
     Dorah: [
       { name: "subj1", placeholder: "Bukhari Awwal / بخاری اول" },
@@ -276,20 +293,17 @@ function EditProfile() {
   const handleChange = async (e) => {
     const { name, value, type, files } = e.target;
 
-    // 🔹 Non-file fields
+    // ðŸ”¹ Non-file fields
     if (type !== "file") {
       setFormData(prev => ({ ...prev, [name]: value }));
       return;
     }
 
-    // 🔹 File fields
+    // ðŸ”¹ File fields
     // If user cancels dialog or clears input
     if (!files || files.length === 0) {
-      console.log("User cancelled file selection or cleared the file input");
       setPreviewImage(null)
-      console.log("formData.std_picture1---->", formData.std_picture)
       formData.std_picture = prevImg
-      console.log("formData.std_picture2---->", formData.std_picture)
       return;
     }
 
@@ -297,7 +311,6 @@ function EditProfile() {
 
     // Extra safety
     if (!file) {
-      console.log("No file selected");
       return;
     }
 
@@ -308,7 +321,6 @@ function EditProfile() {
       return;
     }
 
-    console.log("URL.createObjectURL(file)--->", URL.createObjectURL(file));
     setPreviewImage(URL.createObjectURL(file));
 
     // Optional: allow-list specific types (tighten if needed)
@@ -328,9 +340,6 @@ function EditProfile() {
       return;
     }
 
-    console.log("Original size:", (file.size / 1024 / 1024).toFixed(2), "MB");
-    console.log("Original type:", file.type);
-
     try {
       // Optional pre-check: skip compression for tiny files (<300KB)
       const shouldCompress = file.size > 300 * 1024;
@@ -344,12 +353,6 @@ function EditProfile() {
       const processed = shouldCompress
         ? await imageCompression(file, options)
         : file;
-
-      console.log(
-        "Final size:",
-        (processed.size / 1024 / 1024).toFixed(2),
-        "MB"
-      );
 
       // Keep original extension; generate unique name
       const ext = file.name.split(".").pop() || "jpg";
@@ -368,9 +371,6 @@ function EditProfile() {
   const handleStudentDetailsSubmit = async (e) => {
     e.preventDefault();
 
-    // Log the entire formData to check if 'std_picture' is included
-    console.log("Form Data Before Submit:", formData);
-
     const formDataToSend = new FormData();
     // Append other form fields
     Object.entries(formData).forEach(([key, value]) => {
@@ -378,9 +378,6 @@ function EditProfile() {
         formDataToSend.append(key, value);
       }
     });
-
-    // Log the formDataToSend to ensure it's correct
-    console.log("FormData to Send:", formDataToSend);
 
     // Send FormData including the file
     try {
@@ -414,7 +411,6 @@ function EditProfile() {
   const handleSubjectDetailsSubmit = async (e) => {
     e.preventDefault();
 
-    // Log all subject data
     let subjectData = {
       roll_number: formData.roll_number, // Assuming roll_number is part of formData
       std_class: formData.std_class, // Assuming roll_number is part of formData
@@ -424,10 +420,6 @@ function EditProfile() {
     subjects.forEach(subject => {
       subjectData[subject.name] = formData[subject.name]; // Convert the value to a number
     });
-
-    console.log("Subject Data:", JSON.stringify(subjectData));
-    console.log("Subject Data without JSON:", subjectData);
-
 
     try {
       const response = await fetch('/portal/api/morn_stds_table', {
@@ -440,7 +432,6 @@ function EditProfile() {
 
       if (response.ok) {
         const result = await response.json();
-        console.log("result--->", result)
         if (result?.success) {
           setPopupMessage('Form submitted successfully!');
           setPopupType('success');
@@ -464,318 +455,224 @@ function EditProfile() {
   };
 
 
+  const handleCancel = () => {
+    router.back();
+  };
+
   return (
-     <SessionGuard
-            userRoll={ShowMornPageTo}
-        >
-    <Suspense >
-      {/* Custom Popup */}
+    <SessionGuard userRoll={ShowMornPageTo}>
       {popupVisible && (
         <div className={styles.popupOverlay}>
           <div className={`${styles.popupBox} ${popupType === 'error' ? styles.errorBox : styles.successBox}`}>
-            {popupType === 'success' && <div className={styles.icon}>✅</div>}
-            {popupType === 'error' && <div className={styles.icon}>❌</div>}
-            <p>{popupMessage}</p>
+            <div className={styles.popupIcon}>
+              {popupType === 'success' ? 'OK' : 'X'}
+            </div>
+            <p className={styles.popupMessage}>{popupMessage}</p>
           </div>
         </div>
       )}
-      <h1 className={styles.heading}>{'Edit Student Profile'}</h1>
 
-      <form className={styles.container}>
-
-        {/* <div style={{ display: "flex", alignItems: 'flex-end' }}> */}
-
-        {/* <div style={{ display: "flex", alignItems: 'flex-end' }}>
-          <div style={{ width: '100%',   display: "flex",alignItems: 'flex-end', justifyContent:'space-between' }}>
-
-            <h2 className={styles.sectionTitle}>Student Personal Details</h2>
-          <button  type="submit" className={styles.submitButton} onClick={handleStudentDetailsSubmit}>Update Student Details</button>
+      <div className={styles.pageWrapper}>
+        <div className={styles.header}>
+          <div className={styles.breadcrumb}>
+            <a href="/portal/dashboard" className={styles.breadcrumbLink}>Dashboard</a>
+            <span className={styles.breadcrumbSeparator}>/</span>
+            <a href="/portal/MorningStudents" className={styles.breadcrumbLink}>Morning Students</a>
+            <span className={styles.breadcrumbSeparator}>/</span>
+            <span className={styles.breadcrumbCurrent}>Edit Student</span>
           </div>
 
-          <img
-            src={
-              previewImage
-                ? previewImage
-                : formData.stdpicture
-                  ? `/portal${formData.stdpicture}`
-                  : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
-            }
-            alt="Preview"
-            style={{
-              width: 120,
-              height: 130,
-              objectFit: 'cover',
-              border: '3px solid #2980b9',
-              borderRadius: '10px',
-              marginLeft: 10
-            }}
-          />
-        </div> */}
-        <div style={{ display: 'flex', width: '100%', alignItems: 'flex-end' }}>
-
-          <div className={styles.hdWithbtn}>
-            <h2 className={styles.sectionTitleTop}>Student Details</h2>
-            <div className={styles.stdDetailsbtn}>
-              <button type="submit" className={styles.submitButton} onClick={handleStudentDetailsSubmit}>Update Student Details</button>
+          <div className={styles.headerContent}>
+            <div className={styles.headerText}>
+              <h1 className={styles.heading}>Edit Morning Student</h1>
+              <p className={styles.subtitle}>Update student, father, and subject details</p>
             </div>
 
-          </div>
-          <img
-            src={
-              previewImage
-                ? previewImage
-                : formData.stdpicture
-                  ? `/portal${formData.stdpicture}`
-                  : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
-            }
-            alt="Preview"
-            style={{
-              width: 120,
-              height: 130,
-              objectFit: 'cover',
-              border: '3px solid #2980b9',
-              borderRadius: '10px',
-              marginLeft: 10
-            }}
-          />
-        </div>
-
-        <div className={styles.formGrid}>
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="roll_number" className={styles.InputLabel}>Student Roll Number:</label>
-            <input
-              type="text"
-              className={styles.InputField}
-              placeholder="Student Roll Number"
-              name="roll_number"
-              value={formData.roll_number}
-              onChange={handleChange}
-              disabled
-            />
-          </div>
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_name" className={styles.InputLabel}>Student Name:</label>
-            <input
-              type="text"
-              className={styles.InputField}
-              placeholder="Student Name"
-              name="std_name"
-              value={formData.std_name}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_fname" className={styles.InputLabel}>Student Father Name:</label>
-            <input
-              type="text"
-              className={styles.InputField}
-              placeholder="Student Father Name"
-              name="std_fname"
-              value={formData.std_fname}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_fphone" className={styles.InputLabel}>Phone Number:</label>
-            <input
-              type="number"
-              className={styles.InputField}
-              placeholder="Phone Number"
-              name="std_fphone"
-              value={formData.std_fphone}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_class" className={styles.InputLabel}>Student Class:</label>
-            <input
-              type="text"
-              className={styles.InputField}
-              placeholder="Student Class"
-              name="std_class"
-              value={formData.std_class}
-              onChange={handleChange}
-              disabled
-            />
-          </div>
-
-          {/* <div className={styles.DevInputField}>
-            <label htmlFor="std_age" className={styles.InputLabel}>Student Age:</label>
-            <input
-              type="text"
-              className={styles.InputField}
-              placeholder="Student Age"
-              name="std_age"
-              value={formData.std_age}
-              onChange={handleChange}
-            />
-          </div> */}
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_age" className={styles.InputLabel}>
-              Student Age:
-            </label>
-            <select
-              className={styles.InputField}
-              name="std_age"
-              value={formData.std_age}
-              onChange={handleChange}
-            >
-              <option value=" ">Select</option>
-
-              {/* Generate numbers 0 to 30 */}
-              {[...Array(50).keys()].map((i) => (
-                <option key={i + 1} value={i + 1}>
-                  {i + 1}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_resident" className={styles.InputLabel}>Resident Status:</label>
-            <select
-              className={styles.InputField}
-              name="std_resident"
-              value={formData.std_resident}
-              onChange={handleChange}
-            >
-              <option value=" ">Select</option>
-              <option value="Resident">Resident</option>
-              <option value="Non-Resident">Non-Resident</option>
-            </select>
-          </div>
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_fcnic" className={styles.InputLabel}>Father's CNIC:</label>
-            <input
-              type="text"
-              className={styles.InputField}
-              placeholder="(e.g. 42101-1234567-1)"
-              name="std_fcnic"
-              value={formData.std_fcnic}
-              onChange={handleChange}
-            />
-          </div>
-
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_foccupation" className={styles.InputLabel}>Father Occupation:</label>
-            <input
-              type="text"
-              placeholder="Father Occupation"
-              className={styles.InputField}
-              name="std_foccupation"
-              value={formData.std_foccupation}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_fcurrentaddress" className={styles.InputLabel}>Current House Address:</label>
-            <input
-              type="text"
-              placeholder="Current House Address"
-              className={styles.InputField}
-              name="std_fcurrentaddress"
-              value={formData.std_fcurrentaddress}
-              onChange={handleChange}
-            />
-          </div>
-
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_tutorname" className={styles.InputLabel}>Name of Tutor:</label>
-            <input
-              type="text"
-              className={styles.InputField}
-              placeholder="Name of Tutor"
-              name="std_tutorname"
-              value={formData.std_tutorname}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_sponser" className={styles.InputLabel}>Name of Sponsor:</label>
-            <input
-              type="text"
-              className={styles.InputField}
-              placeholder="Name of Sponsor"
-              name="std_sponser"
-              value={formData.std_sponser}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_tutorfeedback" className={styles.InputLabel}>
-              Tutor Feedback:
-            </label>
-
-            <textarea
-              className={styles.InputField}
-              // placeholder="Tutor Feedback"
-              name="std_tutorfeedback"
-              value={formData.std_tutorfeedback}
-              style={{
-                textAlign: 'right',
-                // direction: 'rtl', // Right-to-left alignment for Urdu text
-                // height: '100px',  // Set height for bigger comment box
-                width: '100%',    // Make the text area full-width
-                padding: '5px',  // Add padding inside the textarea
-                border: '1px solid #ccc',  // Border style
-                borderRadius: '5px',  // Rounded corners
-                fontFamily: 'Arial, sans-serif'  // Font style
-              }}
-              onChange={handleChange}
-              lang="ur"
-            />
-          </div>
-
-          <div className={styles.DevInputField}>
-            <label htmlFor="std_picture" className={styles.InputLabel}>Upload Profile Picture:</label>
-            <input
-              type="file"
-              className={styles.InputField}
-              name="std_picture"  // Ensure this matches the key in formData
-              onChange={handleChange}
-            />
-          </div>
-        </div>
-
-
-        <div className={styles.hdWithbtn2}>
-          <h2 className={styles.sectionTitleTop}>{`Educational Details` + ' ' + '(' + student.std_class + ')'}</h2>
-          {/* <h2 className={styles.sectionTitleTop}>Student Details</h2> */}
-          <div className={styles.stdDetailsbtn}>
-            <button type="submit" className={styles.submitButton} onClick={handleSubjectDetailsSubmit}>Update Subject Details</button>
-          </div>
-        </div>
-
-        <div className={styles.formGrid}>
-          {subjects.map((subject, index) => (
-            <div className={styles.DevInputField}>
-              <label htmlFor="std_picture" className={styles.InputLabel}>{`${subject.placeholder}:`}</label>
+            <div className={styles.profileUploadCard}>
+              <div className={styles.profileImageWrapper}>
+                {previewImage || formData.stdpicture ? (
+                  <img
+                    src={previewImage ? previewImage : `/portal${formData.stdpicture}`}
+                    alt="Preview"
+                    className={styles.profileImage}
+                  />
+                ) : (
+                  <div className={styles.profileImagePlaceholder}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                  </div>
+                )}
+              </div>
               <input
-                key={index}
-                type="text"
-                placeholder={subject.placeholder}
-                className={styles.InputField}
-                name={subject.name}
-                value={formData[subject.name]}
+                type="file"
+                id="fileInput"
+                name="std_picture"
+                accept="image/*"
+                style={{ display: 'none' }}
                 onChange={handleChange}
               />
+              <label htmlFor="fileInput" className={styles.uploadButton}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                Change Photo
+              </label>
             </div>
-          ))}
+          </div>
         </div>
-      </form>
-    </Suspense>
+
+        <form className={styles.formContainer} onSubmit={handleStudentDetailsSubmit}>
+          <div className={styles.formSection}>
+            <div className={styles.sectionHeader}>
+              <div className={`${styles.sectionIcon} ${styles.studentIcon}`}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </div>
+              <div>
+                <h2 className={styles.sectionTitle}>Student Personal Details</h2>
+                <p className={styles.sectionSubtitle}>Basic information about the student</p>
+              </div>
+            </div>
+
+            <div className={styles.formGrid}>
+              <div className={styles.inputGroup}>
+                <label htmlFor="roll_number" className={styles.inputLabel}>Roll Number</label>
+                <input type="text" className={styles.inputField} name="roll_number" value={formData.roll_number} onChange={handleChange} disabled />
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label htmlFor="std_name" className={styles.inputLabel}>Student Name</label>
+                <input type="text" className={styles.inputField} placeholder="Enter student name" name="std_name" value={formData.std_name} onChange={handleChange} />
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label htmlFor="std_fname" className={styles.inputLabel}>Father Name</label>
+                <input type="text" className={styles.inputField} placeholder="Enter father name" name="std_fname" value={formData.std_fname} onChange={handleChange} />
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label htmlFor="std_fphone" className={styles.inputLabel}>Phone Number</label>
+                <input type="text" className={styles.inputField} placeholder="Enter phone number" name="std_fphone" value={formData.std_fphone} onChange={handleChange} />
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label htmlFor="std_class" className={styles.inputLabel}>Student Class</label>
+                <input type="text" className={styles.inputField} name="std_class" value={formData.std_class} onChange={handleChange} disabled />
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label htmlFor="std_age" className={styles.inputLabel}>Student Age</label>
+                <select className={`${styles.inputField} ${styles.selectField}`} name="std_age" value={formData.std_age} onChange={handleChange}>
+                  <option value="">Select Age</option>
+                  {[...Array(50).keys()].map((i) => (
+                    <option key={i + 1} value={i + 1}>{i + 1}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label htmlFor="std_resident" className={styles.inputLabel}>Resident Status</label>
+                <select className={`${styles.inputField} ${styles.selectField}`} name="std_resident" value={formData.std_resident} onChange={handleChange}>
+                  <option value="">Select Status</option>
+                  <option value="Resident">Resident</option>
+                  <option value="Non-Resident">Non-Resident</option>
+                </select>
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label htmlFor="std_fcnic" className={styles.inputLabel}>Father's CNIC</label>
+                <input type="text" className={styles.inputField} placeholder="42101-1234567-1" name="std_fcnic" value={formData.std_fcnic} onChange={handleChange} />
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label htmlFor="std_foccupation" className={styles.inputLabel}>Father Occupation</label>
+                <input type="text" className={styles.inputField} placeholder="Enter occupation" name="std_foccupation" value={formData.std_foccupation} onChange={handleChange} />
+              </div>
+
+              <div className={`${styles.inputGroup} ${styles.formGridHalf}`}>
+                <label htmlFor="std_fcurrentaddress" className={styles.inputLabel}>Current Address</label>
+                <input type="text" className={styles.inputField} placeholder="Enter house address" name="std_fcurrentaddress" value={formData.std_fcurrentaddress} onChange={handleChange} />
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label htmlFor="std_tutorname" className={styles.inputLabel}>Name of Tutor</label>
+                <input type="text" className={styles.inputField} placeholder="Enter tutor name" name="std_tutorname" value={formData.std_tutorname} onChange={handleChange} />
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label htmlFor="std_sponser" className={styles.inputLabel}>Name of Sponsor</label>
+                <input type="text" className={styles.inputField} placeholder="Enter sponsor name" name="std_sponser" value={formData.std_sponser} onChange={handleChange} />
+              </div>
+
+              <div className={`${styles.inputGroup} ${styles.formGridHalf}`}>
+                <label htmlFor="std_tutorfeedback" className={styles.inputLabel}>Tutor Feedback</label>
+                <textarea className={`${styles.inputField} ${styles.textareaField}`} name="std_tutorfeedback" value={formData.std_tutorfeedback} onChange={handleChange} lang="ur" />
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.formActions}>
+            <button type="button" className={styles.cancelButton} onClick={handleCancel}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+              Cancel
+            </button>
+            <button type="submit" className={styles.submitButton}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                <polyline points="17 21 17 13 7 13 7 21" />
+                <polyline points="7 3 7 8 15 8" />
+              </svg>
+              Update Student Details
+            </button>
+          </div>
+        </form>
+
+        <form className={styles.formContainer} onSubmit={handleSubjectDetailsSubmit}>
+          <div className={styles.formSection}>
+            <div className={styles.sectionHeader}>
+              <div className={`${styles.sectionIcon} ${styles.fatherIcon}`}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+              </div>
+              <div>
+                <h2 className={styles.sectionTitle}>Educational Details ({student.std_class})</h2>
+                <p className={styles.sectionSubtitle}>Subject marks and class progress</p>
+              </div>
+            </div>
+
+            <div className={styles.formGrid}>
+              {subjects.map((subject) => (
+                <div className={styles.inputGroup} key={subject.name}>
+                  <label htmlFor={subject.name} className={`${styles.inputLabel} ${styles.subjectLabel}`}>{subject.placeholder}</label>
+                  <input type="text" placeholder={subject.placeholder} className={`${styles.inputField} ${styles.subjectInput}`} name={subject.name} value={formData[subject.name] || ''} onChange={handleChange} />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.formActions}>
+            <button type="submit" className={styles.submitButton}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                <polyline points="17 21 17 13 7 13 7 21" />
+                <polyline points="7 3 7 8 15 8" />
+              </svg>
+              Update Subject Details
+            </button>
+          </div>
+        </form>
+      </div>
     </SessionGuard>
   );
 }

@@ -1,9 +1,10 @@
 'use client';
-import { useParams } from 'next/navigation';
+
 import { useEffect, useState, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowHifzPageTo } from '../../utils/constants';
+import styles from './ViewProfile.module.css';
 
 export default function ViewProfileLayout() {
   return (
@@ -15,10 +16,10 @@ export default function ViewProfileLayout() {
 
 function ViewProfile() {
   const [student, setStudent] = useState(null);
+  const router = useRouter();
   const searchParams = useSearchParams();
   const std_Id = searchParams.get('id');
   const id = std_Id;
-  console.log("id--->", id);
 
   useEffect(() => {
     const stored = sessionStorage.getItem('viewStudent');
@@ -26,240 +27,345 @@ function ViewProfile() {
       const parsed = JSON.parse(stored);
       if (parsed.id == id) {
         setStudent(parsed);
-        console.log("parsed--->", parsed);
-        console.log("parsed.id--->", parsed.id);
-        console.log("id--->", id);
       }
     }
   }, [id]);
 
-  const phoneNumber = '03121170309'; // Replace with your WhatsApp number (with country code)
+  const handleBack = () => {
+    router.back();
+  };
 
-  // You can also pre-fill a message
+  const phoneNumber = '03121170309';
   const message = 'Hello, I need some help!';
 
-  const handleClick = () => {
+  const handleWhatsApp = () => {
     const whatsappLink = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
     window.open(whatsappLink, '_blank');
   };
-
-
 
   const handleSavePDF = async () => {
     if (typeof window === 'undefined') return;
 
     const html2canvas = (await import('html2canvas')).default;
     const jsPDF = (await import('jspdf')).jsPDF;
-
     const element = document.getElementById('marksheet');
+    if (!element) return;
+
+    const images = Array.from(element.querySelectorAll('img'));
+    await Promise.all(
+      images.map((image) => {
+        if (image.complete) return Promise.resolve();
+
+        return new Promise((resolve) => {
+          image.onload = resolve;
+          image.onerror = resolve;
+        });
+      })
+    );
 
     const canvas = await html2canvas(element, {
-      scale: 2,
+      scale: 4,
       useCORS: true,
+      backgroundColor: '#ffffff',
+      width: element.scrollWidth,
+      height: element.scrollHeight,
+      windowWidth: element.scrollWidth,
+      windowHeight: element.scrollHeight,
+      logging: false,
     });
 
-    const imgData = canvas.toDataURL('image/jpeg');
-    console.log(imgData);
-
+    const imgData = canvas.toDataURL('image/jpeg', 1);
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'mm',
       format: 'a4',
+      compress: false,
+      precision: 16,
     });
 
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
+    const imageHeight = (canvas.height * pageWidth) / canvas.width;
+    const fittedHeight = Math.min(imageHeight, pageHeight);
 
-    const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-    pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, imgHeight);
-    pdf.save(`monthly_report_${student.std_name + ' ' + `s/o` + ' ' + student.std_fname}.pdf`);
+    pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, fittedHeight, undefined, 'NONE');
+    pdf.save(`monthly_report_${student.std_name}_${student.std_fname}.pdf`);
   };
 
-  const getRowStyle = (index) => ({
-    backgroundColor: index % 2 === 0 ? '#f9f9f9' : '#ffffff',
-  });
+  const handleSaveJPG = async () => {
+    if (typeof window === 'undefined') return;
 
-  if (!student) return <p>Loading...</p>;
+    const html2canvas = (await import('html2canvas')).default;
+    const element = document.getElementById('marksheet');
+    if (!element) return;
+
+    const images = Array.from(element.querySelectorAll('img'));
+    await Promise.all(
+      images.map((image) => {
+        if (image.complete) return Promise.resolve();
+
+        return new Promise((resolve) => {
+          image.onload = resolve;
+          image.onerror = resolve;
+        });
+      })
+    );
+
+    const canvas = await html2canvas(element, {
+      scale: 4,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      width: element.scrollWidth,
+      height: element.scrollHeight,
+      windowWidth: element.scrollWidth,
+      windowHeight: element.scrollHeight,
+      logging: false,
+    });
+
+    const imageData = canvas.toDataURL('image/jpeg', 0.98);
+    const link = document.createElement('a');
+    link.href = imageData;
+    link.download = `monthly_report_${student.std_name}_${student.std_fname}.jpg`;
+    link.click();
+  };
+
+  if (!student) {
+    return (
+      <SessionGuard userRoll={ShowHifzPageTo}>
+        <div className={styles.pageWrapper}>
+          <div style={{ textAlign: 'center', padding: '50px' }}>
+            <p style={{ color: '#64748b' }}>Loading...</p>
+          </div>
+        </div>
+      </SessionGuard>
+    );
+  }
 
   const date = new Date();
-  const options = { year: 'numeric', month: 'short' };
-  const currentMonthYear = date.toLocaleDateString('en-US', options).toUpperCase();
+  const options = { year: 'numeric', month: 'long' };
+  const currentMonthYear = date.toLocaleDateString('en-US', options);
 
   return (
-    <SessionGuard
-      userRoll={ShowHifzPageTo}
-    >
-      <Suspense>
-        <div id="marksheet" style={containerStyle}>
-          <img
-            src="/portal/FormTopImg-01.jpg"
-            alt="Form Top"
-            style={{ width: '100%', height: 'auto' }}
-          />
+    <SessionGuard userRoll={ShowHifzPageTo}>
+      <div className={styles.pageWrapper}>
+        <button className={styles.backButton} onClick={handleBack}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+          Back
+        </button>
 
-          <div style={{ borderTop: "5px solid #2980b9", marginBottom: 2 }}></div>
-
-          <div style={{ display: 'flex' }}>
-            <div style={{ textAlign: 'center', width: '80%', paddingRight: 1, borderRight: 1, borderColor: 'white' }}>
-              <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>Monthly Report of Students </h2>
-            </div>
-            <div style={{ textAlign: 'center', width: '20%' }}>
-              <h2 style={{ backgroundColor: '#2980b9', color: 'white', padding: '5px 0' }}>{currentMonthYear}</h2>
+        <div id="marksheet" className={styles.reportContainer}>
+          {/* Header */}
+          <div className={styles.reportHeader}>
+            <div className={styles.headerDecoration}></div>
+            <div className={styles.headerContent}>
+              <div className={styles.headerLeft}>
+                <div className={styles.headerLogo}>
+                  
+                  <span className={styles.logoText}>Jamia Ali Madarsa</span>
+                </div>
+                <p className={styles.branchText}>Islamic Educational Institution</p>
+                <p className={styles.deptText}>Hifz Student</p>
+              </div>
+              <div className={styles.headerRight}>
+                <h1 className={styles.reportTitle}>Monthly Report</h1>
+                <span className={styles.monthBadge}>{currentMonthYear}</span>
+              </div>
             </div>
           </div>
 
-          <div style={{ borderBottom: "5px solid #2980b9", marginTop: 2 }}></div>
-
-          <h3 style={sectionHeader}>Student Details</h3>
-          <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}>
-            <img
-              src={
-                student.std_picture
-                  ? `/portal${student.std_picture}`
-                  : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'
-              }
-              alt="student"
-              style={imageStyle}
-            />
-            <table style={fancyTableStyle}>
-              <tbody>
-                {[['Student full name:', student.std_name + ' ' + `s/o` + ' ' + student.std_fname], ['Age:', `${student.std_age} Years`], ['Name of Tutor:', student.std_tutorname || '-'], ['Name of Sponsor:', student.std_sponser || '-'
-                ]].map((row, i) => (
-                  <tr key={i} style={getRowStyle(i)}>
-                    <td style={cellLeftStyle}>{row[0]}</td>
-                    <td style={cellRightStyle}>{row[1]}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          {/* Student Summary */}
+          <div className={styles.studentSummary}>
+            <div className={styles.summaryContent}>
+              <div className={styles.profileImageWrapper}>
+                {student.std_picture ? (
+                  <img
+                    src={`/portal${student.std_picture}`}
+                    alt="Student"
+                    className={styles.profileImage}
+                  />
+                ) : (
+                  <img
+                    src="https://ui-avatars.com/api/?name=Student&background=f8fafc&color=0f3d66&size=160&bold=true"
+                    alt="No student picture available"
+                    className={styles.profileImage}
+                  />
+                )}
+              </div>
+              <div className={styles.summaryDetails}>
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>Student Name</span>
+                  <span className={styles.summaryValue}>{student.std_name}</span>
+                </div>
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>Father Name</span>
+                  <span className={styles.summaryValue}>{student.std_fname}</span>
+                </div>
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>Age</span>
+                  <span className={styles.summaryValue}>{student.std_age} Years</span>
+                </div>
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>Roll Number</span>
+                  <span className={styles.summaryValue}>#{student.roll_number}</span>
+                </div>
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>Tutor</span>
+                  <span className={styles.summaryValue}>{student.std_tutorname || 'N/A'}</span>
+                </div>
+                <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>Sponsor</span>
+                  <span className={styles.summaryValue}>{student.std_sponser || 'N/A'}</span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <h3 style={sectionHeader}>Educational Details</h3>
-          <table style={fancyTableStyle}>
-            <tbody>
-              {[
-                ['First Lesson of Month (Surah):', student.std_flom || 'None'],
-                ['Juz #:', student.std_floj || '0'],
-                ['Verse #:', student.std_flov || '0'],
-                ['Last Lesson of Month (Surah):', student.std_llom || 'None'],
-                ['Juz #:', student.std_lloj || '0'],
-                ['Verse #:', student.std_llov || '0'],
-                ['Total days of Education:', student.std_daysofeducation || '0'],
-                ['Total days of Leave:', student.std_daysofleave || '0'],
-                ['Total days of Absent:', student.std_dayofabsence || '0'],
-                ['Absence of Lesson:', student.std_absenceoflesson || '0']
-              ].map((row, i) => (
-                <tr key={i} style={getRowStyle(i)}>
-                  <td style={cellLeftStyle}>{row[0]}</td>
-                  <td style={cellRightStyle}>{row[1]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {/* Report Sections */}
+          <div className={styles.reportSections}>
+            {/* Educational Details */}
+            <div className={styles.sectionCard}>
+              <div className={styles.sectionHeader}>
+                <div className={styles.sectionIcon}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                  </svg>
+                </div>
+                <h2 className={styles.sectionTitle}>Educational Details</h2>
+              </div>
+              <div className={styles.sectionContent}>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoLabel}>First Lesson (Surah)</span>
+                  <span className={styles.infoValue}>{student.std_flom || 'None'}</span>
+                </div>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoLabel}>First Lesson (Juz)</span>
+                  <span className={styles.infoValue}>{student.std_floj || '0'}</span>
+                </div>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoLabel}>First Lesson (Verse)</span>
+                  <span className={styles.infoValue}>{student.std_flov || '0'}</span>
+                </div>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoLabel}>Last Lesson (Surah)</span>
+                  <span className={styles.infoValue}>{student.std_llom || 'None'}</span>
+                </div>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoLabel}>Last Lesson (Juz)</span>
+                  <span className={styles.infoValue}>{student.std_lloj || '0'}</span>
+                </div>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoLabel}>Last Lesson (Verse)</span>
+                  <span className={styles.infoValue}>{student.std_llov || '0'}</span>
+                </div>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoLabel}>Total Days of Education</span>
+                  <span className={styles.infoValue}>{student.std_daysofeducation || '0'}</span>
+                </div>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoLabel}>Total Days of Leave</span>
+                  <span className={styles.infoValue}>{student.std_daysofleave || '0'}</span>
+                </div>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoLabel}>Total Days of Absent</span>
+                  <span className={styles.infoValue}>{student.std_dayofabsence || '0'}</span>
+                </div>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoLabel}>Absence of Lesson</span>
+                  <span className={styles.infoValue}>{student.std_absenceoflesson || '0'}</span>
+                </div>
+              </div>
+            </div>
 
-          <h3 style={sectionHeader}>Performance and Appearance</h3>
-          <table style={fancyTableStyle}>
-            <tbody>
-              {[['Punctuality Status:', student.std_puntualstatus || 'None'], ['Condition of Outfit:', student.std_condofoutfit || 'None']].map((row, i) => (
-                <tr key={i} style={getRowStyle(i)}>
-                  <td style={cellLeftStyle}>{row[0]}</td>
-                  <td style={cellRightStyle}>{row[1]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+            {/* Performance and Appearance */}
+            <div className={styles.sectionCard}>
+              <div className={styles.sectionHeader}>
+                <div className={styles.sectionIcon}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                </div>
+                <h2 className={styles.sectionTitle}>Performance & Appearance</h2>
+              </div>
+              <div className={styles.sectionContent}>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoLabel}>Punctuality Status</span>
+                  <span className={styles.infoValue}>{student.std_puntualstatus || 'N/A'}</span>
+                </div>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoLabel}>Condition of Outfit</span>
+                  <span className={styles.infoValue}>{student.std_condofoutfit || 'N/A'}</span>
+                </div>
+              </div>
+            </div>
 
-          <h3 style={sectionHeader}>Teaching Feedback</h3>
-          <table style={fancyTableStyle}>
-            <tbody>
-              {[['Tutor Feedback:', student.std_tutorfeedback || 'None'], ['Supervisor Feedback:', student.std_supervisorfeedback || 'None']].map((row, i) => (
-                <tr key={i} style={getRowStyle(i)}>
-                  <td style={cellLeftStyle}>{row[0]}</td>
-                  <td style={cellRightStyle}>{row[1]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+            {/* Teaching Feedback */}
+            <div className={styles.sectionCard}>
+              <div className={styles.sectionHeader}>
+                <div className={styles.sectionIcon}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                </div>
+                <h2 className={styles.sectionTitle}>Teaching Feedback</h2>
+              </div>
+              <div className={styles.sectionContent}>
+                <div className={styles.feedbackRow}>
+                  <span className={styles.feedbackLabel}>Tutor Feedback</span>
+                  <p className={styles.feedbackValue}>{student.std_tutorfeedback || 'No feedback provided'}</p>
+                </div>
+                <div className={styles.feedbackRow}>
+                  <span className={styles.feedbackLabel}>Supervisor Feedback</span>
+                  <p className={styles.feedbackValue}>{student.std_supervisorfeedback || 'No feedback provided'}</p>
+                </div>
+              </div>
+            </div>
 
-          <p style={{ textAlign: 'center', marginTop: '20px', fontStyle: 'italic', color: '#555' }}>
-            Generated on: {new Date().toLocaleDateString()}
-          </p>
+          </div>
+
+          {/* Footer */}
+          <div className={styles.reportFooter}>
+            <p className={styles.generatedText}>Generated on: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+          </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', margin: '20px' }}>
-          <button onClick={handleSavePDF} style={btnStyle}>💾 Save as PDF</button>
-          <button onClick={() => window.print()} style={{ ...btnStyle, backgroundColor: '#16a085' }}>🖨️ Print</button>
-          <button onClick={handleClick} style={{ ...btnStyle, backgroundColor: '#16a085' }}>🖨️ Send to whatsapp</button>
+        {/* Action Buttons */}
+        <div className={styles.actionButtons}>
+          <button className={`${styles.actionButton} ${styles.pdfButton}`} onClick={handleSavePDF}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Save as PDF
+          </button>
+          <button className={`${styles.actionButton} ${styles.jpgButton}`} onClick={handleSaveJPG}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            Save JPG
+          </button>
+          <button className={`${styles.actionButton} ${styles.printButton}`} onClick={() => window.print()}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            Print
+          </button>
+          <button className={`${styles.actionButton} ${styles.whatsappButton}`} onClick={handleWhatsApp}>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+            Send to WhatsApp
+          </button>
         </div>
-      </Suspense>
+      </div>
     </SessionGuard>
   );
 }
-
-
-// [Style definitions remain unchanged...]
-
-
-// Styles
-const containerStyle = {
-  width: '210mm',
-  minHeight: '297mm',
-  padding: '2mm 5mm',
-  backgroundColor: 'white',
-  margin: 'auto',
-  boxShadow: '0 10px 25px rgba(0,0,0,0.2), 0 10px 10px rgba(0,0,0,0.1)',
-  borderRadius: '6px',
-  fontFamily: 'Segoe UI, sans-serif',
-  fontSize: '14px',
-  boxSizing: 'border-box',
-};
-
-const sectionHeader = {
-  backgroundColor: '#2980b9',
-  color: 'white',
-  padding: '5px 10px',
-  margin: '10px 0 10px',
-  fontWeight: 'bold',
-  borderRadius: '6px',
-  boxShadow: '0 2px 6px rgba(0,0,0,0.2)'
-};
-
-const imageStyle = {
-  width: '125px',
-  height: '125px',
-  // width: 120,
-  // height: 130,
-  objectFit: 'cover',
-  border: '3px solid #2980b9',
-  borderRadius: '10px',
-};
-
-const btnStyle = {
-  backgroundColor: '#3498db',
-  color: 'white',
-  padding: '10px 20px',
-  fontSize: '16px',
-  border: 'none',
-  borderRadius: '6px',
-  cursor: 'pointer',
-  boxShadow: '0 4px 8px rgba(0,0,0,0.2)',
-};
-
-const fancyTableStyle = {
-  width: '100%',
-  borderCollapse: 'collapse',
-  fontSize: '14px',
-  textAlign: 'left',
-};
-
-const cellLeftStyle = {
-  padding: '5px',
-  width: '50%',
-  fontWeight: 'bold',
-};
-
-const cellRightStyle = {
-  padding: '6px',
-  width: '50%',
-};
