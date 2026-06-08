@@ -1,297 +1,359 @@
-/* Ensure the receipt container is responsive */
-#receiptSheet {
-  width: 50%;
-  padding: 20px;
-  background-color: white;
-  margin: 50px auto;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-  border-radius: 6px;
-  font-family: 'Segoe UI', sans-serif;
-  font-size: 14px;
-  box-sizing: border-box;
-  overflow-x: auto;
+.pageShell {
+  min-height: 100vh;
+  padding: 28px;
+  background: #f4f7fb;
+  color: #0f172a;
+  font-family: "Segoe UI", Arial, sans-serif;
 }
 
-/* Flexbox for responsiveness */
-.receipt-header,
-.receipt-details {
+.pageHeader {
   display: flex;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 20px;
+  align-items: flex-start;
+  max-width: 1380px;
+  margin: 0 auto 22px;
 }
 
-/* Adjusting the width of elements inside the flex containers */
-.receipt-header div,
-.receipt-details div {
-  flex: 1;
-  min-width: 250px;
+.breadcrumb {
+  margin: 0 0 8px;
+  color: #0f766e;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-/* Adjusting font sizes for small screens */
-@media (max-width: 768px) {
-  #receiptSheet {
-    width: 95%;
-    margin: 20px auto;
-  }
-
-  .receipt-header,
-  .receipt-details {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .receipt-header div,
-  .receipt-details div {
-    width: 100%;
-  }
-
-  .receipt-header h3,
-  .receipt-details h3 {
-    font-size: 18px;
-  }
-
-  .receipt-header p,
-  .receipt-details p {
-    font-size: 16px;
-  }
-
-  .btnStyle {
-    font-size: 14px;
-    padding: 8px 16px;
-  }
+.heading {
+  margin: 0;
+  color: #07172d;
+  font-size: clamp(2rem, 3vw, 3rem);
+  line-height: 1.05;
 }
 
-/* Adjusting for mobile screens */
-@media (max-width: 480px) {
-  .receipt-header h3,
-  .receipt-details h3 {
-    font-size: 16px;
-  }
-
-  .receipt-header p,
-  .receipt-details p {
-    font-size: 14px;
-  }
-
-  .btnStyle {
-    font-size: 12px;
-    padding: 6px 12px;
-  }
+.subtitle {
+  margin: 9px 0 0;
+  color: #64748b;
+  font-size: 1rem;
 }
 
-
-
-/* For large screens like desktops */
-@media (min-width: 1200px) {
-  #receiptSheet {
-    width: 70%;
-  }
-
-  .receipt-header h3,
-  .receipt-details h3 {
-    font-size: 20px;
-  }
-
-  .receipt-header p,
-  .receipt-details p {
-    font-size: 18px;
-  }
+.backButton,
+.viewButton,
+.submitButton,
+.pdfButton,
+.jpgButton,
+.printButton {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
-.dashboard {
-  flex-grow: 1;
-  padding: 20px;
+.backButton {
+  border: 1px solid #d9e2ef;
+  background: #ffffff;
+  color: #0f3d66;
+}
+
+.backButton:hover,
+.backButton:focus-visible,
+.viewButton:hover,
+.viewButton:focus-visible,
+.submitButton:hover,
+.submitButton:focus-visible,
+.pdfButton:hover,
+.pdfButton:focus-visible,
+.jpgButton:hover,
+.jpgButton:focus-visible,
+.printButton:hover,
+.printButton:focus-visible {
+  outline: 3px solid rgba(16, 185, 129, 0.18);
+  transform: translateY(-1px);
+}
+
+.container,
+.previewSection {
+  max-width: 1380px;
+  margin: 0 auto 22px;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+}
+
+.sectionHeader {
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
   align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
 }
 
-.cardsContainerTop {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr); /* Three columns */
-  gap: 50px;
-  width: 100%;
-  /* max-width: 1400px; */
-  /* margin: 20px 30px; */
-   padding: 20px 40px 0px 40px;
- 
+.sectionHeader h2 {
+  margin: 0;
+  color: #07172d;
+  font-size: 1.25rem;
 }
 
-.cardTop {
-  border-radius: 10px;
-  overflow: hidden;
-  text-align: center;
-  color: white;
-  font-family: Arial, sans-serif;
-  box-shadow: 0px 6px 20px rgba(0, 0, 0, 0.1);
-  /* flex-direction: row-reverse; */
+.sectionKicker {
+  margin: 0 0 5px;
+  color: #0f766e;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
-/* .cardImageTop {
-  height: 50px;
-  background-size: 60px;
-  background-repeat: no-repeat;
-  background-position: center;
-  margin-top: 20px;
-} */
-
-
-
-/* .cardContentTop h3 {
-  font-size: 1.2rem;
-  margin: 10px 0 5px;
-}
-
-.cardContentTop p {
-  font-size: 2rem;
-  font-weight: bold;
-} */
-
-.container {
-  padding: 20px 40px 20px 40px;
- 
-}
-
-.sectionTitle {
-  background-color: #e9edf4;
-  padding: 10px;
-  font-size: 20px;
-  font-weight: bold;
-  color: #3498db;
-  margin-top: 20px;
+.formStatus,
+.previewBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.78rem;
+  font-weight: 900;
+  border: 1px solid #bbf7d0;
 }
 
 .formGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 25px;
-  margin-top: 15px;
-}
-
-.formGrid :global(input),
-.formGrid :global(select) {
-  padding: 12px;
-  border: 2px solid #ccc;
-  border-radius: 4px;
-}
-
-.formGrid label {
-  display: block;
-  /* margin-bottom: 6px; */
-  font-weight: 400;
-  /* color: #333; */
-}
-
-.submitButton {
-    background-color: #2e86c1;
-    color: white;
-    padding: 12px 20px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 20px;
-}
-
-.submitButton:hover {
-    background-color: #0f6096;
-}
-
-.viewButton {
-    background-color: #1b9506;
-    color: white;
-    padding: 12px 20px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 20px;
-}
-
-.viewButton:hover {
-     background-color: #115c04;
-}
-
-.formActions {
-    text-align: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .DevInputField {
   display: flex;
   flex-direction: column;
-}
-
-.InputField {
-  font-size: 16px;
-  border-radius: 4px;
+  gap: 7px;
+  min-width: 0;
 }
 
 .InputLabel {
-  color: #0f6096;
-  font-size: 14px;
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 900;
 }
 
-.heading {
-  text-align: center;
-  font-size: 36px;
-  font-weight: bold;
-  color: #3498db;;
-  margin-top: 40px;
-  border-bottom: 2px solid #ddd;
-  padding-bottom: 10px;
+.InputField {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid #d9e2ef;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.94rem;
+  font-family: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
-.inputLabel {
-  display: block;
-  font-size: 14px;
-  color: #555;
-  margin-bottom: 4px;
+.InputField:hover {
+  border-color: #b7c5d8;
+}
+
+.InputField:focus {
+  outline: 3px solid rgba(16, 185, 129, 0.18);
+  border-color: #10b981;
+}
+
+.InputField:disabled {
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.DevInputField input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #0f766e;
+}
+
+.formFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.viewButton {
+  border: 1px solid #d9e2ef;
+  background: #f8fafc;
+  color: #0f3d66;
+}
+
+.submitButton {
+  background: #0f766e;
+  color: #ffffff;
+  box-shadow: 0 12px 26px rgba(15, 118, 110, 0.22);
+}
+
+.previewSection {
+  padding: 22px 22px 26px;
+}
+
+.previewScroller {
+  overflow-x: auto;
+  padding: 10px 4px 4px;
+}
+
+.previewScroller :global(#receiptSheet) {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.exportActions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  max-width: 1380px;
+  margin: 0 auto 28px;
+}
+
+.pdfButton {
+  background: #d97706;
+  color: #ffffff;
+  box-shadow: 0 12px 24px rgba(217, 119, 6, 0.22);
+}
+
+.jpgButton {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.22);
+}
+
+.printButton {
+  background: #0f766e;
+  color: #ffffff;
+  box-shadow: 0 12px 24px rgba(15, 118, 110, 0.22);
 }
 
 .popupOverlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  height: 100vh;
-  width: 100vw;
-  background-color: rgba(0, 0, 0, 0.3);
+  inset: 0;
   z-index: 9999;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: rgba(15, 23, 42, 0.42);
 }
 
 .popupBox {
-  background-color: #fff;
-  padding: 30px 40px;
-  border-radius: 10px;
+  width: min(420px, 92vw);
+  padding: 28px 34px;
+  border-radius: 18px;
+  background: #ffffff;
   text-align: center;
-  max-width: 400px;
-  width: 90%;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
-  animation: fadeInUp 0.3s ease;
-  font-family: 'Segoe UI', sans-serif;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.25);
+  animation: fadeInUp 0.25s ease;
 }
 
 .successBox {
-  border-top: 6px solid #28a745;
+  border-top: 6px solid #10b981;
 }
 
 .errorBox {
-  border-top: 6px solid #dc3545;
+  border-top: 6px solid #ef4444;
 }
 
 .icon {
-  font-size: 40px;
+  font-size: 32px;
   margin-bottom: 10px;
 }
 
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(22px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@media (max-width: 1180px) {
+  .formGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .pageShell {
+    padding: 18px 12px;
+  }
+
+  .pageHeader,
+  .sectionHeader {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .backButton,
+  .formStatus,
+  .previewBadge {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .container,
+  .previewSection {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .formFooter,
+  .exportActions {
+    flex-direction: column;
+  }
+
+  .viewButton,
+  .submitButton,
+  .pdfButton,
+  .jpgButton,
+  .printButton {
+    width: 100%;
+  }
+}
+
+@media print {
+  .pageHeader,
+  .container,
+  .exportActions,
+  .popupOverlay {
+    display: none !important;
+  }
+
+  .pageShell,
+  .previewSection,
+  .previewScroller {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .previewScroller :global(#receiptSheet) {
+    box-shadow: none !important;
+    margin: 0 auto !important;
   }
 }

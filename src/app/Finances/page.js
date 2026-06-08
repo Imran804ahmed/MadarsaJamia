@@ -1,5 +1,5 @@
-'use client';
-import { useState, useEffect } from 'react';
+﻿'use client';
+import { useMemo, useState, useEffect } from 'react';
 import styles from './Finances.module.css';
 import { useRouter } from 'next/navigation';
 import SessionGuard from '../components/SessionGuard';
@@ -10,6 +10,7 @@ export default function Finances() {
     const router = useRouter();
 
     const [students, setStudents] = useState([]);
+     const [userRoll, setUserRoll] = useState('Admin');
     const [popupVisible, setPopupVisible] = useState(false);
     const [popupMessage, setPopupMessage] = useState('');
     const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
@@ -20,6 +21,11 @@ export default function Finances() {
     const [selectedPayTerm, setSelectedPayTerm] = useState('');
     const [selectedBank, setSelectedBank] = useState('');
     const [selectedPurpose, setSelectedPurpose] = useState('');
+    const [searchTerm, setSearchTerm] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [sortConfig, setSortConfig] = useState({ key: 'slip_date', direction: 'desc' });
+    const [deleteTarget, setDeleteTarget] = useState(null);
+    const recordsPerPage = 20;
     const [complexJamiaAliTotal, setComplexJamiaAliTotal] = useState({
         Grand: '',
         Faysal: '',
@@ -54,6 +60,32 @@ export default function Finances() {
         CURRENT: ''
     });
     const [loading, setLoading] = useState(false);
+
+        useEffect(() => {
+            const loadUserRoll = () => {
+                const localData = localStorage.getItem('userDetails');
+                if (!localData) {
+                    console.warn('userDetails not found in localStorage. Using default role and avatar.');
+                    return;
+                }
+    
+                try {
+                    const parsed = JSON.parse(localData);
+                    const { user_roll } = parsed || {};
+    
+                    if (user_roll) {
+                        setUserRoll(user_roll);
+                    } else {
+                        console.warn('user_roll not present in userDetails:', parsed);
+                    }
+    
+                } catch (error) {
+                    console.error('Failed to parse userDetails from localStorage:', error, localData);
+                }
+            };
+    
+            loadUserRoll();
+        }, []);
 
     // useEffect(() => {
     //     const fetchData = async () => {
@@ -521,18 +553,20 @@ export default function Finances() {
         }, 100);
     };
 
-    const handleDelete = async (student) => {
-        console.log("student---->", student)
+    const handleDelete = (student) => {
+        setDeleteTarget(student);
+    };
 
-        if (!confirm(`Are you sure you want to delete receipt Id: ${student?.receipt_no} , ${student?.sliper_name} ?`)) {
-            return; // user cancelled
+    const confirmDelete = async () => {
+        if (!deleteTarget) {
+            return;
         }
 
         try {
             const response = await fetch('api/finance/slips', {
                 method: 'DELETE',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: student.id }),
+                body: JSON.stringify({ id: deleteTarget.id }),
             });
 
             if (!response.ok) {
@@ -543,16 +577,20 @@ export default function Finances() {
             const result = await response.json();
 
             if (result.success) {
-                setPopupMessage(`Successfully Deleted Receipt ID ${student.receipt_no}`);
+                setPopupMessage(`Successfully Deleted Receipt ID ${deleteTarget.receipt_no}`);
                 setPopupType('success');
                 setPopupVisible(true);
+                setDeleteTarget(null);
+                await fetchFiltered();
+                await fetchData();
 
                 setTimeout(() => {
                     setPopupVisible(false);
-                    window.location.reload();  // Reload page after successful deletion
                 }, 2000);
             } else {
-                alert(`Failed to delete student: ${result.error}`);
+                setPopupMessage(`Failed to delete receipt: ${result.error}`);
+                setPopupType('error');
+                setPopupVisible(true);
             }
         } catch (error) {
             console.error('Delete error:', error);
@@ -653,6 +691,106 @@ export default function Finances() {
         router.push(`/Finances/GetSummary?${queryParams}`);
     };
 
+    const getAmountNumber = (value) => {
+        const amount = parseFloat(String(value || '0').replace(/,/g, ''));
+        return Number.isNaN(amount) ? 0 : amount;
+    };
+
+    const filteredRecords = useMemo(() => {
+        const query = searchTerm.trim().toLowerCase();
+        const records = [...students].reverse();
+
+        const searchedRecords = query ? records.filter((student) => {
+            const searchableText = [
+                student.receipt_no,
+                student.book_no,
+                student.Pay_mode,
+                student.slip_method,
+                student.sliper_name,
+                student.sliper_amount,
+                student.amount_purpose,
+                student.amount_term,
+                student.transac_method,
+                student.signature,
+            ].join(' ').toLowerCase();
+
+            return searchableText.includes(query);
+        }) : records;
+
+        const sortedRecords = [...searchedRecords].sort((a, b) => {
+            const direction = sortConfig.direction === 'asc' ? 1 : -1;
+
+            if (sortConfig.key === 'sliper_amount') {
+                return (getAmountNumber(a.sliper_amount) - getAmountNumber(b.sliper_amount)) * direction;
+            }
+
+            if (sortConfig.key === 'slip_date') {
+                return (new Date(a.slip_date || 0) - new Date(b.slip_date || 0)) * direction;
+            }
+
+            return String(a[sortConfig.key] || '').localeCompare(String(b[sortConfig.key] || '')) * direction;
+        });
+
+        return sortedRecords;
+    }, [students, searchTerm, sortConfig]);
+
+    const totalPages = Math.max(1, Math.ceil(filteredRecords.length / recordsPerPage));
+    const pageStart = filteredRecords.length === 0 ? 0 : (currentPage - 1) * recordsPerPage + 1;
+    const pageEnd = Math.min(currentPage * recordsPerPage, filteredRecords.length);
+    const visibleRecords = filteredRecords.slice((currentPage - 1) * recordsPerPage, currentPage * recordsPerPage);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm, selectedMethod, selectedDept, selectedPayTerm, selectedYear, selectedBank, selectedPurpose]);
+
+    useEffect(() => {
+        if (currentPage > totalPages) {
+            setCurrentPage(totalPages);
+        }
+    }, [currentPage, totalPages]);
+
+    const handleSort = (key) => {
+        setSortConfig((current) => ({
+            key,
+            direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc',
+        }));
+    };
+
+    const getSortLabel = (key) => {
+        if (sortConfig.key !== key) {
+            return '';
+        }
+
+        return sortConfig.direction === 'asc' ? ' ↑' : ' ↓';
+    };
+
+    const handleExportCSV = () => {
+        const headers = ['Receipt No.', 'Book No.', 'C/D', 'Slip Method', 'Date', 'Full Name', 'Amount', 'Amount Purpose', 'Amount Term', 'Payment Method', 'Receiver'];
+        const rows = filteredRecords.map((student) => [
+            student.receipt_no,
+            student.book_no,
+            student.Pay_mode,
+            student.slip_method,
+            student.slip_date ? new Date(student.slip_date).toLocaleDateString('en-GB') : '-',
+            student.sliper_name,
+            student.sliper_amount,
+            student.amount_purpose,
+            student.amount_term,
+            student.transac_method,
+            student.signature,
+        ]);
+
+        const csv = [headers, ...rows]
+            .map((row) => row.map((cell) => `"${String(cell || '').replace(/"/g, '""')}"`).join(','))
+            .join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'finance-records.csv';
+        link.click();
+        URL.revokeObjectURL(link.href);
+    };
+
     return (
         <SessionGuard
             userRoll={ShowFinPageTo}
@@ -660,95 +798,115 @@ export default function Finances() {
             {popupVisible && (
                 <div className={styles.popupOverlay}>
                     <div className={`${styles.popupBox} ${popupType === 'error' ? styles.errorBox : styles.successBox}`}>
-                        {popupType === 'success' && <div className={styles.icon}>✅</div>}
-                        {popupType === 'error' && <div className={styles.icon}>❌</div>}
+                        {popupType === 'success' && <div className={styles.icon}>Done</div>}
+                        {popupType === 'error' && <div className={styles.icon}>Error</div>}
                         <p>{popupMessage}</p>
+                    </div>
+                </div>
+            )}
+
+            {deleteTarget && (
+                <div className={styles.modalOverlay} role="dialog" aria-modal="true" aria-labelledby="delete-title">
+                    <div className={styles.confirmModal}>
+                        <h2 id="delete-title">Delete finance record?</h2>
+                        <p>
+                            Receipt {deleteTarget.receipt_no} for {deleteTarget.sliper_name} will be removed from the finance records.
+                        </p>
+                        <div className={styles.modalActions}>
+                            <button type="button" className={styles.secondaryButton} onClick={() => setDeleteTarget(null)}>
+                                Cancel
+                            </button>
+                            <button type="button" className={styles.dangerButton} onClick={confirmDelete}>
+                                Delete
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}
 
             <div className={styles.container}>
 
-                <div className={`${styles.sidebar} ${!isOpen ? styles.closed : ''}`}>
-                    <h2 className={styles.sidebarTitle}>Finance Dashboard</h2>
+                <aside className={`${styles.sidebar} ${!isOpen ? styles.closed : ''}`}>
+                    <div className={styles.brandPanel}>
+                        <div className={styles.brandMark}>JA</div>
+                        <div>
+                            <p className={styles.brandName}>Jamia Ali Madarsa</p>
+                            <h2 className={styles.sidebarTitle}>Finance Dashboard</h2>
+                        </div>
+                    </div>
                     <ul>
-                        {/* <li>
-                            <button
-                                style={{ backgroundColor: '#1d1f26' }}
-                                className={styles.sidebarLink}
-                                onClick={() => handleComplexSummary('Complex Jamia Ali')}
-                            >
-                                Complex Summary
-                            </button>
-                        </li> */}
-
                         <li>
                             <button
                                 onClick={() => handleAddNewStudent()}
                                 className={styles.sidebarLink1}
-                                style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-evenly',
-                                    width: '100%'
-                                }}
                             >
-                                <p style={{ fontSize: '18px', color: 'black' }}>✚</p>
-                                <p style={{ color: 'black' }}>Create New Slip</p>
+                                <span className={styles.navIcon}>+</span>
+                                <span>Create New Slip</span>
                             </button>
                         </li>
-
-
-
                         <li>
-                            <a onClick={() => handleComplexSummary('Complex Jamia Ali')} className={styles.sidebarLink}>Complex Summary</a>
-                        </li>
-
-                        {/* <li>
-                            <button
-                                style={{ backgroundColor: '#1d1f26' }}
-                                className={styles.sidebarLink}
-                                onClick={() => handleMadarsaPhaseISummary('Madarsa Jamia Ali')}
-                            >
-                                Madarsa Phase I Summary
+                            <button type="button" onClick={() => handleComplexSummary('Complex Jamia Ali')} className={styles.sidebarLink}>
+                                <span className={styles.navIcon}>C</span>
+                                <span>Complex Summary</span>
                             </button>
-                        </li> */}
-
-                        <li>
-                            <a onClick={() => handleMadarsaPhaseISummary('Madarsa Jamia Ali')} className={styles.sidebarLink}>Madarsa Phase I Summary</a>
                         </li>
-
-                        {/* <li>
-                            <button
-                                style={{ backgroundColor: '#1d1f26' }}
-                                className={styles.sidebarLink}
-                                onClick={() => handleFikreakhiratSummary('Fikreakhirat Welfare')}
-                            >
-                                Fikreakhirat Summary
+                        <li>
+                            <button type="button" onClick={() => handleMadarsaPhaseISummary('Madarsa Jamia Ali')} className={styles.sidebarLink}>
+                                <span className={styles.navIcon}>M</span>
+                                <span>Madrasa Phase I Summary</span>
                             </button>
-                        </li> */}
-
-                        <li>
-                            <a onClick={() => handleFikreakhiratSummary('Fikreakhirat Welfare')} className={styles.sidebarLink}> Fikreakhirat Summary</a>
                         </li>
                         <li>
-                            <a href="#" onClick={handleLogout} className={styles.sidebarLink}>Logout</a>
+                            <button type="button" onClick={() => handleFikreakhiratSummary('Fikreakhirat Welfare')} className={styles.sidebarLink}>
+                                <span className={styles.navIcon}>F</span>
+                                <span>Fikreakhirat Summary</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" onClick={handleLogout} className={`${styles.sidebarLink} ${styles.logoutLink}`}>
+                                <span className={styles.navIcon}>L</span>
+                                <span>Logout</span>
+                            </button>
                         </li>
                     </ul>
-                </div>
+                </aside>
 
                 {/* Toggle Button */}
                 <button
                     className={`${styles.toggleBtn} ${!isOpen ? styles.toggleClosed : ''}`}
                     onClick={toggleSidebar}
                 >
-                    {isOpen ? '❮' : '❯'}
+                    <span></span>
+                    <span></span>
+                    <span></span>
                 </button>
 
 
                 <div className={`${styles.mainContent} ${!isOpen ? styles.expanded : ''}`}>
-
-
+                    <header className={styles.pageHeader}>
+                        <div className={styles.headerCopy}>
+                            <p className={styles.eyebrow}>Jamia Ali Madarsa</p>
+                            <h1>Finance Dashboard</h1>
+                            <p>Manage income, expenses, receipts, and payment records</p>
+                        </div>
+                        <div className={styles.headerTools}>
+                            <input
+                                className={styles.headerSearch}
+                                type="search"
+                                placeholder="Search receipt, name, amount..."
+                                value={searchTerm}
+                                onChange={(event) => setSearchTerm(event.target.value)}
+                            />
+                            <button className={styles.primaryButton} onClick={handleAddNewStudent}>
+                                Create New Slip
+                            </button>
+                          
+                            <div className={styles.adminProfile} aria-label="Admin profile">
+                                <span>{userRoll}</span>
+                                <div className={styles.avatar}>A</div>
+                            </div>
+                        </div>
+                    </header>
 
                     <div className={styles.cardsContainerTop}>
                         <div
@@ -834,13 +992,13 @@ export default function Finances() {
 
                                 {complexJamiaAliTotalSubTotal && selectedDept == 'Complex Jamia Ali' && selectedPayTerm ?
 
-                                    <div style={{ padding: '10px 10px 0px 10px', }}>
+                                    <div className={styles.subTotalBoxes} style={{ padding: '10px 10px 0px 10px', }}>
 
 
                                         <div
                                             style={{
                                                 // borderTop: '2px solid #ddd',
-                                                marginTop: '15px',
+                                                // marginTop: '15px',
                                                 // paddingTop: '10px',
                                                 display: 'flex',
                                                 color: 'white',
@@ -979,13 +1137,13 @@ export default function Finances() {
 
                                 {madarsaJamiaAliSubTotal && selectedDept == 'Madarsa Jamia Ali' && selectedPayTerm ?
 
-                                    <div style={{ padding: '10px 10px 0px 10px', }}>
+                                    <div className={styles.subTotalBoxes} style={{ padding: '10px 10px 0px 10px', }}>
 
 
                                         <div
                                             style={{
                                                 // borderTop: '2px solid #ddd',
-                                                marginTop: '15px',
+                                                // marginTop: '15px',
                                                 // paddingTop: '10px',
                                                 display: 'flex',
                                                 color: 'white',
@@ -1127,13 +1285,13 @@ export default function Finances() {
 
                                 {fikreakhiratSubTotal && selectedDept == 'Fikreakhirat Welfare' && selectedPayTerm ?
 
-                                    <div style={{ padding: '10px 10px 0px 10px', }}>
+                                    <div className={styles.subTotalBoxes} style={{ padding: '10px 10px 0px 10px', }}>
 
 
                                         <div
                                             style={{
                                                 // borderTop: '2px solid #ddd',
-                                                marginTop: '15px',
+                                                // marginTop: '15px',
                                                 // paddingTop: '10px',
                                                 display: 'flex',
                                                 color: 'white',
@@ -1210,6 +1368,7 @@ export default function Finances() {
 
                         <select
                             className={styles.dropdown}
+                            aria-label="Select C/D"
                             value={selectedMethod}
                             onChange={handleMethodChange}
                         >
@@ -1219,6 +1378,7 @@ export default function Finances() {
                         </select>
                         <select
                             className={styles.dropdown}
+                            aria-label="Select department"
                             value={selectedDept}
                             onChange={handleDeptChange}
                         >
@@ -1232,6 +1392,7 @@ export default function Finances() {
                         <select
                             className={styles.dropdown}
                             name="std_resident"
+                            aria-label="Select pay term"
                             value={selectedPayTerm}
                             onChange={handlePayTermChange}
                         >
@@ -1245,6 +1406,7 @@ export default function Finances() {
 
                         <select
                             className={styles.dropdown}
+                            aria-label="Select purpose"
                             value={selectedPurpose}
                             onChange={handlePurposeChange}
                         >
@@ -1258,6 +1420,7 @@ export default function Finances() {
 
                         <select
                             className={styles.dropdown}
+                            aria-label="Select bank"
                             value={selectedBank}
                             onChange={handleBankChange}
                         >
@@ -1271,6 +1434,7 @@ export default function Finances() {
 
                         <select
                             className={styles.dropdown}
+                            aria-label="Select year"
                             value={selectedYear}
                             onChange={handleYearChange}
                         >
@@ -1281,7 +1445,7 @@ export default function Finances() {
                         </select>
 
 
-                        <dev>
+                        <div>
 
                             {/* <button className={styles.searchButton} onClick={handleSearch}>
                             Search
@@ -1291,7 +1455,7 @@ export default function Finances() {
                                 onClick={clearFilters}>
                                 Clear All
                             </button>
-                        </dev>
+                        </div>
                     </div>
 
 
@@ -1308,72 +1472,166 @@ export default function Finances() {
                             </div>
                             :
 
-                            <table className={styles.table}>
-                                <thead>
-                                    <tr>
-                                        <th>Receipt No.</th>
-                                        <th>Book No.</th>
-                                        <th>C/D</th>
-                                        <th>Slip Method</th>
-                                        <th>Date</th>
-                                        <th>Full Name</th>
-                                        {/* <th>Phone Number</th> */}
-                                        <th>Amount</th>
-                                        <th>Amount Purpose</th>
-                                        <th>Amount Term</th>
-                                        <th>Payment Method</th>
-                                        <th>Receiver</th>
-                                        {/* <th>View</th> */}
-                                        <th>Edit</th>
-                                        {/* <th>View</th> */}
-                                        <th>Delete</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {students.length === 0 ? (
+                            <section className={styles.recordsSection}>
+                                <div className={styles.recordsHeader}>
+                                <div>
+                                    <h2>Finance Records</h2>
+                                    <p>Showing {pageStart}-{pageEnd} of {filteredRecords.length} records</p>
+                                </div>
+                                <div className={styles.recordActions}>
+                                    <button type="button" onClick={handleExportCSV}>Export Excel</button>
+                                    <button type="button" onClick={() => window.print()}>Print</button>
+                                </div>
+                            </div>
+
+                                <table className={styles.table}>
+                                    <thead>
                                         <tr>
-                                            <td colSpan="11" style={{ textAlign: 'center' }}>No data found</td>
+                                            <th>
+                                                <button type="button" className={styles.sortButton} onClick={() => handleSort('receipt_no')}>
+                                                    Receipt No.{getSortLabel('receipt_no')}
+                                                </button>
+                                            </th>
+                                            <th>Book No.</th>
+                                            <th>C/D</th>
+                                            <th>Slip Method</th>
+                                            <th>
+                                                <button type="button" className={styles.sortButton} onClick={() => handleSort('slip_date')}>
+                                                    Date{getSortLabel('slip_date')}
+                                                </button>
+                                            </th>
+                                            <th>
+                                                <button type="button" className={styles.sortButton} onClick={() => handleSort('sliper_name')}>
+                                                    Full Name{getSortLabel('sliper_name')}
+                                                </button>
+                                            </th>
+                                            {/* <th>Phone Number</th> */}
+                                            <th>
+                                                <button type="button" className={styles.sortButton} onClick={() => handleSort('sliper_amount')}>
+                                                    Amount{getSortLabel('sliper_amount')}
+                                                </button>
+                                            </th>
+                                            <th>Amount Purpose</th>
+                                            <th>Amount Term</th>
+                                            <th>Payment Method</th>
+                                            <th>Receiver</th>
+                                            {/* <th>View</th> */}
+                                            <th>Edit</th>
+                                            {/* <th>View</th> */}
+                                            <th>Delete</th>
                                         </tr>
-                                    ) : (
-                                        [...students] // Create a shallow copy of the students array
-                                            .reverse() // Reverse the copy of the array
-                                            .map((student) => (
+                                    </thead>
+                                    <tbody>
+                                        {visibleRecords.length === 0 ? (
+                                            <tr>
+                                                <td colSpan="13" style={{ textAlign: 'center' }}>No data found</td>
+                                            </tr>
+                                        ) : (
+                                            visibleRecords.map((student) => (
                                                 <tr key={student.id}>
-                                                    <td>{student.receipt_no}</td>
+                                                    <td style={{ fontWeight: "bold" }}>{`#${student.receipt_no}`}</td>
                                                     <td>{student.book_no}</td>
-                                                    <td>{student.Pay_mode}</td>
+                                                    <td><span className={`${styles.statusBadge} ${student.Pay_mode === 'OUT' ? styles.outBadge : styles.inBadge}`}>{student.Pay_mode}</span></td>
                                                     <td>{student.slip_method}</td>
                                                     <td>{student.slip_date ? new Date(student.slip_date).toLocaleDateString('en-GB') : '-'}</td>
-                                                    <td>{student.sliper_name}</td>
+                                                   <td style={{ fontWeight: "bold" }}>{student.sliper_name}</td>
                                                     <td>{student.sliper_amount}</td>
-                                                    <td>{student.amount_purpose}</td>
+                                                    <td><span className={styles.purposeBadge}>{student.amount_purpose}</span></td>
                                                     <td>{student.amount_term}</td>
-                                                    <td>{student.transac_method}</td>
+                                                    <td><span className={styles.paymentBadge}>{student.transac_method}</span></td>
                                                     <td>{student.signature}</td>
                                                     <td>
                                                         <button
+                                                            className={`${styles.rowAction} ${styles.editAction}`}
                                                             onClick={() => handleEdit(student)}
                                                             title="Edit"
-                                                            style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
                                                         >
-                                                            ✏️
+                                                            Edit
                                                         </button>
                                                     </td>
                                                     <td>
                                                         <button
+                                                            className={`${styles.rowAction} ${styles.deleteAction}`}
                                                             onClick={() => handleDelete(student)}
                                                             title="Delete"
-                                                            style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 20 }}
                                                         >
-                                                            🗑️
+                                                            Delete
                                                         </button>
                                                     </td>
                                                 </tr>
                                             ))
-                                    )}
-                                </tbody>
+                                        )}
+                                    </tbody>
 
-                            </table>
+                                </table>
+
+                                <div className={styles.mobileRecords}>
+                                    {visibleRecords.length === 0 ? (
+                                        <div className={styles.emptyState}>No finance records found</div>
+                                    ) : (
+                                        visibleRecords.map((student) => (
+                                            <article className={styles.mobileRecordCard} key={`mobile-${student.id}`}>
+                                                <div className={styles.mobileRecordTop}>
+                                                    <div>
+                                                        <span>Receipt No.</span>
+                                                        <strong>{student.receipt_no}</strong>
+                                                    </div>
+                                                    <span className={`${styles.statusBadge} ${student.Pay_mode === 'OUT' ? styles.outBadge : styles.inBadge}`}>{student.Pay_mode}</span>
+                                                </div>
+                                                <h3>{student.sliper_name}</h3>
+                                                <dl>
+                                                    <div>
+                                                        <dt>Date</dt>
+                                                        <dd>{student.slip_date ? new Date(student.slip_date).toLocaleDateString('en-GB') : '-'}</dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt>Amount</dt>
+                                                        <dd>{student.sliper_amount}</dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt>Payment</dt>
+                                                        <dd>{student.transac_method}</dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt>Purpose</dt>
+                                                        <dd>{student.amount_purpose}</dd>
+                                                    </div>
+                                                    <div>
+                                                        <dt>Receiver</dt>
+                                                        <dd>{student.signature}</dd>
+                                                    </div>
+                                                </dl>
+                                                <div className={styles.mobileActions}>
+                                                    <button type="button" className={`${styles.rowAction} ${styles.editAction}`} onClick={() => handleEdit(student)}>
+                                                        Edit
+                                                    </button>
+                                                    <button type="button" className={`${styles.rowAction} ${styles.deleteAction}`} onClick={() => handleDelete(student)}>
+                                                        Delete
+                                                    </button>
+                                                </div>
+                                            </article>
+                                        ))
+                                    )}
+                                </div>
+
+                                <div className={styles.pagination}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                                        disabled={currentPage === 1}
+                                    >
+                                        Previous
+                                    </button>
+                                    <span>Page {currentPage} of {totalPages}</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                                        disabled={currentPage === totalPages}
+                                    >
+                                        Next
+                                    </button>
+                                </div>
+                            </section>
                     }
                 </div>
             </div>

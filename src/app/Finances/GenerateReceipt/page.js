@@ -24,6 +24,7 @@ function GenerateReceipt() {
   const [popupVisible, setPopupVisible] = useState(false);
   const [popupMessage, setPopupMessage] = useState('');
   const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
+  const [isSubmitting, setIsSubmitting] = useState(false);
   // Initialize state for the checkbox
   const [isTermVisible, setIsTermVisible] = useState(true);
 
@@ -133,6 +134,7 @@ function GenerateReceipt() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsSubmitting(true);
 
     const form = new FormData();
     Object.entries(formData).forEach(([key, value]) => {
@@ -183,6 +185,8 @@ function GenerateReceipt() {
       setTimeout(() => {
         setPopupVisible(false);
       }, 3000);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -409,8 +413,26 @@ function GenerateReceipt() {
           </div>
         )}
 
-        <h2 className={styles.heading}>Create New Receipt</h2>
+        <main className={styles.pageShell}>
+          <header className={styles.pageHeader}>
+            <div>
+              <p className={styles.breadcrumb}>Finance Dashboard / Create New Receipt</p>
+              <h1 className={styles.heading}>Create New Receipt</h1>
+              <p className={styles.subtitle}>Generate and manage donation, income, and expense receipts</p>
+            </div>
+            <button type="button" className={styles.backButton} onClick={() => router.push('/Finances')}>
+              Back to Finance
+            </button>
+          </header>
+
         <form className={styles.container} onSubmit={handleSubmit}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <p className={styles.sectionKicker}>Receipt Form</p>
+              <h2>Receipt Information</h2>
+            </div>
+            <span className={styles.formStatus}>{formData.Pay_Mode || 'IN'} Receipt</span>
+          </div>
 
           <div className={styles.formGrid}>
 
@@ -662,29 +684,22 @@ function GenerateReceipt() {
 
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-            <div style={{ display: 'flex', marginTop: '20px', justifyContent: 'space-around', alignItems: 'center', width: '30%' }}>
+          <div className={styles.formFooter}>
+            <button
+              type="button"
+              className={styles.viewButton}
+              onClick={viewslipfunction}
+            >
+              {showReceipt ? 'Hide Slip' : 'Preview Receipt'}
+            </button>
 
-              <div className={styles.formActions}>
-                <button
-                  type="button"
-                  className={styles.viewButton}
-                  onClick={viewslipfunction}  // Separate the function for "View Slip"
-                >
-                  {showReceipt ? 'Hide Slip' : 'View Slip'}
-                </button>
-              </div>
-
-
-              <div className={styles.formActions}>
-                <button
-                  type="submit"
-                  className={styles.submitButton}
-                >
-                  Create Slip
-                </button>
-              </div>
-            </div>
+            <button
+              type="submit"
+              className={styles.submitButton}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Creating...' : 'Create Slip'}
+            </button>
           </div>
 
 
@@ -693,6 +708,15 @@ function GenerateReceipt() {
         {/* Display the receipt data after the form is submitted */}
         {showReceipt && (
           // {showReceipt && (
+          <section className={styles.previewSection}>
+            <div className={styles.sectionHeader}>
+              <div>
+                <p className={styles.sectionKicker}>Receipt Preview</p>
+                <h2>Official Receipt</h2>
+              </div>
+              <span className={styles.previewBadge}>{formData.slip_method}</span>
+            </div>
+            <div className={styles.previewScroller}>
           <div id="receiptSheet" style={{
             ...containerStyle,
             backgroundImage: `url(/portal/${slip_picture}.jpg)`,
@@ -832,17 +856,20 @@ function GenerateReceipt() {
               </div>
             </div>
           </div>
+          </div>
+          </section>
         )}
 
         {showReceipt && (
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', margin: '20px' }}>
-            <button onClick={handleSavePDF} style={{ ...btnStyle, backgroundColor: '#f39c12' }}>💾 Save as PDF</button>
-            <button onClick={handleSaveJPG} style={{ ...btnStyle, backgroundColor: '#3498db' }}>📸 Save as JPG</button>
-            <button onClick={() => window.print()} style={{ ...btnStyle, backgroundColor: '#16a085' }}>🖨️ Print</button>
+          <div className={styles.exportActions}>
+            <button className={styles.pdfButton} onClick={handleSavePDF}>Save as PDF</button>
+            <button className={styles.jpgButton} onClick={handleSaveJPG}>Save as JPG</button>
+            <button className={styles.printButton} onClick={() => window.print()}>Print</button>
           </div>
         )
 
         }
+        </main>
       </Suspense>
     </SessionGuard>
   );
