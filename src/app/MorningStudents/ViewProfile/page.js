@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useMemo, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -264,6 +264,38 @@ function ViewProfile() {
     );
   }
 
+  const calcPercent = (mark) => {
+    const n = Number(mark);
+    if (mark == null || mark === '-' || mark === '' || isNaN(n)) return '-';
+    return `${n}%`;
+  };
+
+  const calcSetTotals = (set) => {
+    let obtained = 0;
+    let validCount = 0;
+    for (const [fieldName] of set) {
+      const mark = studentMarks?.[fieldName] ?? student?.[fieldName];
+      const n = Number(mark);
+      if (mark != null && mark !== '-' && mark !== '' && !isNaN(n)) {
+        obtained += n;
+        validCount++;
+      }
+    }
+    const total = set.length * 100;
+    const percentNum = validCount > 0 ? Math.round((obtained / total) * 100) : null;
+    const percent = percentNum !== null ? `${percentNum}%` : '-';
+    return { obtained, total, percent, percentNum };
+  };
+
+  const getGrade = (percentNum) => {
+    if (percentNum === null) return null;
+    if (percentNum >= 80) return { urdu: 'ممتاز', english: 'Excellent', color: '#15803d', bg: '#dcfce7' };
+    if (percentNum >= 60) return { urdu: 'جید جدا', english: 'Very Good', color: '#1d4ed8', bg: '#dbeafe' };
+    if (percentNum >= 50) return { urdu: 'جید', english: 'Good', color: '#0369a1', bg: '#e0f2fe' };
+    if (percentNum >= 40) return { urdu: 'مقبول', english: 'Pass', color: '#b45309', bg: '#fef3c7' };
+    return { urdu: 'راسب', english: 'Fail', color: '#b91c1c', bg: '#fee2e2' };
+  };
+
   const currentMonthYear = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
 
   return (
@@ -357,17 +389,45 @@ function ViewProfile() {
                   ) : (
                     <>
                       <div className={styles.subjectTableHeader}>
+                        <span lang="ur" dir="rtl">فیصد</span>
                         <span lang="ur" dir="rtl">حاصل شدہ</span>
                         <span lang="ur" dir="rtl">کل نمبرات</span>
                         <span lang="ur" dir="rtl">مضامین</span>
                       </div>
-                      {firstSet.map(([fieldName, englishName, urduName]) => (
-                        <div className={styles.subjectTableRow} key={fieldName}>
-                          <span className={styles.subjectMarkValue}>{studentMarks?.[fieldName] ?? student?.[fieldName] ?? '-'}</span>
-                          <span className={styles.subjectTotalValue}>100</span>
-                          <span className={styles.subjectName} lang="ur" dir="rtl">{urduName}</span>
-                        </div>
-                      ))}
+                      {firstSet.map(([fieldName, englishName, urduName]) => {
+                        const mark = studentMarks?.[fieldName] ?? student?.[fieldName] ?? '-';
+                        return (
+                          <div className={styles.subjectTableRow} key={fieldName}>
+                            <span className={styles.subjectPercentValue}>{calcPercent(mark)}</span>
+                            <span className={styles.subjectMarkValue}>{mark}</span>
+                            <span className={styles.subjectTotalValue}>100</span>
+                            <span className={styles.subjectName} lang="ur" dir="rtl">{urduName}</span>
+                          </div>
+                        );
+                      })}
+                      {(() => {
+                        const { obtained, total, percent, percentNum } = calcSetTotals(firstSet);
+                        const grade = getGrade(percentNum);
+                        return (
+                          <div className={styles.subjectTableTotalRow}>
+                            <span className={styles.subjectPercentValue}>{percent}</span>
+                            <span className={styles.subjectMarkValue}>{obtained}</span>
+                            <span className={styles.subjectTotalValue}>{total}</span>
+                            <span className={styles.subjectTotalLabel}>
+                              {grade ? (
+                                <span className={styles.gradeInlineBadge} style={{ background: grade.bg, color: grade.color }}>
+                                  {grade.urdu}
+                                </span>
+                              ) : (
+                                <span className={styles.gradeInlineBadge} style={{ background: 'rgba(255,255,255,0.18)', color: '#fff' }}>
+                                  {'-'}
+                                </span>
+                              )}
+                              <span>مجموعی</span>
+                            </span>
+                          </div>
+                        );
+                      })()}
                     </>
                   )}
                 </div>
@@ -393,16 +453,44 @@ function ViewProfile() {
                     <>
                       <div className={styles.subjectTableHeader}>
                         <span lang="ur" dir="rtl">حاصل شدہ</span>
+                        <span lang="ur" dir="rtl">فیصد</span>
                         <span lang="ur" dir="rtl">کل نمبرات</span>
                         <span lang="ur" dir="rtl">مضامین</span>
                       </div>
-                      {secondSet.map(([fieldName, englishName, urduName]) => (
-                        <div className={styles.subjectTableRow} key={fieldName}>
-                          <span className={styles.subjectMarkValue}>{studentMarks?.[fieldName] ?? student?.[fieldName] ?? '-'}</span>
-                          <span className={styles.subjectTotalValue}>100</span>
-                          <span className={styles.subjectName} lang="ur" dir="rtl">{urduName}</span>
-                        </div>
-                      ))}
+                      {secondSet.map(([fieldName, englishName, urduName]) => {
+                        const mark = studentMarks?.[fieldName] ?? student?.[fieldName] ?? '-';
+                        return (
+                          <div className={styles.subjectTableRow} key={fieldName}>
+                            <span className={styles.subjectMarkValue}>{mark}</span>
+                            <span className={styles.subjectPercentValue}>{calcPercent(mark)}</span>
+                            <span className={styles.subjectTotalValue}>100</span>
+                            <span className={styles.subjectName} lang="ur" dir="rtl">{urduName}</span>
+                          </div>
+                        );
+                      })}
+                      {(() => {
+                        const { obtained, total, percent, percentNum } = calcSetTotals(secondSet);
+                        const grade = getGrade(percentNum);
+                        return (
+                          <div className={styles.subjectTableTotalRow}>
+                            <span className={styles.subjectMarkValue}>{obtained}</span>
+                            <span className={styles.subjectPercentValue}>{percent}</span>
+                            <span className={styles.subjectTotalValue}>{total}</span>
+                            <span className={styles.subjectTotalLabel}>
+                              {grade ? (
+                                <span className={styles.gradeInlineBadge} style={{ background: grade.bg, color: grade.color }}>
+                                  {grade.urdu}
+                                </span>
+                              ) : (
+                                <span className={styles.gradeInlineBadge} style={{ background: 'rgba(255,255,255,0.18)', color: '#fff' }}>
+                                  {'-'}
+                                </span>
+                              )}
+                              <span>مجموعی</span>
+                            </span>
+                          </div>
+                        );
+                      })()}
                     </>
                   )}
                 </div>
