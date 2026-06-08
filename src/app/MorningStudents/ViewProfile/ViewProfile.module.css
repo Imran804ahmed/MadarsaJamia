@@ -66,7 +66,7 @@
 /* Report Container */
 .reportContainer {
   width: 210mm;
-  height: 297mm;
+  min-height: 297mm;
   max-width: 100%;
   background: white;
   border-radius: 0;
@@ -349,7 +349,7 @@
 
 .educationRow {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   align-items: start;
   direction: rtl;
@@ -515,9 +515,9 @@
 .subjectTableHeader,
 .subjectTableRow {
   display: grid;
-  grid-template-columns: 58px 58px 58px minmax(0, 1fr);
+  grid-template-columns: 38px 38px 38px minmax(0, 1fr);
   align-items: center;
-  column-gap: 8px;
+  column-gap: 4px;
 }
 
 .subjectTableHeader {
@@ -558,9 +558,9 @@
 
 .subjectTableTotalRow {
   display: grid;
-  grid-template-columns: 58px 58px 58px minmax(0, 1fr);
+  grid-template-columns: 38px 38px 38px minmax(0, 1fr);
   align-items: center;
-  column-gap: 8px;
+  column-gap: 4px;
   padding: 7px 10px;
   background: #0f3d66;
   border-top: 2px solid #0f3d66;
@@ -615,23 +615,23 @@
 
 .subjectTotalValue,
 .subjectMarkValue {
-  min-height: 26px;
-  padding: 4px 8px;
+  min-height: 22px;
+  padding: 3px 4px;
   border-radius: 6px;
   background: #e2e8f0;
   color: #1e293b;
-  font-size: 0.74rem;
+  font-size: 0.68rem;
   font-weight: 800;
   text-align: center;
 }
 
 .subjectPercentValue {
-  min-height: 26px;
-  padding: 4px 8px;
+  min-height: 22px;
+  padding: 3px 4px;
   border-radius: 6px;
   background: #dbeafe;
   color: #1d4ed8;
-  font-size: 0.74rem;
+  font-size: 0.68rem;
   font-weight: 800;
   text-align: center;
   display: flex;
@@ -895,6 +895,7 @@
 
   .educationRow {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 
   .actionButtons {

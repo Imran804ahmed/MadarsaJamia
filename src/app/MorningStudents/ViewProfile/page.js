@@ -98,15 +98,28 @@ const RESIDENT_LABELS_URDU = {
   'Non-Resident': 'غیر رہائشی',
 };
 const buildSubjectSets = (studentClass) => {
-  const firstSet = CLASS_SUBJECTS[studentClass] || [];
-  const secondStart = studentClass === 'Dorah' ? 9 : 8;
-  const secondSet = firstSet.map(([, englishName, urduName], index) => [
-    `subj${secondStart + index}`,
+  const baseSubjects = CLASS_SUBJECTS[studentClass] || [];
+  const sahMahiStart = studentClass === 'Dorah' ? 9 : 8;   // subj8–14 / subj9–16
+  const shashMahiStart = studentClass === 'Dorah' ? 17 : 15; // subj15–21 / subj17–24
+
+  // یک ماہی  — subj1–7 (subj1–8 for Dorah)
+  const yakMahiSet = baseSubjects;
+
+  // سہ ماہی — subj8–14 (subj9–16 for Dorah)
+  const sahMahiSet = baseSubjects.map(([, englishName, urduName], index) => [
+    `subj${sahMahiStart + index}`,
     englishName,
     urduName,
   ]);
 
-  return { firstSet, secondSet };
+  // ششماہی — subj15–21 (subj17–24 for Dorah)
+  const shashMahiSet = baseSubjects.map(([, englishName, urduName], index) => [
+    `subj${shashMahiStart + index}`,
+    englishName,
+    urduName,
+  ]);
+
+  return { yakMahiSet, sahMahiSet, shashMahiSet };
 };
 
 export default function ViewProfileLayout() {
@@ -146,7 +159,7 @@ function ViewProfile() {
     fetchMarks();
   }, [id]);
 
-  const { firstSet, secondSet } = useMemo(() => buildSubjectSets(student?.std_class), [student?.std_class]);
+  const { yakMahiSet, sahMahiSet, shashMahiSet } = useMemo(() => buildSubjectSets(student?.std_class), [student?.std_class]);
 
   const handleBack = () => {
     router.back();
@@ -378,10 +391,10 @@ function ViewProfile() {
                       <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                     </svg>
                   </div>
-                  <h2 className={styles.sectionTitle} lang="ur" dir="rtl">سہ ماہی</h2>
+                  <h2 className={styles.sectionTitle} lang="ur" dir="rtl">یک ماہی</h2>
                 </div>
                 <div className={styles.sectionContent}>
-                  {firstSet.length === 0 ? (
+                  {yakMahiSet.length === 0 ? (
                     <div className={styles.infoRow}>
                       <span className={styles.infoLabel}>Subjects</span>
                       <span className={styles.infoValue}>No subjects found</span>
@@ -394,7 +407,7 @@ function ViewProfile() {
                         <span lang="ur" dir="rtl">کل نمبرات</span>
                         <span lang="ur" dir="rtl">مضامین</span>
                       </div>
-                      {firstSet.map(([fieldName, englishName, urduName]) => {
+                      {yakMahiSet.map(([fieldName, , urduName]) => {
                         const mark = studentMarks?.[fieldName] ?? student?.[fieldName] ?? '-';
                         return (
                           <div className={styles.subjectTableRow} key={fieldName}>
@@ -406,7 +419,70 @@ function ViewProfile() {
                         );
                       })}
                       {(() => {
-                        const { obtained, total, percent, percentNum } = calcSetTotals(firstSet);
+                        const { obtained, total, percent, percentNum } = calcSetTotals(yakMahiSet);
+                        const grade = getGrade(percentNum);
+                        return (
+                          <div className={styles.subjectTableTotalRow}>
+                            <span className={styles.subjectPercentValue}>{percent}</span>
+                            <span className={styles.subjectMarkValue}>{obtained}</span>
+                            <span className={styles.subjectTotalValue}>{total}</span>
+                            <span className={styles.subjectTotalLabel}>
+                              {grade ? (
+                                <span className={styles.gradeInlineBadge} style={{ background: grade.bg, color: grade.color }}>
+                                  {grade.urdu}
+                                </span>
+                              ) : (
+                                <span className={styles.gradeInlineBadge} style={{ background: 'rgba(255,255,255,0.18)', color: '#fff' }}>
+                                  {'-'}
+                                </span>
+                              )}
+                              <span>مجموعی</span>
+                            </span>
+                          </div>
+                        );
+                      })()}
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className={styles.sectionCard}>
+                <div className={styles.sectionHeader}>
+                  <div className={styles.sectionIcon}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                    </svg>
+                  </div>
+                  <h2 className={styles.sectionTitle} lang="ur" dir="rtl">سہ ماہی</h2>
+                </div>
+                <div className={styles.sectionContent}>
+                  {sahMahiSet.length === 0 ? (
+                    <div className={styles.infoRow}>
+                      <span className={styles.infoLabel}>Subjects</span>
+                      <span className={styles.infoValue}>No subjects found</span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className={styles.subjectTableHeader}>
+                        <span lang="ur" dir="rtl">فیصد</span>
+                        <span lang="ur" dir="rtl">حاصل شدہ</span>
+                        <span lang="ur" dir="rtl">کل نمبرات</span>
+                        <span lang="ur" dir="rtl">مضامین</span>
+                      </div>
+                      {sahMahiSet.map(([fieldName, , urduName]) => {
+                        const mark = studentMarks?.[fieldName] ?? student?.[fieldName] ?? '-';
+                        return (
+                          <div className={styles.subjectTableRow} key={fieldName}>
+                            <span className={styles.subjectPercentValue}>{calcPercent(mark)}</span>
+                            <span className={styles.subjectMarkValue}>{mark}</span>
+                            <span className={styles.subjectTotalValue}>100</span>
+                            <span className={styles.subjectName} lang="ur" dir="rtl">{urduName}</span>
+                          </div>
+                        );
+                      })}
+                      {(() => {
+                        const { obtained, total, percent, percentNum } = calcSetTotals(sahMahiSet);
                         const grade = getGrade(percentNum);
                         return (
                           <div className={styles.subjectTableTotalRow}>
@@ -444,7 +520,7 @@ function ViewProfile() {
                   <h2 className={styles.sectionTitle} lang="ur" dir="rtl">ششماہی</h2>
                 </div>
                 <div className={styles.sectionContent}>
-                  {secondSet.length === 0 ? (
+                  {shashMahiSet.length === 0 ? (
                     <div className={styles.infoRow}>
                       <span className={styles.infoLabel}>Subjects</span>
                       <span className={styles.infoValue}>No subjects found</span>
@@ -452,29 +528,29 @@ function ViewProfile() {
                   ) : (
                     <>
                       <div className={styles.subjectTableHeader}>
-                        <span lang="ur" dir="rtl">حاصل شدہ</span>
                         <span lang="ur" dir="rtl">فیصد</span>
+                        <span lang="ur" dir="rtl">حاصل شدہ</span>
                         <span lang="ur" dir="rtl">کل نمبرات</span>
                         <span lang="ur" dir="rtl">مضامین</span>
                       </div>
-                      {secondSet.map(([fieldName, englishName, urduName]) => {
+                      {shashMahiSet.map(([fieldName, , urduName]) => {
                         const mark = studentMarks?.[fieldName] ?? student?.[fieldName] ?? '-';
                         return (
                           <div className={styles.subjectTableRow} key={fieldName}>
-                            <span className={styles.subjectMarkValue}>{mark}</span>
                             <span className={styles.subjectPercentValue}>{calcPercent(mark)}</span>
+                            <span className={styles.subjectMarkValue}>{mark}</span>
                             <span className={styles.subjectTotalValue}>100</span>
                             <span className={styles.subjectName} lang="ur" dir="rtl">{urduName}</span>
                           </div>
                         );
                       })}
                       {(() => {
-                        const { obtained, total, percent, percentNum } = calcSetTotals(secondSet);
+                        const { obtained, total, percent, percentNum } = calcSetTotals(shashMahiSet);
                         const grade = getGrade(percentNum);
                         return (
                           <div className={styles.subjectTableTotalRow}>
-                            <span className={styles.subjectMarkValue}>{obtained}</span>
                             <span className={styles.subjectPercentValue}>{percent}</span>
+                            <span className={styles.subjectMarkValue}>{obtained}</span>
                             <span className={styles.subjectTotalValue}>{total}</span>
                             <span className={styles.subjectTotalLabel}>
                               {grade ? (

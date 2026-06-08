@@ -46,14 +46,9 @@ function EditProfile() {
     std_tutorname: "",
     std_sponser: "",
     file: null,
-    std_subj1: "",
-    std_subj2: '',
-    std_subj3: '',
-    std_subj4: "",
-    std_subj5: '',
-    std_subj6: '',
-    std_subj7: '',
-    std_subj8: '',
+    subj1: '', subj2: '', subj3: '', subj4: '', subj5: '', subj6: '', subj7: '', subj8: '',
+    subj9: '', subj10: '', subj11: '', subj12: '', subj13: '', subj14: '', subj15: '', subj16: '',
+    subj17: '', subj18: '', subj19: '', subj20: '', subj21: '', subj22: '', subj23: '', subj24: '',
     std_dayofabsence: '',
     std_absenceoflesson: '',
     std_puntualstatus: "",
@@ -116,14 +111,18 @@ function EditProfile() {
                 std_sponser: foundStudent.std_sponser || '',
                 stdpicture: foundStudent.std_picture || '',
 
-                subj1: foundStudentmarks.subj1 || '',
-                subj2: foundStudentmarks.subj2 || '',
-                subj3: foundStudentmarks.subj3 || '',
-                subj4: foundStudentmarks.subj4 || '',
-                subj5: foundStudentmarks.subj5 || '',
-                subj6: foundStudentmarks.subj6 || '',
-                subj7: foundStudentmarks.subj7 || '',
-                subj8: foundStudentmarks.subj8 || '',
+                subj1: foundStudentmarks.subj1 || '', subj2: foundStudentmarks.subj2 || '',
+                subj3: foundStudentmarks.subj3 || '', subj4: foundStudentmarks.subj4 || '',
+                subj5: foundStudentmarks.subj5 || '', subj6: foundStudentmarks.subj6 || '',
+                subj7: foundStudentmarks.subj7 || '', subj8: foundStudentmarks.subj8 || '',
+                subj9: foundStudentmarks.subj9 || '', subj10: foundStudentmarks.subj10 || '',
+                subj11: foundStudentmarks.subj11 || '', subj12: foundStudentmarks.subj12 || '',
+                subj13: foundStudentmarks.subj13 || '', subj14: foundStudentmarks.subj14 || '',
+                subj15: foundStudentmarks.subj15 || '', subj16: foundStudentmarks.subj16 || '',
+                subj17: foundStudentmarks.subj17 || '', subj18: foundStudentmarks.subj18 || '',
+                subj19: foundStudentmarks.subj19 || '', subj20: foundStudentmarks.subj20 || '',
+                subj21: foundStudentmarks.subj21 || '', subj22: foundStudentmarks.subj22 || '',
+                subj23: foundStudentmarks.subj23 || '', subj24: foundStudentmarks.subj24 || '',
               });
               setPrevImg(foundStudent.std_picture || '');
             }
@@ -248,6 +247,18 @@ function EditProfile() {
   };
 
   const subjects = classSubjects[student.std_class] || [];
+
+  const secondSetStart = student.std_class === 'Dorah' ? 9 : 8;
+  const secondSubjects = subjects.map((subject, index) => ({
+    name: `subj${secondSetStart + index}`,
+    placeholder: subject.placeholder,
+  }));
+
+  const thirdSetStart = student.std_class === 'Dorah' ? 17 : 15;
+  const thirdSubjects = subjects.map((subject, index) => ({
+    name: `subj${thirdSetStart + index}`,
+    placeholder: subject.placeholder,
+  }));
 
 
   // const handleChange = async (e) => {
@@ -416,9 +427,8 @@ function EditProfile() {
       std_class: formData.std_class, // Assuming roll_number is part of formData
     };
 
-    // Loop through the subjects and add each subject's name and score to the subjectData object
-    subjects.forEach(subject => {
-      subjectData[subject.name] = formData[subject.name]; // Convert the value to a number
+    [...subjects, ...secondSubjects, ...thirdSubjects].forEach(subject => {
+      subjectData[subject.name] = formData[subject.name];
     });
 
     try {
@@ -637,6 +647,7 @@ function EditProfile() {
         </form>
 
         <form className={styles.formContainer} onSubmit={handleSubjectDetailsSubmit}>
+          {/* یک ماہی — Monthly */}
           <div className={styles.formSection}>
             <div className={styles.sectionHeader}>
               <div className={`${styles.sectionIcon} ${styles.fatherIcon}`}>
@@ -646,16 +657,63 @@ function EditProfile() {
                 </svg>
               </div>
               <div>
-                <h2 className={styles.sectionTitle}>Educational Details ({student.std_class})</h2>
-                <p className={styles.sectionSubtitle}>Subject marks and class progress</p>
+                <h2 className={styles.sectionTitle}>یک ماہی — Monthly ({student.std_class})</h2>
+                <p className={styles.sectionSubtitle}>Monthly subject marks</p>
               </div>
             </div>
-
             <div className={styles.formGrid}>
               {subjects.map((subject) => (
                 <div className={styles.inputGroup} key={subject.name}>
                   <label htmlFor={subject.name} className={`${styles.inputLabel} ${styles.subjectLabel}`}>{subject.placeholder}</label>
-                  <input type="text" placeholder={subject.placeholder} className={`${styles.inputField} ${styles.subjectInput}`} name={subject.name} value={formData[subject.name] || ''} onChange={handleChange} />
+                  <input type="number" min="0" max="100" placeholder="0–100" className={`${styles.inputField} ${styles.subjectInput}`} name={subject.name} value={formData[subject.name] || ''} onChange={handleChange} />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* سہ ماہی — First Term */}
+          <div className={styles.formSection}>
+            <div className={styles.sectionHeader}>
+              <div className={`${styles.sectionIcon} ${styles.fatherIcon}`}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+              </div>
+              <div>
+                <h2 className={styles.sectionTitle}>سہ ماہی — First Term ({student.std_class})</h2>
+                <p className={styles.sectionSubtitle}>First term subject marks</p>
+              </div>
+            </div>
+            <div className={styles.formGrid}>
+              {secondSubjects.map((subject) => (
+                <div className={styles.inputGroup} key={subject.name}>
+                  <label htmlFor={subject.name} className={`${styles.inputLabel} ${styles.subjectLabel}`}>{subject.placeholder}</label>
+                  <input type="number" min="0" max="100" placeholder="0–100" className={`${styles.inputField} ${styles.subjectInput}`} name={subject.name} value={formData[subject.name] || ''} onChange={handleChange} />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ششماہی — Second Term */}
+          <div className={styles.formSection}>
+            <div className={styles.sectionHeader}>
+              <div className={`${styles.sectionIcon} ${styles.fatherIcon}`}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+              </div>
+              <div>
+                <h2 className={styles.sectionTitle}>ششماہی — Second Term ({student.std_class})</h2>
+                <p className={styles.sectionSubtitle}>Second term subject marks</p>
+              </div>
+            </div>
+            <div className={styles.formGrid}>
+              {thirdSubjects.map((subject) => (
+                <div className={styles.inputGroup} key={subject.name}>
+                  <label htmlFor={subject.name} className={`${styles.inputLabel} ${styles.subjectLabel}`}>{subject.placeholder}</label>
+                  <input type="number" min="0" max="100" placeholder="0–100" className={`${styles.inputField} ${styles.subjectInput}`} name={subject.name} value={formData[subject.name] || ''} onChange={handleChange} />
                 </div>
               ))}
             </div>
@@ -668,7 +726,7 @@ function EditProfile() {
                 <polyline points="17 21 17 13 7 13 7 21" />
                 <polyline points="7 3 7 8 15 8" />
               </svg>
-              Update Subject Details
+              Update Subject Marks
             </button>
           </div>
         </form>
