@@ -1,0 +1,1053 @@
+@font-face {
+  font-family: 'Jameel';
+  src: url('/portal/fonts/Jameel%20Noori%20Nastaleeq%20Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Faiz';
+  src: url('/portal/fonts/Faiz%20Lahori%20Nastaleeq%20Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+.pageContainer {
+  padding: 32px 24px;
+  background-color: #f8fafb;
+  min-height: 100vh;
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #1f2937;
+  --urdu-font: 'Jameel', 'Faiz', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;
+}
+
+.pageHeader {
+  margin-bottom: 24px;
+  border-radius: 18px;
+  padding: 20px 24px;
+  box-shadow: 0 14px 40px rgba(15, 61, 102, 0.09);
+  border: 1px solid rgba(15, 61, 102, 0.08);
+}
+
+.headerContent {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.headerLeft {
+  flex: 1;
+  min-width: 260px;
+  position: relative;
+  padding-left: 18px;
+}
+
+.headerLeft::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #0f3d66 0%, #1c4d7c 100%);
+}
+
+.pageTitle {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #0f3d66;
+  margin: 0 0 4px 0;
+}
+
+.pageSubtitle {
+  font-size: 0.875rem;
+  color: #64748b;
+  margin: 0;
+}
+
+.pageTitleUrdu {
+  font-family: 'Jameel', 'Faiz', 'Segoe UI', sans-serif;
+  font-size: 1.7rem;
+  letter-spacing: 0;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.backBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  background: #f1f5f9;
+  color: #0f3d66;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s;
+}
+
+.backBtn:hover { background: #e2e8f0; }
+
+.savePdfBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  background: #0f3d66;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s;
+  white-space: nowrap;
+}
+.savePdfBtn:hover:not(:disabled) { background: #1c4d7c; }
+.savePdfBtn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.saveJpgBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  background: #15803d;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s;
+  white-space: nowrap;
+}
+.saveJpgBtn:hover:not(:disabled) { background: #166534; }
+.saveJpgBtn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.btnSpinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.65s linear infinite;
+  flex-shrink: 0;
+}
+
+.classSelector,
+.examSelector {
+  padding: 10px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  color: #1f2937;
+  background: #fff;
+  cursor: pointer;
+}
+
+.examSelector {
+  font-family: 'Jameel', 'Faiz', 'Segoe UI', sans-serif;
+  font-size: 1rem;
+  min-width: 110px;
+}
+
+/* ==================== LANGUAGE TOGGLE ==================== */
+.langToggle {
+  display: flex;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f1f5f9;
+}
+
+.langBtn {
+  padding: 9px 14px;
+  background: transparent;
+  border: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.langBtn:first-child { border-right: 1px solid #e2e8f0; }
+
+.langBtnActive {
+  background: #0f3d66;
+  color: #fff;
+}
+
+.langBtn:not(.langBtnActive):hover {
+  background: #e2e8f0;
+  color: #0f3d66;
+}
+
+/* ==================== COLUMN PICKER ==================== */
+.colPickerWrapper {
+  position: relative;
+}
+
+.colPickerBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  background: #f1f5f9;
+  color: #0f3d66;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.colPickerBtn:hover { background: #e2e8f0; }
+
+.colPickerBtnActive {
+  background: #e0eaf4;
+  border-color: #0f3d66;
+  color: #0f3d66;
+}
+
+.colPickerDropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 200;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(15, 61, 102, 0.14);
+  min-width: 200px;
+  padding: 10px 0 12px;
+}
+
+.colPickerTitle {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #94a3b8;
+  padding: 0 14px 8px;
+}
+
+.colPickerSection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #64748b;
+  padding: 6px 14px 4px;
+}
+
+.colPickerToggleAll {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #0f3d66;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: background 0.12s;
+}
+.colPickerToggleAll:hover { background: #e0eaf4; }
+
+.colPickerDivider {
+  height: 1px;
+  background: #f1f5f9;
+  margin: 6px 0;
+}
+
+.colPickerItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  cursor: pointer;
+  font-size: 0.84rem;
+  color: #374151;
+  transition: background 0.1s;
+}
+.colPickerItem:hover { background: #f8fafc; }
+
+.colPickerCheck {
+  width: 15px;
+  height: 15px;
+  accent-color: #0f3d66;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.colPickerUrdu {
+  font-family: 'Jameel', 'Faiz', 'Segoe UI', sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+/* Urdu dropdown: flip direction so list reads RTL */
+.colPickerDropdownUrdu {
+  direction: rtl;
+  left: 0;
+  right: auto;
+  font-family: 'Jameel', 'Faiz', 'Segoe UI', sans-serif;
+}
+
+.colPickerDropdownUrdu .colPickerTitle,
+.colPickerDropdownUrdu .colPickerSection {
+  font-family: 'Jameel', 'Faiz', 'Segoe UI', sans-serif;
+  font-size: 0.8rem;
+}
+
+.summaryBar {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.summaryCard {
+  background: #fff;
+  border: 1px solid rgba(15, 61, 102, 0.1);
+  border-radius: 12px;
+  padding: 14px 20px;
+  box-shadow: 0 2px 8px rgba(15, 61, 102, 0.06);
+  min-width: 120px;
+}
+
+.summaryLabel {
+  font-size: 0.75rem;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.summaryValue {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #0f3d66;
+  margin-top: 2px;
+}
+
+.tableWrapper {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(15, 61, 102, 0.08);
+  border: 1px solid rgba(15, 61, 102, 0.08);
+  overflow-x: auto;
+}
+
+.resultTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  min-width: 900px;
+}
+
+.resultTable thead th {
+  background: linear-gradient(135deg, #0f3d66 0%, #1c4d7c 100%);
+  color: #fff;
+  padding: 12px 10px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.resultTable thead th.subjectCol {
+  font-size: 1rem;
+  max-width: 70px;
+  font-family: var(--urdu-font);
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.resultTable tbody tr {
+  border-bottom: 1px solid #f1f5f9;
+  transition: background 0.12s;
+}
+
+.resultTable tbody tr:hover { background: #f8fafc; }
+
+.resultTable tbody tr:nth-child(even) { background: #fafcff; }
+.resultTable tbody tr:nth-child(even):hover { background: #f0f4fa; }
+
+.resultTable td {
+  padding: 10px 10px;
+  text-align: center;
+  color: #374151;
+}
+
+.rankCell {
+  font-weight: 800;
+  color: #0f3d66;
+  font-size: 0.85rem;
+}
+
+.rank1 { color: #b45309; }
+.rank2 { color: #6b7280; }
+.rank3 { color: #92400e; }
+
+.nameCell {
+  text-align: left;
+  font-weight: 600;
+  color: #111827;
+  min-width: 120px;
+}
+
+.rollCell {
+  font-family: monospace;
+  font-size: 0.95rem;
+  color: #475569;
+}
+
+.markCell {
+  font-weight: 600;
+  padding: 6px 4px !important;
+}
+
+/* Editable mark input */
+.markInput {
+  width: 52px;
+  padding: 4px 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  color: #1f2937;
+  background: #f8fafc;
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+  -moz-appearance: textfield;
+}
+
+.markInput::-webkit-outer-spin-button,
+.markInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.markInput:focus {
+  border-color: #0f3d66;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(15, 61, 102, 0.12);
+}
+
+/* Highlight changed (unsaved) inputs */
+.markInputChanged {
+  border-color: #f59e0b;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.markInputChanged:focus {
+  border-color: #d97706;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
+}
+
+/* Row states */
+.dirtyRow td { background: #fffdf0 !important; }
+.savedRow td { background: #f0fdf4 !important; }
+.errorRow td { background: #fff5f5 !important; }
+
+/* Action column */
+.actionHeader {
+  min-width: 64px;
+}
+
+.actionCell {
+  text-align: center;
+  padding: 6px 6px !important;
+}
+
+.saveBtn {
+  padding: 5px 12px;
+  background: #0f3d66;
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+
+.saveBtn:hover { background: #1c4d7c; }
+
+.deleteBtn {
+  padding: 5px 12px;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+  border-radius: 7px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+.deleteBtn:hover { background: #fecaca; }
+
+.viewBtn {
+  padding: 5px 12px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  border-radius: 7px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+.viewBtn:hover { background: #dbeafe; }
+
+.editBtn {
+  padding: 5px 12px;
+  background: #fefce8;
+  color: #b45309;
+  border: 1px solid #fde68a;
+  border-radius: 7px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+.editBtn:hover { background: #fef9c3; }
+
+.cardBtn {
+  padding: 5px 12px;
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  border-radius: 7px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+.cardBtn:hover { background: #dcfce7; }
+
+.savingSpinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #e2e8f0;
+  border-top-color: #0f3d66;
+  border-radius: 50%;
+  animation: spin 0.65s linear infinite;
+}
+
+.savedIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  background: #dcfce7;
+  color: #15803d;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.noActionIcon {
+  color: #cbd5e1;
+  font-size: 0.85rem;
+}
+
+.totalCell {
+  font-weight: 800;
+  color: #0f3d66;
+  font-size: 0.9rem;
+}
+
+.percentCell {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.gradeBadge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: var(--urdu-font);
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.loadingContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  gap: 16px;
+}
+
+.loaderSpinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #e2e8f0;
+  border-top-color: #0f3d66;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loaderText {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.emptyState {
+  text-align: center;
+  padding: 60px 20px;
+  color: #64748b;
+}
+
+/* ==================== URDU / RTL TABLE ==================== */
+
+/* Scroll direction for RTL table */
+.tableWrapperUrdu {
+  direction: rtl;
+}
+
+.resultTableUrdu {
+  font-family: var(--urdu-font);
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+  font-size: 0.9rem;
+}
+
+/* All cells right-aligned in Urdu mode */
+.resultTableUrdu td,
+.resultTableUrdu th {
+  text-align: right;
+  direction: rtl;
+}
+
+/* Urdu font + zero letter-spacing on all headers in Urdu mode.
+   letter-spacing > 0 breaks Nastaliq ligature shaping. */
+.resultTableUrdu thead th {
+  font-family: var(--urdu-font);
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+  letter-spacing: 0;
+}
+
+/* Number cells stay centered even in RTL */
+.resultTableUrdu .rankCell,
+.resultTableUrdu .rollCell,
+.resultTableUrdu .markCell,
+.resultTableUrdu .totalCell,
+.resultTableUrdu .percentCell {
+  text-align: center;
+  direction: ltr;
+}
+
+/* Urdu name cell */
+.nameCellUrdu {
+  font-family: var(--urdu-font) !important;
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+  font-size: 1.4rem !important;
+  text-align: right !important;
+  direction: rtl;
+}
+
+/* Generic Urdu cell (father name etc.) */
+.urduCell {
+  font-family: var(--urdu-font);
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+  font-size: 1.3rem;
+  text-align: right;
+  direction: rtl;
+}
+
+/* Header text align helpers */
+.thUrduText {
+  text-align: right !important;
+}
+.thLtrText {
+  text-align: left !important;
+}
+
+/* ==================== EXPORT CONTENT WRAPPER ==================== */
+.exportContent {
+  /* transparent container used as the html2canvas/html2pdf capture target */
+}
+
+/* ==================== EXPORT ACTIVE (mirrors print layout for capture) ==================== */
+.exportActive {
+  background: #fff;
+  /* No padding here — width is fixed in JS to 1060px; jsPDF adds page margins */
+}
+
+.exportActive .printHeader {
+  display: block !important;
+  margin-bottom: 14px;
+  border-bottom: 2px solid #0f3d66;
+  padding: 6px 20px 10px;
+}
+
+.printHeaderLogoRow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 6px;
+}
+
+.printHeaderLogo {
+  height: 64px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.printHeaderTextBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.printHeaderInstName {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #0f3d66;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.printHeaderInstSub {
+  font-size: 0.78rem;
+  color: #64748b;
+  font-style: italic;
+}
+
+.printHeaderTitle {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f3d66;
+  margin: 4px 0 2px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.printHeaderMetaRow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+  font-family: var(--urdu-font);
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+  font-size: 0.9rem;
+  letter-spacing: 0;
+}
+
+.printHeaderRatioPass {
+  color: #15803d;
+  background: #dcfce7;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid #bbf7d0;
+}
+
+.printHeaderRatioFail {
+  color: #b91c1c;
+  background: #fee2e2;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid #fecaca;
+}
+
+.printHeaderMeta {
+  color: #374151;
+  font-size: 1.2rem;
+  font-family: var(--urdu-font);
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.exportActive .summaryBar {
+  display: none !important;
+}
+
+.exportActive .actionHeader,
+.exportActive .actionCell,
+.exportActive .deleteBtn,
+.exportActive .viewBtn,
+.exportActive .editBtn,
+.exportActive .cardBtn {
+  display: none !important;
+}
+
+.exportActive [lang="ur"],
+.exportActive [dir="rtl"] {
+  font-family: var(--urdu-font) !important;
+  font-variant-ligatures: normal !important;
+  text-rendering: optimizeLegibility !important;
+}
+
+.exportActive .nameCell,
+.exportActive .nameCellUrdu,
+.exportActive .urduCell {
+  white-space: nowrap;
+  min-width: 100px;
+}
+
+.exportActive .rollCell {
+  white-space: nowrap;
+}
+
+.exportActive .markInput {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  width: 100% !important;
+  padding: 0 !important;
+  font-weight: 600;
+  text-align: center;
+  color: #000 !important;
+}
+
+.exportActive .markInputChanged {
+  border: none !important;
+  background: transparent !important;
+  color: #000 !important;
+}
+
+.exportActive .tableWrapper {
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+
+.exportActive .resultTable {
+  font-size: 7.5pt;
+  table-layout: auto;
+}
+
+/* Allow Nastaleeq subject headers to wrap and breathe.
+   CAPTURE_W=1200 → scale=281/1200=0.234 → 1.1rem(17.6px) ≈ 11.7pt in PDF */
+.exportActive .resultTable thead th {
+  white-space: normal !important;
+  word-break: normal;
+  vertical-align: bottom;
+  line-height: 2;
+  padding: 6px 4px !important;
+  letter-spacing: 0 !important;
+}
+
+.exportActive .resultTable thead th.subjectCol {
+  font-size: 1.1rem !important;
+  line-height: 2.1 !important;
+  min-width: 80px;
+}
+
+/* ==================== PRINT HEADER (hidden on screen) ==================== */
+.printHeader {
+  display: none;
+}
+
+/* ==================== PRINT — A4 LANDSCAPE ==================== */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm 12mm;
+  }
+
+  /* Hide all UI chrome */
+  .pageHeader,
+  .summaryBar,
+  .backBtn,
+  .savePdfBtn,
+  .saveJpgBtn,
+  .classSelector,
+  .examSelector,
+  .colPickerWrapper,
+  .actionHeader,
+  .actionCell,
+  .saveBtn,
+  .savingSpinner,
+  .savedIcon,
+  .noActionIcon {
+    display: none !important;
+  }
+
+  /* Page container */
+  .pageContainer {
+    padding: 0;
+    background: #fff;
+    font-size: 8pt;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #000;
+  }
+
+  /* Show print header */
+  .printHeader {
+    display: block !important;
+    text-align: center;
+    margin-bottom: 6mm;
+    border-bottom: 2px solid #0f3d66;
+    padding-bottom: 4mm;
+  }
+
+  .printHeader h1 {
+    font-size: 14pt;
+    font-weight: 800;
+    color: #0f3d66;
+    margin: 0 0 2mm;
+    letter-spacing: 0.5px;
+  }
+
+  .printHeader p {
+    font-size: 9pt;
+    color: #374151;
+    margin: 0;
+    font-family: 'Jameel', 'Faiz', Arial, sans-serif;
+  }
+
+  /* Table wrapper — no box shadow, no radius, full width */
+  .tableWrapper {
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    width: 100%;
+  }
+
+  /* Table layout */
+  .resultTable {
+    width: 100%;
+    min-width: unset !important;
+    border-collapse: collapse;
+    font-size: 7.5pt;
+    table-layout: fixed;
+  }
+
+  /* Header row */
+  .resultTable thead th {
+    background: #0f3d66 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    color: #fff !important;
+    padding: 4pt 3pt;
+    font-size: 7pt;
+    font-weight: 700;
+    border: 1px solid #0a2d4e;
+    text-align: center;
+    vertical-align: bottom;
+    word-break: break-word;
+    white-space: normal !important;
+  }
+
+  /* Fixed column widths for landscape A4 (277mm usable) */
+  .resultTable thead th:nth-child(1)  { width: 20pt; }   /* Rank */
+  .resultTable thead th:nth-child(2)  { width: 46pt; }   /* Roll No */
+  .resultTable thead th:nth-child(3)  { width: 62pt; }   /* Name */
+  .resultTable thead th:nth-child(4)  { width: 58pt; }   /* Father */
+  /* Subject columns fill remaining space automatically */
+  .resultTable thead th:nth-last-child(3) { width: 28pt; } /* Total */
+  .resultTable thead th:nth-last-child(2) { width: 22pt; } /* % */
+  .resultTable thead th:nth-last-child(1) { width: 30pt; } /* Grade */
+
+  /* Body rows */
+  .resultTable tbody tr {
+    border-bottom: 1px solid #d1d5db;
+    page-break-inside: avoid;
+    transition: none !important;
+  }
+
+  .resultTable tbody tr:nth-child(even) {
+    background: #f3f4f6 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .resultTable td {
+    padding: 3pt 3pt;
+    border: 1px solid #d1d5db;
+    text-align: center;
+    color: #000;
+    vertical-align: middle;
+    word-break: break-word;
+  }
+
+  .nameCell  { text-align: left !important; font-weight: 600; }
+  .rollCell  { font-size: 6.5pt; }
+  .totalCell { font-weight: 800; }
+  .rankCell  { font-weight: 800; }
+  .rank1     { color: #b45309 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rank2     { color: #374151 !important; }
+  .rank3     { color: #92400e !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* Replace inputs with plain text values */
+  .markInput {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    width: 100% !important;
+    padding: 0 !important;
+    font-size: 7.5pt !important;
+    font-weight: 600;
+    text-align: center;
+    color: #000 !important;
+    -moz-appearance: textfield;
+  }
+
+  .markInputChanged {
+    border: none !important;
+    background: transparent !important;
+    color: #000 !important;
+  }
+
+  /* Grade badge */
+  .gradeBadge {
+    padding: 1pt 4pt;
+    border-radius: 3pt;
+    font-size: 7pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Row state backgrounds in print */
+  .dirtyRow td, .savedRow td, .errorRow td {
+    background: inherit !important;
+  }
+}

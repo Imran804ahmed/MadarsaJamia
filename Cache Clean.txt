@@ -1,0 +1,15 @@
+Lite Speed Web Cache Alternate:
+
+//Phele check karain:
+1) ls -la ~/lscache
+
+//Agar Permission denied aaye, to yeh try karein:
+rm -rf ~/lscache/*
+
+//Safe command run karein:
+2) cd ~/lscache
+find . -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+
+//Phir verify karein:
+3) ls -la ~/lscache
+
