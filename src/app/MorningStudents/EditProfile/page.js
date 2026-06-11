@@ -10,6 +10,10 @@ import SessionGuard from '../../components/SessionGuard';
 import { ShowMornPageTo } from '../../utils/constants'
 
 
+const YAK_MAHI_PLACEHOLDERS = {
+  Salisa: { 6: "Riyaz-us-Salihin / ریاض الصالحین" },
+};
+
 export default function EditProfileLayout() {
   return (
     <Suspense fallback={<div>Loading...</div>}>
@@ -213,11 +217,11 @@ function EditProfile() {
       { name: "subj3", placeholder: "Mukhtasar-ul-Maani Awwal / مختصر المعانی اول" },
       { name: "subj4", placeholder: "Diwan-e-Mutanabbi / دیوان متنبی" },
       { name: "subj5", placeholder: "Mukhtasar-ul-Maani Sani / مختصر المعانی ثانی" },
-      { name: "subj6", placeholder: "Mueen-ul-Falsafa / معین الفلسفہ" },
+      { name: "subj6", placeholder: "Intibahaat-e-Mufeedah / انتباھات مفیدہ" },
       { name: "subj7", placeholder: "Hasami / حسامی" }
     ],
     Sadisa: [
-      { name: "subj1", placeholder: "Al-Fauz-ul-Kabeer / Siraji / الفوز الکبیر / سراجی" },
+      { name: "subj1", placeholder: "Kitab-ul-Aathar / کتاب الآثار" },
       { name: "subj2", placeholder: "Tauzeeh / توضیح" },
       { name: "subj3", placeholder: "Hidayah Jild Sani / ہدایہ جلد ثانی" },
       { name: "subj4", placeholder: "Jalalain Jild Awwal / جلالین جلد اول" },
@@ -246,16 +250,20 @@ function EditProfile() {
     ]
   };
 
-  const subjects = classSubjects[student.std_class] || [];
+  const baseSubjects = classSubjects[student.std_class] || [];
+  const subjects = baseSubjects.map((s, i) => {
+    const ph = YAK_MAHI_PLACEHOLDERS[student.std_class]?.[i];
+    return ph ? { ...s, placeholder: ph } : s;
+  });
 
   const secondSetStart = student.std_class === 'Dorah' ? 9 : 8;
-  const secondSubjects = subjects.map((subject, index) => ({
+  const secondSubjects = baseSubjects.map((subject, index) => ({
     name: `subj${secondSetStart + index}`,
     placeholder: subject.placeholder,
   }));
 
   const thirdSetStart = student.std_class === 'Dorah' ? 17 : 15;
-  const thirdSubjects = subjects.map((subject, index) => ({
+  const thirdSubjects = baseSubjects.map((subject, index) => ({
     name: `subj${thirdSetStart + index}`,
     placeholder: subject.placeholder,
   }));

@@ -197,7 +197,7 @@ function EditProfile() {
       { name: "subj4", placeholder: "Tafseer-ul-Quran / تفسیر القرآن" },
       { name: "subj5", placeholder: "Nafhat-ul-Arab / نفحۃ العرب" },
       { name: "subj6", placeholder: "Sharh-ut-Tahzeeb / شرح التہذیب" },
-      { name: "subj7", placeholder: "Sharh-e-Miat-e-Abd-ur-Rasool / شرح مائۃ عبد الرسول" }
+      { name: "subj7", placeholder: "Riyaz-us-Salihin / ریاض الصالحین" }
     ],
     Rabia: [
       { name: "subj1", placeholder: "Tafseer-ul-Quran / تفسیر القرآن" },
@@ -214,11 +214,11 @@ function EditProfile() {
       { name: "subj3", placeholder: "Mukhtasar-ul-Maani Awwal / مختصر المعانی اول" },
       { name: "subj4", placeholder: "Diwan-e-Mutanabbi / دیوان متنبی" },
       { name: "subj5", placeholder: "Mukhtasar-ul-Maani Sani / مختصر المعانی ثانی" },
-      { name: "subj6", placeholder: "Mueen-ul-Falsafa / معین الفلسفہ" },
+      { name: "subj6", placeholder: "Intibahaat-e-Mufeedah / انتباھات مفیدہ" },
       { name: "subj7", placeholder: "Hasami / حسامی" }
     ],
     Sadisa: [
-      { name: "subj1", placeholder: "Al-Fauz-ul-Kabeer / Siraji / الفوز الکبیر / سراجی" },
+      { name: "subj1", placeholder: "Kitab-ul-Aathar / کتاب الآثار" },
       { name: "subj2", placeholder: "Tauzeeh / توضیح" },
       { name: "subj3", placeholder: "Hidayah Jild Sani / ہدایہ جلد ثانی" },
       { name: "subj4", placeholder: "Jalalain Jild Awwal / جلالین جلد اول" },

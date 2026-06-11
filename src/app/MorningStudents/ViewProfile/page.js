@@ -49,11 +49,11 @@ const CLASS_SUBJECTS = {
     ['subj3', 'Mukhtasar-ul-Maani Awwal', 'مختصر المعانی اول'],
     ['subj4', 'Diwan-e-Mutanabbi', 'دیوان متنبی'],
     ['subj5', 'Mukhtasar-ul-Maani Sani', 'مختصر المعانی ثانی'],
-    ['subj6', 'Mueen-ul-Falsafa', 'معین الفلسفہ'],
+    ['subj6', 'Intibahaat-e-Mufeedah', 'انتباھات مفیدہ'],
     ['subj7', 'Hasami', 'حسامی'],
   ],
   Sadisa: [
-    ['subj1', 'Al-Fauz-ul-Kabeer / Siraji', 'الفوز الکبیر / سراجی'],
+    ['subj1', 'Kitab-ul-Aathar', 'کتاب الآثار'],
     ['subj2', 'Tauzeeh', 'توضیح'],
     ['subj3', 'Hidayah Jild Sani', 'ہدایہ جلد ثانی'],
     ['subj4', 'Jalalain Jild Awwal', 'جلالین جلد اول'],
@@ -97,12 +97,20 @@ const RESIDENT_LABELS_URDU = {
   Resident: 'رہائشی',
   'Non-Resident': 'غیر رہائشی',
 };
+const YAK_MAHI_OVERRIDES = {
+  Salisa: { 6: ['Riyaz-us-Salihin', 'ریاض الصالحین'] },
+};
+
 const buildSubjectSets = (studentClass) => {
   const baseSubjects = CLASS_SUBJECTS[studentClass] || [];
   const sahMahiStart = studentClass === 'Dorah' ? 9 : 8;
   const shashMahiStart = studentClass === 'Dorah' ? 17 : 15;
+  const overrides = YAK_MAHI_OVERRIDES[studentClass] || {};
 
-  const yakMahiSet = baseSubjects;
+  const yakMahiSet = baseSubjects.map((entry, i) => {
+    const ov = overrides[i];
+    return ov ? [entry[0], ov[0], ov[1]] : entry;
+  });
 
   const sahMahiSet = baseSubjects.map(([, englishName, urduName], index) => [
     `subj${sahMahiStart + index}`,

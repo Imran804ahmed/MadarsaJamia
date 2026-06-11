@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useState, useRef, Suspense } from 'react';
+
+let _html2canvas = null;
+let _jsPDF = null;
 import { useRouter, useSearchParams } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowMornPageTo } from '../../utils/constants';
@@ -11,8 +14,8 @@ const CLASS_SUBJECTS = {
   Sania: ['تفسیر القرآن', 'قدوری اول', 'فوائد مکیہ / تجوید / املا / خوشخطی', 'علم الصیغہ', 'ہدایۃ النحو', 'تیسیر المنطق', 'القراءة الراشدہ / معلم الانشاء'],
   Salisa: ['کافیہ', 'قدوری ثانی', 'اصول الشاشی', 'تفسیر القرآن', 'نفحۃ العرب', 'شرح التہذیب', 'شرح مائۃ عبد الرسول'],
   Rabia: ['تفسیر القرآن', 'کنز جلد ثانی', 'مقامات', 'قطبی', 'نور الانوار', 'شرح جامی', 'کنز جلد اول'],
-  Khamisa: ['تفسیر القرآن', 'ہدایہ جلد اول', 'مختصر المعانی اول', 'دیوان متنبی', 'مختصر المعانی ثانی', 'معین الفلسفہ', 'حسامی'],
-  Sadisa: ['الفوز الکبیر / سراجی', 'توضیح', 'ہدایہ جلد ثانی', 'جلالین جلد اول', 'جلالین جلد ثانی', 'شرح العقائد و فہم فلکیات', 'دیوان حماسہ'],
+  Khamisa: ['تفسیر القرآن', 'ہدایہ جلد اول', 'مختصر المعانی اول', 'دیوان متنبی', 'مختصر المعانی ثانی', 'انتباھات مفیدہ', 'حسامی'],
+  Sadisa: ['کتاب الآثار', 'توضیح', 'ہدایہ جلد ثانی', 'جلالین جلد اول', 'جلالین جلد ثانی', 'شرح العقائد و فہم فلکیات', 'دیوان حماسہ'],
   Sabia: ['تفسیر بیضاوی', 'ہدایہ جلد سوم', 'مشکوۃ جلد دوم', 'التبیان / آئینہ قادیانیت', 'نخبۃ الفکر / تیسیر مصطلح الحدیث', 'مشکوۃ جلد اول', 'ہدایہ جلد چہارم'],
   Dorah: ['بخاری اول', 'بخاری ثانی', 'ترمذی اول', 'ترمذی ثانی', 'مسلم', 'سنن نسائی و ابن ماجہ', 'سنن ابو داؤد', 'طحاوی شریف'],
 };
@@ -36,19 +39,24 @@ const CLASSES = [
 
 // Column labels for both languages
 const COL_LABELS = {
-  en: { serial: '#', roll: 'Roll No.', name: 'Name', father: "Father's Name", total: 'Total', percent: '%', grade: 'Grade', save: 'Save', delete: 'Delete', view: 'View', edit: 'Edit', card: 'Card' },
-  ur: { serial: '#', roll: 'رول نمبر', name: 'نام', father: 'والد کا نام', total: 'مجموعی', percent: 'فیصد', grade: 'نتیجہ', save: 'محفوظ', delete: 'حذف', view: 'دیکھیں', edit: 'ترمیم', card: 'کارڈ' },
+  en: { serial: '#', roll: 'Roll No.', name: 'Name', father: "Father's Name", total: 'Total', percent: '%', grade: 'Grade', position: 'Position', save: 'Save', delete: 'Delete', view: 'View', edit: 'Edit', card: 'Card' },
+  ur: { serial: '#', roll: 'رول نمبر', name: 'نام', father: 'والد کا نام', total: 'مجموعی', percent: 'فیصد', grade: 'نتیجہ', position: 'مقام', save: 'محفوظ', delete: 'حذف', view: 'دیکھیں', edit: 'ترمیم', card: 'کارڈ' },
 };
 
 const FIXED_COLS = [
   { key: 'serial' }, { key: 'roll' }, { key: 'name' }, { key: 'father' },
-  { key: 'total' }, { key: 'percent' }, { key: 'grade' }, { key: 'save' }, { key: 'delete' }, { key: 'view' }, { key: 'edit' }, { key: 'card' },
+  { key: 'total' }, { key: 'percent' }, { key: 'grade' }, { key: 'position' }, { key: 'save' }, { key: 'delete' }, { key: 'view' }, { key: 'edit' }, { key: 'card' },
 ];
 
-const DEFAULT_COLS = { serial: true, roll: true, name: true, father: true, total: true, percent: true, grade: true, save: true, delete: true, view: true, edit: true, card: true };
+const DEFAULT_COLS = { serial: true, roll: true, name: true, father: true, total: true, percent: true, grade: true, position: true, save: true, delete: true, view: true, edit: true, card: true };
+
+const YAK_SUBJECTS = {
+  Rabia: ['تفسیر القرآن', 'کنز جلد ثانی', 'مقامات', 'دورس البلاغۃ', 'نور الانوار', 'شرح جامی', 'کنز جلد اول'],
+  Salisa: ['کافیہ', 'قدوری ثانی', 'اصول الشاشی', 'تفسیر القرآن', 'نفحۃ العرب', 'شرح التہذیب', 'ریاض الصالحین'],
+};
 
 function getExamSubjects(std_class, examType) {
-  const baseNames = CLASS_SUBJECTS[std_class] || [];
+  const baseNames = (examType === 'yak' && YAK_SUBJECTS[std_class]) ? YAK_SUBJECTS[std_class] : (CLASS_SUBJECTS[std_class] || []);
   const isDorah = std_class === 'Dorah';
   const starts = { yak: 1, sah: isDorah ? 9 : 8, shash: isDorah ? 17 : 15 };
   const maxMarks = examType === 'yak' ? 50 : 100;
@@ -89,6 +97,7 @@ function CombinedResult() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const colPickerRef = useRef(null);
+  const subjSettingsRef = useRef(null);
 
   const [selectedClass, setSelectedClass] = useState(searchParams.get('class') || 'Oula');
   const [selectedExam, setSelectedExam] = useState('yak');
@@ -101,7 +110,12 @@ function CombinedResult() {
   const [rowStatus, setRowStatus] = useState({});
   const [visibleCols, setVisibleCols] = useState(DEFAULT_COLS);
   const [visibleSubjs, setVisibleSubjs] = useState({});
+  const [subjectMaxMarks, setSubjectMaxMarks] = useState({});
+  const [subjectNames, setSubjectNames] = useState({});
+  const [skippedSubjs, setSkippedSubjs] = useState({});
   const [colPickerOpen, setColPickerOpen] = useState(false);
+  const [subjSettingsOpen, setSubjSettingsOpen] = useState(false);
+  const [nameSaveStatus, setNameSaveStatus] = useState(null);
   const [exporting, setExporting] = useState(null); // null | 'pdf' | 'jpg'
 
   const exportRef = useRef(null);
@@ -146,18 +160,16 @@ function CombinedResult() {
   };
 
   const captureCanvas = async () => {
+    if (!_html2canvas) _html2canvas = (await import('html2canvas')).default;
     const el = exportRef.current;
-    // 1200px → scale 281/1200 = 0.234 → 1rem(16px) = 3.74mm ≈ 10.6pt in PDF
-    // Nastaleeq needs at least 9–10pt to be readable; ViewProfile uses similar sizing.
     const CAPTURE_W = 1200;
     const prev = { width: el.style.width, overflow: el.style.overflow };
     el.style.width = `${CAPTURE_W}px`;
     el.style.overflow = 'visible';
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     try {
-      const html2canvas = (await import('html2canvas')).default;
-      return await html2canvas(el, {
-        scale: 4,
+      return await _html2canvas(el, {
+        scale: 2,
         useCORS: true,
         allowTaint: false,
         logging: false,
@@ -177,18 +189,18 @@ function CombinedResult() {
     await loadUrduFonts();
     try {
       const canvas = await captureCanvas();
-      const { jsPDF } = await import('jspdf');
-      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-      const pgW = pdf.internal.pageSize.getWidth();   // 297 mm
-      const pgH = pdf.internal.pageSize.getHeight();  // 210 mm
+      if (!_jsPDF) _jsPDF = (await import('jspdf')).jsPDF;
+      const pdf = new _jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const pgW = pdf.internal.pageSize.getWidth();
+      const pgH = pdf.internal.pageSize.getHeight();
       const mg = 8;
-      const printW = pgW - mg * 2;                       // 281 mm — fills full width
+      const printW = pgW - mg * 2;
       const mmPerPx = printW / canvas.width;
       const printH = canvas.height * mmPerPx;
       const cntH = pgH - mg * 2;
 
       if (printH <= cntH) {
-        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', mg, mg, printW, printH);
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', mg, mg, printW, printH);
       } else {
         const pxPerPage = Math.floor(cntH / mmPerPx);
         let y = 0;
@@ -199,7 +211,7 @@ function CombinedResult() {
           tmp.width = canvas.width;
           tmp.height = slicePx;
           tmp.getContext('2d').drawImage(canvas, 0, y, canvas.width, slicePx, 0, 0, canvas.width, slicePx);
-          pdf.addImage(tmp.toDataURL('image/png'), 'PNG', mg, mg, printW, slicePx * mmPerPx);
+          pdf.addImage(tmp.toDataURL('image/jpeg', 0.92), 'JPEG', mg, mg, printW, slicePx * mmPerPx);
           y += slicePx;
         }
       }
@@ -227,13 +239,21 @@ function CombinedResult() {
   useEffect(() => {
     const handler = (e) => {
       if (colPickerRef.current && !colPickerRef.current.contains(e.target)) setColPickerOpen(false);
+      if (subjSettingsRef.current && !subjSettingsRef.current.contains(e.target)) setSubjSettingsOpen(false);
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  useEffect(() => { setEdits({}); setRowStatus({}); setVisibleSubjs({}); }, [selectedClass]);
-  useEffect(() => { setVisibleSubjs({}); }, [selectedExam]);
+  useEffect(() => {
+    setEdits({}); setRowStatus({}); setVisibleSubjs({}); setSubjectMaxMarks({}); setSkippedSubjs({}); setNameSaveStatus(null);
+    try { const s = localStorage.getItem(`jamia_subjectNames_${selectedClass}_${selectedExam}`); setSubjectNames(s ? JSON.parse(s) : {}); } catch { setSubjectNames({}); }
+  }, [selectedClass]);
+
+  useEffect(() => {
+    setVisibleSubjs({}); setSubjectMaxMarks({}); setSkippedSubjs({}); setNameSaveStatus(null);
+    try { const s = localStorage.getItem(`jamia_subjectNames_${selectedClass}_${selectedExam}`); setSubjectNames(s ? JSON.parse(s) : {}); } catch { setSubjectNames({}); }
+  }, [selectedExam]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -253,13 +273,27 @@ function CombinedResult() {
   }, [selectedClass]);
 
   const { subjects, maxMarks } = getExamSubjects(selectedClass, selectedExam);
-  const totalMax = subjects.length * maxMarks;
+  const getSubjMax = (field) => {
+    const v = subjectMaxMarks[field];
+    return (v != null && v !== '' && !isNaN(Number(v))) ? Number(v) : maxMarks;
+  };
+  const toggleSkipSubj = (field) => setSkippedSubjs(prev => ({ ...prev, [field]: !prev[field] }));
+  const getSubjName = (field, urduName) => subjectNames[field] || urduName;
+  const saveSubjectNames = () => {
+    try {
+      localStorage.setItem(`jamia_subjectNames_${selectedClass}_${selectedExam}`, JSON.stringify(subjectNames));
+      setNameSaveStatus('saved');
+      setTimeout(() => setNameSaveStatus(null), 2000);
+    } catch { setNameSaveStatus('error'); }
+  };
+  const activeSubjects = subjects.filter(({ field }) => !skippedSubjs[field]);
+  const totalMax = activeSubjects.reduce((sum, { field }) => sum + getSubjMax(field), 0);
 
   const isSubjVisible = (field) => visibleSubjs[field] !== false;
-  const visibleSubjects = subjects.filter(({ field }) => isSubjVisible(field));
+  const visibleSubjects = subjects.filter(({ field }) => isSubjVisible(field) && !skippedSubjs[field]);
 
   const withTotals = students.map((s) => {
-    const total = calcTotal(s, subjects, edits);
+    const total = calcTotal(s, activeSubjects, edits);
     const pct = total !== null ? Math.round((total / totalMax) * 100) : null;
     return { ...s, _total: total, _pct: pct };
   });
@@ -285,6 +319,20 @@ function CombinedResult() {
   const rankedStudents = withTotals
     .map((s) => ({ ...s, _rank: rankMap[s.roll_number] ?? '-' }))
     .sort((a, b) => Number(a.roll_number) - Number(b.roll_number));
+
+  const POSITION_LABELS = ['اول', 'دوم', 'سوم'];
+  const positionMap = (() => {
+    const map = {};
+    const mumtaz = [...rankedStudents]
+      .filter(s => s._pct !== null && s._pct >= 80)
+      .sort((a, b) => b._pct - a._pct);
+    let rank = 0;
+    for (let i = 0; i < mumtaz.length; i++) {
+      if (i === 0 || mumtaz[i]._pct < mumtaz[i - 1]._pct) rank = i + 1;
+      map[mumtaz[i].roll_number] = rank <= 3 ? POSITION_LABELS[rank - 1] : '-';
+    }
+    return map;
+  })();
 
   const passCount = rankedStudents.filter((s) => s._pct !== null && s._pct >= 40).length;
   const failCount = rankedStudents.filter((s) => s._pct !== null && s._pct < 40).length;
@@ -465,9 +513,110 @@ function CombinedResult() {
                     {subjects.map(({ field, urduName }) => (
                       <label key={field} className={styles.colPickerItem}>
                         <input type="checkbox" className={styles.colPickerCheck} checked={isSubjVisible(field)} onChange={() => toggleSubjCol(field)} />
-                        <span lang="ur" dir="rtl" className={styles.colPickerUrdu}>{urduName}</span>
+                        <span lang="ur" dir="rtl" className={styles.colPickerUrdu}>{getSubjName(field, urduName)}</span>
                       </label>
                     ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Subject settings picker */}
+              <div className={styles.colPickerWrapper} ref={subjSettingsRef}>
+                <button
+                  className={`${styles.colPickerBtn} ${subjSettingsOpen ? styles.colPickerBtnActive : ''}`}
+                  onClick={() => setSubjSettingsOpen((o) => !o)}
+                  title="Subject max marks & skip"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" />
+                    <line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" />
+                  </svg>
+                  Subjects
+                </button>
+
+                {subjSettingsOpen && (
+                  <div className={styles.colPickerDropdown}>
+                    <div className={styles.colPickerTitle}>Subject Settings</div>
+                    <div className={styles.colPickerSection}>
+                      Marks &amp; Skip
+                      <button className={styles.colPickerToggleAll} onClick={() => {
+                        const allSkipped = subjects.every(({ field }) => skippedSubjs[field]);
+                        if (allSkipped) {
+                          setSkippedSubjs({});
+                        } else {
+                          const all = {};
+                          subjects.forEach(({ field }) => { all[field] = true; });
+                          setSkippedSubjs(all);
+                        }
+                      }}>
+                        {subjects.every(({ field }) => skippedSubjs[field]) ? 'Include All' : 'Skip All'}
+                      </button>
+                    </div>
+                    {subjects.map(({ field, urduName }) => {
+                      const isSkipped = !!skippedSubjs[field];
+                      const customName = subjectNames[field];
+                      return (
+                        <div key={field} style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '6px 10px', borderBottom: '1px solid #f1f5f9', opacity: isSkipped ? 0.55 : 1 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <input
+                              type="text"
+                              lang="ur"
+                              dir="rtl"
+                              value={customName ?? urduName}
+                              onChange={(e) => setSubjectNames(prev => ({ ...prev, [field]: e.target.value }))}
+                              className={styles.colPickerUrdu}
+                              style={{ flex: 1, border: `1px solid ${customName ? '#a5b4fc' : '#e2e8f0'}`, borderRadius: '3px', padding: '2px 5px', background: customName ? '#eef2ff' : '#fff', fontSize: 'inherit' }}
+                              onClick={(e) => e.stopPropagation()}
+                            />
+                            {customName && (
+                              <button
+                                onClick={() => setSubjectNames(prev => { const n = { ...prev }; delete n[field]; return n; })}
+                                title="Reset to original"
+                                style={{ fontSize: '0.6rem', padding: '1px 4px', border: '1px solid #cbd5e1', borderRadius: '3px', cursor: 'pointer', background: '#f8fafc', color: '#64748b', flexShrink: 0 }}
+                              >↺</button>
+                            )}
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <input
+                              type="number"
+                              min="1"
+                              value={subjectMaxMarks[field] ?? ''}
+                              placeholder={String(maxMarks)}
+                              disabled={isSkipped}
+                              onChange={(e) => setSubjectMaxMarks(prev => ({ ...prev, [field]: e.target.value }))}
+                              style={{ width: '48px', fontSize: '0.7rem', textAlign: 'center', border: '1px solid #cbd5e1', borderRadius: '3px', padding: '2px 3px', background: isSkipped ? '#f1f5f9' : '#fff' }}
+                              onClick={(e) => e.stopPropagation()}
+                            />
+                            <button
+                              onClick={() => toggleSkipSubj(field)}
+                              style={{ fontSize: '0.65rem', padding: '2px 6px', border: '1px solid', borderRadius: '3px', cursor: 'pointer', whiteSpace: 'nowrap', background: isSkipped ? '#fee2e2' : '#f0fdf4', color: isSkipped ? '#b91c1c' : '#15803d', borderColor: isSkipped ? '#fca5a5' : '#86efac' }}
+                            >
+                              {isSkipped ? 'Skipped' : 'Include'}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    <div className={styles.colPickerDivider} />
+                    <div style={{ padding: '6px 10px', display: 'flex', gap: '6px', alignItems: 'center' }}>
+                      <button
+                        onClick={saveSubjectNames}
+                        style={{ flex: 1, fontSize: '0.7rem', padding: '4px 8px', border: '1px solid', borderRadius: '4px', cursor: 'pointer', fontWeight: 600, background: nameSaveStatus === 'saved' ? '#f0fdf4' : '#eff6ff', color: nameSaveStatus === 'saved' ? '#15803d' : '#1d4ed8', borderColor: nameSaveStatus === 'saved' ? '#86efac' : '#93c5fd' }}
+                      >
+                        {nameSaveStatus === 'saved' ? '✓ Saved' : nameSaveStatus === 'error' ? '✗ Error' : '💾 Save Names'}
+                      </button>
+                      <button
+                        className={styles.colPickerToggleAll}
+                        onClick={() => {
+                          setSubjectMaxMarks({}); setSkippedSubjs({});
+                          setSubjectNames({});
+                          try { localStorage.removeItem(`jamia_subjectNames_${selectedClass}_${selectedExam}`); } catch {}
+                          setNameSaveStatus(null);
+                        }}
+                      >
+                        Reset
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -526,7 +675,7 @@ function CombinedResult() {
 
             <div lang="ur" dir="rtl" className={styles.printHeaderMetaRow}>
               <span className={styles.printHeaderMeta}>
-                {examLabel} نتیجہ &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp; درجہ: {classLabel} &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp; کل نمبرات: {totalMax} &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp; فی مضمون: {maxMarks} &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp; کل طلبہ: {students.length}
+                {examLabel} نتیجہ &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp; درجہ: {classLabel} &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp; کل نمبرات: {totalMax} &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp; کل طلبہ: {students.length}
               </span>
               &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
               <span className={styles.printHeaderRatioPass}>✓ کامیاب: | {passCount} | - (%{passRate})</span>
@@ -554,7 +703,7 @@ function CombinedResult() {
                 <div className={styles.summaryValue}>{totalMax}</div>
               </div>
               <div className={styles.summaryCard}>
-                <div className={styles.summaryLabel}>Per Subject</div>
+                <div className={styles.summaryLabel}>Default / Subject</div>
                 <div className={styles.summaryValue}>{maxMarks}</div>
               </div>
               {dirtyCount > 0 && (
@@ -585,15 +734,21 @@ function CombinedResult() {
                     {col('roll') && <th {...(isUrdu ? { lang: 'ur', dir: 'rtl' } : {})}>{L.roll}</th>}
                     {col('name') && <th {...(isUrdu ? { lang: 'ur', dir: 'rtl' } : {})} className={isUrdu ? styles.thUrduText : styles.thLtrText} style={{ fontSize: '0.95rem' }}>{L.name}</th>}
                     {col('father') && <th {...(isUrdu ? { lang: 'ur', dir: 'rtl' } : {})} className={isUrdu ? styles.thUrduText : styles.thLtrText} style={{ fontSize: '0.95rem' }}>{L.father}</th>}
-                    {visibleSubjects.map(({ field, urduName }) => (
-                      <th key={field} className={styles.subjectCol} lang="ur" dir="rtl">
-                        {urduName}
-                        <div style={{ fontSize: '0.65rem', opacity: 0.8, fontWeight: 500 }}></div>
-                      </th>
-                    ))}
+                    {visibleSubjects.map(({ field, urduName }) => {
+                      const isSkipped = !!skippedSubjs[field];
+                      return (
+                        <th key={field} className={styles.subjectCol} lang="ur" dir="rtl" style={{ opacity: isSkipped ? 0.45 : 1 }}>
+                          {getSubjName(field, urduName)}
+                          <div style={{ fontSize: '0.65rem', opacity: 0.75, fontWeight: 500, marginTop: '2px' }}>
+                            {isSkipped ? '—' : `/ ${getSubjMax(field)}`}
+                          </div>
+                        </th>
+                      );
+                    })}
                     {col('total') && <th {...(isUrdu ? { lang: 'ur', dir: 'rtl' } : {})}>{L.total}<br /><span style={{ fontSize: '0.65rem', fontWeight: 500 }}></span></th>}
                     {col('percent') && <th {...(isUrdu ? { lang: 'ur', dir: 'rtl' } : {})}>{L.percent}</th>}
                     {col('grade') && <th lang="ur" dir="rtl">{L.grade}</th>}
+                    {col('position') && <th lang="ur" dir="rtl">{L.position}</th>}
                     {col('save') && <th className={styles.actionHeader} {...(isUrdu ? { lang: 'ur', dir: 'rtl' } : {})}>{L.save}</th>}
                     {col('delete') && <th className={styles.actionHeader} {...(isUrdu ? { lang: 'ur', dir: 'rtl' } : {})}>{L.delete}</th>}
                     {col('view') && <th className={styles.actionHeader} {...(isUrdu ? { lang: 'ur', dir: 'rtl' } : {})}>{L.view}</th>}
@@ -634,14 +789,15 @@ function CombinedResult() {
                           const origVal = student[field];
                           const displayVal = editedVal !== undefined ? editedVal : (origVal ?? '');
                           const isChanged = editedVal !== undefined && String(editedVal) !== String(origVal ?? '');
+                          const isSkipped = !!skippedSubjs[field];
                           return (
-                            <td key={field} className={styles.markCell}>
+                            <td key={field} className={styles.markCell} style={{ opacity: isSkipped ? 0.35 : 1 }}>
                               <input
                                 type="number"
                                 className={`${styles.markInput} ${isChanged ? styles.markInputChanged : ''}`}
                                 value={displayVal}
                                 min="0"
-                                max={maxMarks}
+                                max={getSubjMax(field)}
                                 onChange={(e) => handleMarkChange(rollNumber, field, e.target.value)}
                               />
                             </td>
@@ -657,6 +813,16 @@ function CombinedResult() {
                                 {grade.urdu}
                               </span>
                             ) : '-'}
+                          </td>
+                        )}
+                        {col('position') && (
+                          <td style={{ textAlign: 'center', fontWeight: 600, fontSize: '1.1rem' }} lang="ur" dir="rtl">
+                            {(() => {
+                              const pos = positionMap[rollNumber];
+                              return pos && pos !== '-'
+                                ? <span style={{ color: '#b45309' }}>{pos}</span>
+                                : '-';
+                            })()}
                           </td>
                         )}
                         {col('save') && (
