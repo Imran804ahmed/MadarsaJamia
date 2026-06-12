@@ -68,6 +68,7 @@ function EditProfile() {
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [skippedByExam, setSkippedByExam] = useState({ yak: {}, sah: {}, shash: {} });
 
   useEffect(() => {
     const fetchData = async () => {
@@ -93,8 +94,19 @@ function EditProfile() {
           // });
 
           try {
-            const data = await fetch(`/portal/api/morn_stds_table?std_class=${foundStudent.std_class}&roll_number=${foundStudent.roll_number}`);
-            const response = await data.json();
+            const [marksResp, yakResp, sahResp, shashResp] = await Promise.all([
+              fetch(`/portal/api/morn_stds_table?std_class=${foundStudent.std_class}&roll_number=${foundStudent.roll_number}`),
+              fetch(`/portal/api/morn_class_settings?std_class=${foundStudent.std_class}&exam_type=yak`),
+              fetch(`/portal/api/morn_class_settings?std_class=${foundStudent.std_class}&exam_type=sah`),
+              fetch(`/portal/api/morn_class_settings?std_class=${foundStudent.std_class}&exam_type=shash`),
+            ]);
+            const [settYak, settSah, settShash] = await Promise.all([yakResp.json(), sahResp.json(), shashResp.json()]);
+            setSkippedByExam({
+              yak: settYak.success && settYak.data ? settYak.data.skipped_subjs ?? {} : {},
+              sah: settSah.success && settSah.data ? settSah.data.skipped_subjs ?? {} : {},
+              shash: settShash.success && settShash.data ? settShash.data.skipped_subjs ?? {} : {},
+            });
+            const response = await marksResp.json();
             const foundStudentmarks = response.data;
             if (foundStudentmarks) {
               setFormData({
@@ -251,22 +263,19 @@ function EditProfile() {
   };
 
   const baseSubjects = classSubjects[student.std_class] || [];
-  const subjects = baseSubjects.map((s, i) => {
-    const ph = YAK_MAHI_PLACEHOLDERS[student.std_class]?.[i];
-    return ph ? { ...s, placeholder: ph } : s;
-  });
+  const subjects = baseSubjects
+    .map((s, i) => { const ph = YAK_MAHI_PLACEHOLDERS[student.std_class]?.[i]; return ph ? { ...s, placeholder: ph } : s; })
+    .filter(s => !skippedByExam.yak[s.name]);
 
   const secondSetStart = student.std_class === 'Dorah' ? 9 : 8;
-  const secondSubjects = baseSubjects.map((subject, index) => ({
-    name: `subj${secondSetStart + index}`,
-    placeholder: subject.placeholder,
-  }));
+  const secondSubjects = baseSubjects
+    .map((subject, index) => ({ name: `subj${secondSetStart + index}`, placeholder: subject.placeholder }))
+    .filter(s => !skippedByExam.sah[s.name]);
 
   const thirdSetStart = student.std_class === 'Dorah' ? 17 : 15;
-  const thirdSubjects = baseSubjects.map((subject, index) => ({
-    name: `subj${thirdSetStart + index}`,
-    placeholder: subject.placeholder,
-  }));
+  const thirdSubjects = baseSubjects
+    .map((subject, index) => ({ name: `subj${thirdSetStart + index}`, placeholder: subject.placeholder }))
+    .filter(s => !skippedByExam.shash[s.name]);
 
 
   // const handleChange = async (e) => {

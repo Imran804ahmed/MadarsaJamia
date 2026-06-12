@@ -247,6 +247,7 @@ function GenerateReceipt() {
       { value: "Jamia Ali / مدرسہ اخراجات", label: "Jamia Ali / مدرسہ اخراجات" },
       { value: "Salaries / تنخواہیں", label: "Salaries / تنخواہیں" },
       { value: "Sadqa Bakra /بکرا صدقہ", label: "Sadqa Bakra /بکرا صدقہ" },
+      { value: "Jamia Branch (Al Ghaffar) / الغفار", label: "Jamia Branch (Al Ghaffar) / الغفار" },
       { value: "Qurbani khalin / قربانی کی کھالیں", label: "Qurbani khalin / قربانی کی کھالیں" },
       { value: "Takmeel Bukari / تکمیل بخآری شریف", label: "Takmeel Bukari / تکمیل بخآری شریف" },
       { value: "Col Box / چندہ باکس", label: "Col Box / چندہ باکس" },
@@ -348,134 +349,134 @@ function GenerateReceipt() {
             </button>
           </header>
 
-        <form className={styles.container} onSubmit={handleSubmit}>
-          <div className={styles.sectionHeader}>
-            <div>
-              <p className={styles.sectionKicker}>Receipt Form</p>
-              <h2>Editable Receipt Information</h2>
-            </div>
-            <span className={styles.formStatus}>{formData.slip_method}</span>
-          </div>
-
-          <div className={styles.formGrid}>
-
-            <div className={styles.DevInputField}>
-              <label htmlFor="slip_method" className={styles.InputLabel}>
-                Select Slip:
-              </label>
-              <select
-                className={styles.InputField}
-                name="slip_method"
-                value={formData.slip_method}
-                onChange={handleChange}
-                disabled
-              >
-                {slips.map((slip) => (
-                  <option key={slip.value} value={slip.value}>
-                    {slip.label}
-                  </option>
-                ))}
-              </select>
+          <form className={styles.container} onSubmit={handleSubmit}>
+            <div className={styles.sectionHeader}>
+              <div>
+                <p className={styles.sectionKicker}>Receipt Form</p>
+                <h2>Editable Receipt Information</h2>
+              </div>
+              <span className={styles.formStatus}>{formData.slip_method}</span>
             </div>
 
-            <div className={styles.DevInputField}>
-              <label htmlFor="receipt_no" className={styles.InputLabel}>Receipt Number:</label>
-              <input
-                type="text"
-                className={styles.InputField}
-                placeholder="Receipt Number"
-                name="receipt_no"
-                value={formData.receipt_no}
-                onChange={handleChange}
-                required
-                disabled
-              />
-            </div>
+            <div className={styles.formGrid}>
 
-            <div className={styles.DevInputField}>
-              <label htmlFor="book_no" className={styles.InputLabel}>Book Number:</label>
-              <input
-                type="text"
-                className={styles.InputField}
-                placeholder="Book Number"
-                name="book_no"
-                value={formData.book_no}
-                onChange={handleChange}
-                required
-                disabled
-              />
-            </div>
+              <div className={styles.DevInputField}>
+                <label htmlFor="slip_method" className={styles.InputLabel}>
+                  Select Slip:
+                </label>
+                <select
+                  className={styles.InputField}
+                  name="slip_method"
+                  value={formData.slip_method}
+                  onChange={handleChange}
+                  disabled
+                >
+                  {slips.map((slip) => (
+                    <option key={slip.value} value={slip.value}>
+                      {slip.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div className={styles.DevInputField}>
-              <label htmlFor="slip_date" className={styles.InputLabel}>Current Date:</label>
-              <input
-                type="date"
-                className={styles.InputField}
-                name="slip_date"
-                value={formData.slip_date}
-                onChange={handleChange}
-                required
-              />
-            </div>
+              <div className={styles.DevInputField}>
+                <label htmlFor="receipt_no" className={styles.InputLabel}>Receipt Number:</label>
+                <input
+                  type="text"
+                  className={styles.InputField}
+                  placeholder="Receipt Number"
+                  name="receipt_no"
+                  value={formData.receipt_no}
+                  onChange={handleChange}
+                  required
+                  disabled
+                />
+              </div>
 
-            <div className={styles.DevInputField}>
-              <label htmlFor="Person_gender" className={styles.InputLabel}>Gender:</label>
-              <select
-                className={styles.InputField}
-                name="Person_gender"
-                value={formData.Person_gender}
-                onChange={handleChange}
-                required
-              >
-                <option value="">Select</option>
-                <option value="Mr.">Mr</option>
-                <option value="Mrs.">Mrs</option>
-                <option value="Miss.">Miss</option>
-                <option value="Mohtarma.">Mohtarma</option>
+              <div className={styles.DevInputField}>
+                <label htmlFor="book_no" className={styles.InputLabel}>Book Number:</label>
+                <input
+                  type="text"
+                  className={styles.InputField}
+                  placeholder="Book Number"
+                  name="book_no"
+                  value={formData.book_no}
+                  onChange={handleChange}
+                  required
+                  disabled
+                />
+              </div>
 
-              </select>
-            </div>
+              <div className={styles.DevInputField}>
+                <label htmlFor="slip_date" className={styles.InputLabel}>Current Date:</label>
+                <input
+                  type="date"
+                  className={styles.InputField}
+                  name="slip_date"
+                  value={formData.slip_date}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-            <div className={styles.DevInputField}>
-              <label htmlFor="sliper_name" className={styles.InputLabel}>Person Name:</label>
-              <input
-                type="text"
-                className={styles.InputField}
-                placeholder="Person Name"
-                name="sliper_name"
-                value={formData.sliper_name}
-                onChange={handleChange}
-                required
-              />
-            </div>
+              <div className={styles.DevInputField}>
+                <label htmlFor="Person_gender" className={styles.InputLabel}>Gender:</label>
+                <select
+                  className={styles.InputField}
+                  name="Person_gender"
+                  value={formData.Person_gender}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="">Select</option>
+                  <option value="Mr.">Mr</option>
+                  <option value="Mrs.">Mrs</option>
+                  <option value="Miss.">Miss</option>
+                  <option value="Mohtarma.">Mohtarma</option>
 
-            <div className={styles.DevInputField}>
-              <label htmlFor="sliper_phone" className={styles.InputLabel}>Person Phone Number:</label>
-              <input
-                type="text"
-                className={styles.InputField}
-                placeholder="Person Phone Number"
-                name="sliper_phone"
-                value={formData.sliper_phone}
-                onChange={handleMobileNumber}
+                </select>
+              </div>
 
-              />
-            </div>
+              <div className={styles.DevInputField}>
+                <label htmlFor="sliper_name" className={styles.InputLabel}>Person Name:</label>
+                <input
+                  type="text"
+                  className={styles.InputField}
+                  placeholder="Person Name"
+                  name="sliper_name"
+                  value={formData.sliper_name}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-            <div className={styles.DevInputField}>
-              <label htmlFor="sliper_amount" className={styles.InputLabel}>Amount:</label>
-              <input
-                type="text"
-                className={styles.InputField}
-                placeholder="Donor Amount"
-                name="sliper_amount"
-                value={formData.sliper_amount}
-                onChange={handleAmountNumber}
-                required
-              />
-            </div>
+              <div className={styles.DevInputField}>
+                <label htmlFor="sliper_phone" className={styles.InputLabel}>Person Phone Number:</label>
+                <input
+                  type="text"
+                  className={styles.InputField}
+                  placeholder="Person Phone Number"
+                  name="sliper_phone"
+                  value={formData.sliper_phone}
+                  onChange={handleMobileNumber}
 
-            {/* <div className={styles.DevInputField}>
+                />
+              </div>
+
+              <div className={styles.DevInputField}>
+                <label htmlFor="sliper_amount" className={styles.InputLabel}>Amount:</label>
+                <input
+                  type="text"
+                  className={styles.InputField}
+                  placeholder="Donor Amount"
+                  name="sliper_amount"
+                  value={formData.sliper_amount}
+                  onChange={handleAmountNumber}
+                  required
+                />
+              </div>
+
+              {/* <div className={styles.DevInputField}>
               <label htmlFor="amount_purpose" className={styles.InputLabel}>Amount Purpose:</label>
               <input
                 type="text"
@@ -487,58 +488,58 @@ function GenerateReceipt() {
               />
             </div> */}
 
-            <div className={styles.DevInputField}>
-              <label htmlFor="amount_purpose" className={styles.InputLabel}>Amount Purpose:</label>
-              <select
-                className={styles.InputField}
-                name="amount_purpose"
-                value={formData.amount_purpose}
-                onChange={handleChange}
-                required
-              >
-                <option value="" disabled>Select</option>
-                {AmountPurposeArray[slip_picture].map((term) => (
-                  <option key={term.value} value={term.value}>
-                    {term.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className={styles.DevInputField}>
-              <div style={{ display: 'flex' }}>
-
-                <div style={{
-                  marginRight: '5px',
-                  borderRadius: '5px',
-                }} >
-                  <input
-                    type="checkbox"
-                    id="show_term"
-                    checked={isTermVisible}  // Use the state variable for checkbox
-                    onChange={handleCheckboxChange}  // Handle checkbox change separately
-                  />
-                </div>
-                <label htmlFor="amount_term" className={styles.InputLabel}>Payment Term:</label>
+              <div className={styles.DevInputField}>
+                <label htmlFor="amount_purpose" className={styles.InputLabel}>Amount Purpose:</label>
+                <select
+                  className={styles.InputField}
+                  name="amount_purpose"
+                  value={formData.amount_purpose}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="" disabled>Select</option>
+                  {AmountPurposeArray[slip_picture].map((term) => (
+                    <option key={term.value} value={term.value}>
+                      {term.label}
+                    </option>
+                  ))}
+                </select>
               </div>
-              <select
-                className={styles.InputField}
-                name="amount_term"
-                value={formData.amount_term}
-                onChange={handleChange}
-                required
-                disabled={payTermArray[slip_picture].length == 1}
-              >
-                <option value="" disabled>Select</option>
-                {payTermArray[slip_picture].map((term) => (
-                  <option key={term.value} value={term.value}>
-                    {term.label}
-                  </option>
-                ))}
-              </select>
-            </div>
 
-            {/* <div className={styles.DevInputField}>
+              <div className={styles.DevInputField}>
+                <div style={{ display: 'flex' }}>
+
+                  <div style={{
+                    marginRight: '5px',
+                    borderRadius: '5px',
+                  }} >
+                    <input
+                      type="checkbox"
+                      id="show_term"
+                      checked={isTermVisible}  // Use the state variable for checkbox
+                      onChange={handleCheckboxChange}  // Handle checkbox change separately
+                    />
+                  </div>
+                  <label htmlFor="amount_term" className={styles.InputLabel}>Payment Term:</label>
+                </div>
+                <select
+                  className={styles.InputField}
+                  name="amount_term"
+                  value={formData.amount_term}
+                  onChange={handleChange}
+                  required
+                  disabled={payTermArray[slip_picture].length == 1}
+                >
+                  <option value="" disabled>Select</option>
+                  {payTermArray[slip_picture].map((term) => (
+                    <option key={term.value} value={term.value}>
+                      {term.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* <div className={styles.DevInputField}>
               <label htmlFor="amount_term" className={styles.InputLabel}>Payment Term:</label>
               <select
                 className={styles.InputField}
@@ -556,39 +557,39 @@ function GenerateReceipt() {
             </div> */}
 
 
-            <div className={styles.DevInputField}>
-              <label htmlFor="transac_method" className={styles.InputLabel}>Payment Method:</label>
-              <select
-                className={styles.InputField}
-                name="transac_method"
-                value={formData.transac_method}
-                onChange={handleChange}
-                required>
-                <option value="" disabled>Select</option>
-                <option value="FK Faysal Account (1482)">Faysal Account (1482)</option>
-                <option value="Meezan Account (4157)">Meezan Account (4157)</option>
-                <option value="Cash">Cash</option>
-                <option value="Cheque">Cheque</option>
-              </select>
-            </div>
+              <div className={styles.DevInputField}>
+                <label htmlFor="transac_method" className={styles.InputLabel}>Payment Method:</label>
+                <select
+                  className={styles.InputField}
+                  name="transac_method"
+                  value={formData.transac_method}
+                  onChange={handleChange}
+                  required>
+                  <option value="" disabled>Select</option>
+                  <option value="FK Faysal Account (1482)">Faysal Account (1482)</option>
+                  <option value="Meezan Account (4157)">Meezan Account (4157)</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Cheque">Cheque</option>
+                </select>
+              </div>
 
-            <div className={styles.DevInputField}>
-              <label htmlFor="signature" className={styles.InputLabel}>signature:</label>
-              <select
-                className={styles.InputField}
-                name="signature"
-                value={formData.signature}
-                onChange={handleChange}
-                required
-              >
-                <option value="" disabled>Select</option>
-                <option value="Aqeel Ahmed">Aqeel Ahmed</option>
-                <option value="Manzoor Ahmed">Manzoor Ahmed</option>
-                <option value="Imran Ahmed">Imran Ahmed</option>
-              </select>
-            </div>
+              <div className={styles.DevInputField}>
+                <label htmlFor="signature" className={styles.InputLabel}>signature:</label>
+                <select
+                  className={styles.InputField}
+                  name="signature"
+                  value={formData.signature}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="" disabled>Select</option>
+                  <option value="Aqeel Ahmed">Aqeel Ahmed</option>
+                  <option value="Manzoor Ahmed">Manzoor Ahmed</option>
+                  <option value="Imran Ahmed">Imran Ahmed</option>
+                </select>
+              </div>
 
-            {/* <div className={styles.DevInputField}>
+              {/* <div className={styles.DevInputField}>
               <label htmlFor="Feedback" className={styles.InputLabel}>Feedback</label>
               <input
                 style={{ textAlign: 'right' }}
@@ -601,229 +602,229 @@ function GenerateReceipt() {
               />
             </div> */}
 
-            <div className={styles.DevInputField}>
-              <label htmlFor="Feedback" className={styles.InputLabel}>Feedback:</label>
-              <select
-                className={styles.InputField}
-                name="Feedback"
-                value={formData.Feedback}
-                onChange={handleChange}
-                required
+              <div className={styles.DevInputField}>
+                <label htmlFor="Feedback" className={styles.InputLabel}>Feedback:</label>
+                <select
+                  className={styles.InputField}
+                  name="Feedback"
+                  value={formData.Feedback}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="" disabled>Select</option>
+                  <option style={{ ...CommanTextHeadingUrdu }} value="اللہ تبارک تعالیٰ قبول فرمائیں">اللہ تبارک تعالیٰ قبول فرمائیں</option>
+                  <option style={{ ...CommanTextHeadingUrdu }} value="جزاکم اللہ خیرا">جزاکم اللہ خیرا</option>
+                  <option style={{ ...CommanTextHeadingUrdu }} value="دین دنیا کی ترقیاں عطا ہوں">دین دنیا کی ترقیاں عطا ہوں</option>
+                  <option style={{ ...CommanTextHeadingUrdu }} value="اولاد میں رزق میں برکتیں عطا ہوں">اولاد میں رزق میں برکتیں عطا ہوں</option>
+                  <option style={{ ...CommanTextHeadingUrdu }} value="آخرت میں نجات کا ذریعہ بنائیں">آخرت میں نجات کا ذریعہ بنائیں</option>
+                  <option style={{ ...CommanTextHeadingUrdu }} value="عطیات آخرت میں نجات کا ذریعہ بنیں">عطیات آخرت میں نجات کا ذریعہ بنیں</option>
+                  <option style={{ ...CommanTextHeadingUrdu }} value="آپکا / آپکے اپنوں کے حق میں صدقہ جاریہ قبول ہو">آپکا / آپکے اپنوں کے حق میں صدقہ جاریہ قبول ہو</option>
+                  <option value="JAZAKALLAH">JAZAKALLAH</option>
+                  <option value="SHUKRIA">SHUKRIA</option>
+                  <option value="THANK YOU">THANK YOU</option>
+                </select>
+              </div>
+            </div>
+
+            <div className={styles.formFooter}>
+              <button
+                type="button"
+                className={styles.viewButton}
+                onClick={viewslipfunction}
               >
-                <option value="" disabled>Select</option>
-                <option style={{ ...CommanTextHeadingUrdu }} value="اللہ تبارک تعالیٰ قبول فرمائیں">اللہ تبارک تعالیٰ قبول فرمائیں</option>
-                <option style={{ ...CommanTextHeadingUrdu }} value="جزاکم اللہ خیرا">جزاکم اللہ خیرا</option>
-                <option style={{ ...CommanTextHeadingUrdu }} value="دین دنیا کی ترقیاں عطا ہوں">دین دنیا کی ترقیاں عطا ہوں</option>
-                <option style={{ ...CommanTextHeadingUrdu }} value="اولاد میں رزق میں برکتیں عطا ہوں">اولاد میں رزق میں برکتیں عطا ہوں</option>
-                <option style={{ ...CommanTextHeadingUrdu }} value="آخرت میں نجات کا ذریعہ بنائیں">آخرت میں نجات کا ذریعہ بنائیں</option>
-                <option style={{ ...CommanTextHeadingUrdu }} value="عطیات آخرت میں نجات کا ذریعہ بنیں">عطیات آخرت میں نجات کا ذریعہ بنیں</option>
-                <option style={{ ...CommanTextHeadingUrdu }} value="آپکا / آپکے اپنوں کے حق میں صدقہ جاریہ قبول ہو">آپکا / آپکے اپنوں کے حق میں صدقہ جاریہ قبول ہو</option>
-                <option value="JAZAKALLAH">JAZAKALLAH</option>
-                <option value="SHUKRIA">SHUKRIA</option>
-                <option value="THANK YOU">THANK YOU</option>
-              </select>
+                {showReceipt ? 'View Slip' : 'Hide Slip'}
+              </button>
+
+              <button
+                type="submit"
+                className={styles.submitButton}
+              >
+                Update Slip
+              </button>
             </div>
-          </div>
-
-          <div className={styles.formFooter}>
-            <button
-              type="button"
-              className={styles.viewButton}
-              onClick={viewslipfunction}
-            >
-              {showReceipt ? 'View Slip' : 'Hide Slip'}
-            </button>
-
-            <button
-              type="submit"
-              className={styles.submitButton}
-            >
-              Update Slip
-            </button>
-          </div>
 
 
-        </form>
+          </form>
 
-        {/* Display the receipt data after the form is submitted */}
-        {!showReceipt && (
-          // {showReceipt && (
-          <section className={styles.previewSection}>
-            <div className={styles.sectionHeader}>
-              <div>
-                <p className={styles.sectionKicker}>Receipt Preview</p>
-                <h2>Official Receipt</h2>
+          {/* Display the receipt data after the form is submitted */}
+          {!showReceipt && (
+            // {showReceipt && (
+            <section className={styles.previewSection}>
+              <div className={styles.sectionHeader}>
+                <div>
+                  <p className={styles.sectionKicker}>Receipt Preview</p>
+                  <h2>Official Receipt</h2>
+                </div>
+                <span className={styles.previewBadge}>{formData.receipt_no || 'Receipt'}</span>
               </div>
-              <span className={styles.previewBadge}>{formData.receipt_no || 'Receipt'}</span>
-            </div>
-            <div className={styles.previewScroller}>
-          <div id="receiptSheet" style={{
-            ...containerStyle,
-            backgroundImage: `url(/portal/${slip_picture}.jpg)`,
-            backgroundRepeat: 'no-repeat',
-            // backgroundSize: 'cover',
-            backgroundSize: '100%',
-            // width: '80%',
-            // height:'400px',
-            // height: '550px',
-            // margin:'30px',
-            // padding: '45mm 10mm 5mm 10mm',
-            padding: '13% 3% 1% 3%',
+              <div className={styles.previewScroller}>
+                <div id="receiptSheet" style={{
+                  ...containerStyle,
+                  backgroundImage: `url(/portal/${slip_picture}.jpg)`,
+                  backgroundRepeat: 'no-repeat',
+                  // backgroundSize: 'cover',
+                  backgroundSize: '100%',
+                  // width: '80%',
+                  // height:'400px',
+                  // height: '550px',
+                  // margin:'30px',
+                  // padding: '45mm 10mm 5mm 10mm',
+                  padding: '13% 3% 1% 3%',
 
-          }}>
+                }}>
 
-            <div style={{
-              width: formData.slip_method == 'Complex Jamia Ali' ? '80%' : '100%'
-              // backgroundPosition: 'center',
-              // border: borderColor,
-              // backgroundColor: 'red',
-              // width: '100%', // Set width explicitly
-            }}>
+                  <div style={{
+                    width: formData.slip_method == 'Complex Jamia Ali' ? '80%' : '100%'
+                    // backgroundPosition: 'center',
+                    // border: borderColor,
+                    // backgroundColor: 'red',
+                    // width: '100%', // Set width explicitly
+                  }}>
 
-              <div style={{
-                // backgroundColor: 'yellow',
-                // margin: '150px 10px 0px 10px',
-                // width: formData.slip_method == 'complex_jamia_ali' ? '80%' : '100%'
+                    <div style={{
+                      // backgroundColor: 'yellow',
+                      // margin: '150px 10px 0px 10px',
+                      // width: formData.slip_method == 'complex_jamia_ali' ? '80%' : '100%'
 
-              }}>
+                    }}>
 
-                <div style={{ display: 'flex', justifyContent: 'space-around' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-around' }}>
 
-                  <div style={{ display: 'flex', alignItems: 'center', width: '30%' }}>
-                    <p style={{ ...CommanTextHeading }}>Receipt No.</p>
-                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
-                      {formData.receipt_no ? formData.receipt_no : '─'}
-                    </p>
-                  </div>
+                        <div style={{ display: 'flex', alignItems: 'center', width: '30%' }}>
+                          <p style={{ ...CommanTextHeading }}>Receipt No.</p>
+                          <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
+                            {formData.receipt_no ? formData.receipt_no : '─'}
+                          </p>
+                        </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', width: '35%' }}>
-                    <p style={{ ...CommanTextHeading }}>Book No.</p>
-                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
-                      {formData.book_no ? formData.book_no : '─'}
-                    </p>
-                  </div>
+                        <div style={{ display: 'flex', alignItems: 'center', width: '35%' }}>
+                          <p style={{ ...CommanTextHeading }}>Book No.</p>
+                          <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
+                            {formData.book_no ? formData.book_no : '─'}
+                          </p>
+                        </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', width: '35%' }}>
-                    <p style={{ ...CommanTextHeading }}>Date:</p>
-                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '80%', textAlign: 'center' }}>
-                      {formData.slip_date ? new Date(formData.slip_date).toLocaleDateString('en-GB') : '─'}
-                    </p>
-                    <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'تاریخ'}</p>
+                        <div style={{ display: 'flex', alignItems: 'center', width: '35%' }}>
+                          <p style={{ ...CommanTextHeading }}>Date:</p>
+                          <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '80%', textAlign: 'center' }}>
+                            {formData.slip_date ? new Date(formData.slip_date).toLocaleDateString('en-GB') : '─'}
+                          </p>
+                          <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'تاریخ'}</p>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
+
+                        <div style={{ display: 'flex', alignItems: 'center', width: '50%', }}>
+                          <p style={{ ...CommanTextHeading }}>Name:</p>
+                          <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '90%', textAlign: 'center' }}>
+                            {formData.sliper_name ? formData.Person_gender + ' ' + formData.sliper_name : '─'}
+                            {/* {formData.sliper_name} */}
+                          </p>
+                          <p style={{ ...CommanTextHeadingUrdu }} >{':' + 'نام'}</p>
+                        </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end', width: '45%', }}>
+
+                          <p style={{ ...CommanTextHeading }}>Ph:</p>
+                          <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '75%', textAlign: 'center' }}>
+                            {formData.sliper_phone ? formData.sliper_phone : '─'}
+                          </p>
+                          <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'فون نمبر'}</p>
+                        </div>
+
+                      </div>
+
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
+                        <div style={{ display: 'flex', alignItems: 'center', width: '40%' }}>
+                          <p style={{ ...CommanTextHeading }}>Amount:</p>
+                          <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
+                            {'Rs.' + formData.sliper_amount + '/-'}
+                          </p>
+                          <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'رقم'} </p>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', width: '60%', justifyContent: 'flex-end', }}>
+                          <p style={{ ...CommanTextHeading }}>Purpose:</p>
+                          <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '90%', textAlign: 'center' }}>
+                            {formData.amount_purpose ? formData.amount_purpose : '─'}
+                          </p>
+                          <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'مقصد'}</p>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm' }}>
+                        <div style={{ display: isTermVisible ? 'flex' : 'none', alignItems: 'center', width: '50%', }}>
+                          <p style={{ ...CommanTextHeading }}>Term: </p>
+                          <p style={{ ...CommanText, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
+                            {formData.amount_term ? formData.amount_term : '─'}
+                          </p>
+                          <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'مد'}</p>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: isTermVisible ? '60%' : '100%', }}>
+                          <p style={{ ...CommanTextHeading }}>Payment Mode:</p>
+                          <p style={{ ...CommanText, borderBottom: '2px solid black', width: isTermVisible ? '45%' : formData.slip_method == 'Complex Jamia Ali' ? '73%' : '79%', textAlign: 'center' }}>
+                            {formData.transac_method ? formData.transac_method : '─'}
+                          </p>
+                          <p style={{ ...CommanTextHeadingUrdu }}> {':' + 'ادائیگی کا طریقہ'}</p>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
+
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            width: '55%',
+                            borderBottom: formData.Feedback ? '2px solid black' : 'none'
+                          }}
+                        >
+                          <p style={{ ...CommanTextHeadingUrdu, width: '100%', textAlign: 'center' }}> {formData.Feedback} </p>
+
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: '40%' }}>
+                          <p style={{ ...CommanTextHeading }}>Executor:</p>
+                          <p style={{ ...CommanText, borderBottom: '2px solid black', width: '45%', textAlign: 'center' }}>
+                            {formData.signature ? formData.signature : "─"}
+                          </p>
+                          <p style={{ ...CommanTextHeadingUrdu }}> {':' + 'اجراء کنندہ'}</p>
+
+                        </div>
+
+                      </div>
+
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '5mm' }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            width: '100%',
+                          }}
+                        >
+                          <p style={{ fontSize: '14px', width: '100%', textAlign: 'center' }}> This is computer generated receipt, therefore, no signature is required. </p>
+
+                        </div>
+                      </div>
+
+                    </div>
                   </div>
                 </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
-
-                  <div style={{ display: 'flex', alignItems: 'center', width: '50%', }}>
-                    <p style={{ ...CommanTextHeading }}>Name:</p>
-                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '90%', textAlign: 'center' }}>
-                      {formData.sliper_name ? formData.Person_gender + ' ' + formData.sliper_name : '─'}
-                      {/* {formData.sliper_name} */}
-                    </p>
-                    <p style={{ ...CommanTextHeadingUrdu }} >{':' + 'نام'}</p>
-                  </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end', width: '45%', }}>
-
-                    <p style={{ ...CommanTextHeading }}>Ph:</p>
-                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '75%', textAlign: 'center' }}>
-                      {formData.sliper_phone ? formData.sliper_phone : '─'}
-                    </p>
-                    <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'فون نمبر'}</p>
-                  </div>
-
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
-                  <div style={{ display: 'flex', alignItems: 'center', width: '40%' }}>
-                    <p style={{ ...CommanTextHeading }}>Amount:</p>
-                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
-                      {'Rs.' + formData.sliper_amount + '/-'}
-                    </p>
-                    <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'رقم'} </p>
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', width: '60%', justifyContent: 'flex-end', }}>
-                    <p style={{ ...CommanTextHeading }}>Purpose:</p>
-                    <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '90%', textAlign: 'center' }}>
-                      {formData.amount_purpose ? formData.amount_purpose : '─'}
-                    </p>
-                    <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'مقصد'}</p>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm' }}>
-                  <div style={{ display: isTermVisible ? 'flex' : 'none', alignItems: 'center', width: '50%', }}>
-                    <p style={{ ...CommanTextHeading }}>Term: </p>
-                    <p style={{ ...CommanText, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
-                      {formData.amount_term ? formData.amount_term : '─'}
-                    </p>
-                    <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'مد'}</p>
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: isTermVisible ? '60%' : '100%', }}>
-                    <p style={{ ...CommanTextHeading }}>Payment Mode:</p>
-                    <p style={{ ...CommanText, borderBottom: '2px solid black', width: isTermVisible ? '45%' : formData.slip_method == 'Complex Jamia Ali' ? '73%' : '79%', textAlign: 'center' }}>
-                      {formData.transac_method ? formData.transac_method : '─'}
-                    </p>
-                    <p style={{ ...CommanTextHeadingUrdu }}> {':' + 'ادائیگی کا طریقہ'}</p>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
-
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      width: '55%',
-                      borderBottom: formData.Feedback ? '2px solid black' : 'none'
-                    }}
-                  >
-                    <p style={{ ...CommanTextHeadingUrdu, width: '100%', textAlign: 'center' }}> {formData.Feedback} </p>
-
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: '40%' }}>
-                    <p style={{ ...CommanTextHeading }}>Executor:</p>
-                    <p style={{ ...CommanText, borderBottom: '2px solid black', width: '45%', textAlign: 'center' }}>
-                      {formData.signature ? formData.signature : "─"}
-                    </p>
-                    <p style={{ ...CommanTextHeadingUrdu }}> {':' + 'اجراء کنندہ'}</p>
-
-                  </div>
-
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '5mm' }}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      width: '100%',
-                    }}
-                  >
-                    <p style={{ fontSize: '14px', width: '100%', textAlign: 'center' }}> This is computer generated receipt, therefore, no signature is required. </p>
-
-                  </div>
-                </div>
-
               </div>
+            </section>
+          )}
+
+          {!showReceipt && (
+            <div className={styles.exportActions}>
+              <button className={styles.pdfButton} onClick={handleSavePDF}>Save as PDF</button>
+              <button className={styles.jpgButton} onClick={handleSaveJPG}>Save as JPG</button>
+              <button className={styles.printButton} onClick={() => window.print()}>Print</button>
             </div>
-          </div>
-          </div>
-          </section>
-        )}
+          )
 
-        {!showReceipt && (
-          <div className={styles.exportActions}>
-            <button className={styles.pdfButton} onClick={handleSavePDF}>Save as PDF</button>
-            <button className={styles.jpgButton} onClick={handleSaveJPG}>Save as JPG</button>
-            <button className={styles.printButton} onClick={() => window.print()}>Print</button>
-          </div>
-        )
-
-        }
+          }
         </main>
       </Suspense>
     </SessionGuard>

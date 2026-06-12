@@ -97,7 +97,7 @@ export default function DashboardPage() {
         // document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
 
         // Redirect to login page
-        localStorage.clear();
+        ['token', 'session_id', 'user_email', 'userDetails'].forEach(k => localStorage.removeItem(k));
         router.push("/");
     };
 

@@ -82,6 +82,7 @@ function MornStdResult() {
   const reportRef = useRef(null);
   const [exporting, setExporting] = useState(false);
   const [photoError, setPhotoError] = useState(false);
+  const [skippedSubjs, setSkippedSubjs] = useState({});
 
   const handleGenerate = async (e) => {
     e.preventDefault();
@@ -91,8 +92,13 @@ function MornStdResult() {
     setStudent(null);
     setLoading(true);
     try {
-      const res = await fetch(`/portal/api/morn_std_result?roll_number=${rollNumber}&std_class=${selectedClass}`);
-      const json = await res.json();
+      const [stdRes, settRes] = await Promise.all([
+        fetch(`/portal/api/morn_std_result?roll_number=${rollNumber}&std_class=${selectedClass}`),
+        fetch(`/portal/api/morn_class_settings?std_class=${selectedClass}&exam_type=yak`),
+      ]);
+      const json = await stdRes.json();
+      const settJson = await settRes.json();
+      setSkippedSubjs(settJson.success && settJson.data ? settJson.data.skipped_subjs ?? {} : {});
       if (json.success) {
         setStudent(json.data);
       } else {
@@ -149,14 +155,23 @@ function MornStdResult() {
       const canvas = await h2c(el, {
         scale: 2, useCORS: true, allowTaint: false,
         logging: false, backgroundColor: '#ffffff',
-        windowWidth: window.innerWidth, width: CAPTURE_W,
+        // Use a desktop windowWidth so mobile CSS breakpoints (≤768px, ≤480px) don't apply
+        windowWidth: 1024, width: CAPTURE_W,
       });
       el.style.width = prev.width;
       el.style.overflow = prev.overflow;
-      const a = document.createElement('a');
-      a.download = `result-${student.roll_number}.jpg`;
-      a.href = canvas.toDataURL('image/jpeg', 0.92);
-      a.click();
+      // Use Blob URL — works on Android & iOS; plain a.click() with data URL fails on mobile
+      await new Promise(resolve => canvas.toBlob(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `result-${student.roll_number}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        resolve();
+      }, 'image/jpeg', 0.92));
     } finally {
       setExporting(false);
     }
@@ -310,7 +325,7 @@ function MornStdResult() {
 
             {/* Exam Table — یک ماہی only */}
             {(() => {
-              const set = examSets.yak;
+              const set = examSets.yak.filter(([field]) => !skippedSubjs[field]);
               const { obtained, total, pct } = calcSetStats(set, student);
               const overallGrade = getGrade(pct);
               return (

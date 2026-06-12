@@ -27,7 +27,7 @@ export default function ManagementPage() {
     }, []);
 
     const handleLogout = () => {
-        localStorage.clear();
+        ['token', 'session_id', 'user_email', 'userDetails'].forEach(k => localStorage.removeItem(k));
         router.push('/');
     };
 
@@ -92,6 +92,12 @@ export default function ManagementPage() {
                                     <div className={styles.moduleIcon} style={{ background: 'linear-gradient(135deg, #1c7f62 0%, #14a37f 100%)' }}>📄</div>
                                     <h3 className={styles.moduleTitle}>Active or Inactive Pages</h3>
                                     <p className={styles.moduleDesc}>Enable or disable portal module pages</p>
+                                </div>
+
+                                <div className={styles.moduleCard} onClick={() => router.push('/AdminPanel?section=subjects')}>
+                                    <div className={styles.moduleIcon} style={{ background: 'linear-gradient(135deg, #1c7f62 0%, #14a37f 100%)' }}>📚</div>
+                                    <h3 className={styles.moduleTitle}>Subjects Setting</h3>
+                                    <p className={styles.moduleDesc}>Add Numbers, change subject name, Skipped Subjects</p>
                                 </div>
 
                             </div>

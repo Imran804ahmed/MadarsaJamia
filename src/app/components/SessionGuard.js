@@ -35,7 +35,7 @@ export default function SessionGuard({ children, userRoll }) {
                 alert(message);
             }
 
-            localStorage.clear();
+            ['token', 'session_id', 'user_email', 'userDetails'].forEach(k => localStorage.removeItem(k));
             router.push("/");
         },
         [clearInactivityTimer, router]

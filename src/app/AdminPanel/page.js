@@ -1,7 +1,7 @@
 'use client';
 import styles from './AdminPanel.module.css';
-import { useRouter } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
 import SessionGuard from "../components/SessionGuard";
 import { ShowAdminPageTo } from '../utils/constants';
 
@@ -19,6 +19,36 @@ const EyeOffIcon = () => (
         <line x1="1" y1="1" x2="23" y2="23" />
     </svg>
 );
+
+// ── Subject Settings Constants ──────────────────────────────
+const SUBJ_CLASSES = [
+    { value: 'Oula', label: 'Oula — اولی' }, { value: 'Sania', label: 'Sania — ثانیہ' },
+    { value: 'Salisa', label: 'Salisa — ثالثہ' }, { value: 'Rabia', label: 'Rabia — رابعہ' },
+    { value: 'Khamisa', label: 'Khamisa — خامسہ' }, { value: 'Sadisa', label: 'Sadisa — سادسہ' },
+    { value: 'Sabia', label: 'Sabia — سابعہ' }, { value: 'Dorah', label: 'Dorah — دورہ' },
+];
+const SUBJ_EXAMS = [
+    { value: 'yak', label: 'یک ماہی', maxMarks: 50 },
+    { value: 'sah', label: 'سہ ماہی', maxMarks: 100 },
+    { value: 'shash', label: 'ششماہی', maxMarks: 100 },
+];
+const CLASS_SUBJECTS_ADMIN = {
+    Oula: ['ارشاد الصرف','جمال القرآن','تمرین النحو','اقناع الضمیر','تمرین الصرف','الفقہ المیسر','الطریقۃ العصریہ'],
+    Sania: ['تفسیر القرآن','قدوری اول','فوائد مکیہ / تجوید / املا / خوشخطی','علم الصیغہ','ہدایۃ النحو','تیسیر المنطق','القراءة الراشدہ / معلم الانشاء'],
+    Salisa: ['کافیہ','قدوری ثانی','اصول الشاشی','تفسیر القرآن','نفحۃ العرب','شرح التہذیب','شرح مائۃ عبد الرسول'],
+    Rabia: ['تفسیر القرآن','کنز جلد ثانی','مقامات','قطبی','نور الانوار','شرح جامی','کنز جلد اول'],
+    Khamisa: ['تفسیر القرآن','ہدایہ جلد اول','مختصر المعانی اول','دیوان متنبی','مختصر المعانی ثانی','انتباھات مفیدہ','حسامی'],
+    Sadisa: ['کتاب الآثار','توضیح','ہدایہ جلد ثانی','جلالین جلد اول','جلالین جلد ثانی','شرح العقائد و فہم فلکیات','دیوان حماسہ'],
+    Sabia: ['تفسیر بیضاوی','ہدایہ جلد سوم','مشکوۃ جلد دوم','التبیان / آئینہ قادیانیت','نخبۃ الفکر / تیسیر مصطلح الحدیث','مشکوۃ جلد اول','ہدایہ جلد چہارم'],
+    Dorah: ['بخاری اول','بخاری ثانی','ترمذی اول','ترمذی ثانی','مسلم','سنن نسائی و ابن ماجہ','سنن ابو داؤد','طحاوی شریف'],
+};
+const getAdminSubjects = (cls, exam) => {
+    const names = CLASS_SUBJECTS_ADMIN[cls] || [];
+    const isDorah = cls === 'Dorah';
+    const starts = { yak: 1, sah: isDorah ? 9 : 8, shash: isDorah ? 17 : 15 };
+    const defaultMax = exam === 'yak' ? 50 : 100;
+    return { subjects: names.map((n, i) => ({ field: `subj${starts[exam] + i}`, name: n })), defaultMax };
+};
 
 const EMPTY_FORM = {
     user_name: '',
@@ -38,6 +68,14 @@ const EMPTY_EDIT = {
 };
 
 export default function AdminPanelPage() {
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <AdminPanelInner />
+        </Suspense>
+    );
+}
+
+function AdminPanelInner() {
     const router = useRouter();
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -61,6 +99,15 @@ export default function AdminPanelPage() {
     const [userInitial, setUserInitial] = useState('A');
     const [userRoll, setUserRoll] = useState('admin');
 
+    // ── Subject Settings State ──────────────────────────────
+    const searchParams = useSearchParams();
+    const [activeSection, setActiveSection] = useState(() => searchParams.get('section') === 'subjects' ? 'subjects' : 'users');
+    const [subjClass, setSubjClass] = useState('Oula');
+    const [subjExam, setSubjExam] = useState('yak');
+    const [subjSettings, setSubjSettings] = useState({ skipped_subjs: {}, subject_names: {}, subject_max_marks: {} });
+    const [subjLoading, setSubjLoading] = useState(false);
+    const [subjSaveStatus, setSubjSaveStatus] = useState(null);
+
     useEffect(() => {
         const localData = localStorage.getItem('userDetails');
         if (localData) {
@@ -76,6 +123,8 @@ export default function AdminPanelPage() {
         }
         fetchUsers();
     }, []);
+
+    useEffect(() => { loadSubjSettings(subjClass, subjExam); }, [subjClass, subjExam]);
 
     const fetchUsers = async () => {
         setLoading(true);
@@ -234,8 +283,44 @@ export default function AdminPanelPage() {
         }
     };
 
+    const loadSubjSettings = async (cls, exam) => {
+        setSubjLoading(true);
+        try {
+            const res = await fetch(`/portal/api/morn_class_settings?std_class=${cls}&exam_type=${exam}`);
+            const json = await res.json();
+            setSubjSettings(json.success && json.data ? json.data : { skipped_subjs: {}, subject_names: {}, subject_max_marks: {} });
+        } catch { setSubjSettings({ skipped_subjs: {}, subject_names: {}, subject_max_marks: {} }); }
+        finally { setSubjLoading(false); }
+    };
+
+    const saveSubjSettings = async () => {
+        setSubjSaveStatus('saving');
+        try {
+            const res = await fetch('/portal/api/morn_class_settings', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ std_class: subjClass, exam_type: subjExam, ...subjSettings }),
+            });
+            const json = await res.json();
+            setSubjSaveStatus(json.success ? 'saved' : 'error');
+        } catch { setSubjSaveStatus('error'); }
+        finally { setTimeout(() => setSubjSaveStatus(null), 2500); }
+    };
+
+    const toggleSubjSkip = (field) => {
+        setSubjSettings(prev => {
+            const next = { ...prev.skipped_subjs, [field]: !prev.skipped_subjs[field] };
+            if (!next[field]) delete next[field];
+            return { ...prev, skipped_subjs: next };
+        });
+    };
+
+    const updateSubjName = (field, val) => setSubjSettings(prev => ({ ...prev, subject_names: { ...prev.subject_names, [field]: val } }));
+    const updateSubjMax = (field, val) => setSubjSettings(prev => ({ ...prev, subject_max_marks: { ...prev.subject_max_marks, [field]: val } }));
+
+
     const handleLogout = () => {
-        localStorage.clear();
+        ['token', 'session_id', 'user_email', 'userDetails'].forEach(k => localStorage.removeItem(k));
         router.push('/');
     };
 
@@ -256,9 +341,13 @@ export default function AdminPanelPage() {
                             <span className={styles.navIcon}>⚙️</span>
                             <span className={styles.navText}>Management</span>
                         </a>
-                        <a href="#" className={`${styles.navItem} ${styles.active}`}>
+                        <a href="#" className={`${styles.navItem} ${activeSection === 'users' ? styles.active : ''}`} onClick={(e) => { e.preventDefault(); setActiveSection('users'); }}>
                             <span className={styles.navIcon}>🛡️</span>
                             <span className={styles.navText}>Admin Panel</span>
+                        </a>
+                        <a href="#" className={`${styles.navItem} ${activeSection === 'subjects' ? styles.active : ''}`} onClick={(e) => { e.preventDefault(); setActiveSection('subjects'); }}>
+                            <span className={styles.navIcon}>📖</span>
+                            <span className={styles.navText}>Subject Settings</span>
                         </a>
                     </nav>
                     <div className={styles.sidebarFooter}>
@@ -290,6 +379,152 @@ export default function AdminPanelPage() {
                         {error && <div className={styles.alertError}>{error}</div>}
                         {success && <div className={styles.alertSuccess}>{success}</div>}
 
+                        {/* ── Subject Settings Panel ─────────────────────── */}
+                        {activeSection === 'subjects' && (() => {
+                            const { subjects, defaultMax } = getAdminSubjects(subjClass, subjExam);
+                            const allSkipped = subjects.every(({ field }) => subjSettings.skipped_subjs?.[field]);
+                            return (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                                    <div className={styles.sectionHeader}>
+                                        <h2 className={styles.sectionTitle}>Subject Settings</h2>
+                                    </div>
+
+                                    {/* Filter Box */}
+                                    <div className={styles.formCard}>
+                                        <div className={styles.subjFilterRow}>
+                                            <div className={styles.subjFilterGroup}>
+                                                <label className={styles.label}>Class</label>
+                                                <div className={styles.subjNavRow}>
+                                                    <button
+                                                        className={styles.subjNavBtn}
+                                                        disabled={SUBJ_CLASSES.findIndex(c => c.value === subjClass) === 0}
+                                                        onClick={() => {
+                                                            const idx = SUBJ_CLASSES.findIndex(c => c.value === subjClass);
+                                                            if (idx > 0) setSubjClass(SUBJ_CLASSES[idx - 1].value);
+                                                        }}
+                                                    >&#8592;</button>
+                                                    <select className={styles.select} value={subjClass} onChange={e => setSubjClass(e.target.value)}>
+                                                        {SUBJ_CLASSES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+                                                    </select>
+                                                    <button
+                                                        className={styles.subjNavBtn}
+                                                        disabled={SUBJ_CLASSES.findIndex(c => c.value === subjClass) === SUBJ_CLASSES.length - 1}
+                                                        onClick={() => {
+                                                            const idx = SUBJ_CLASSES.findIndex(c => c.value === subjClass);
+                                                            if (idx < SUBJ_CLASSES.length - 1) setSubjClass(SUBJ_CLASSES[idx + 1].value);
+                                                        }}
+                                                    >&#8594;</button>
+                                                </div>
+                                            </div>
+                                            <div className={styles.subjFilterGroup}>
+                                                <label className={styles.label}>Exam Type</label>
+                                                <div className={styles.subjNavRow}>
+                                                    <button
+                                                        className={styles.subjNavBtn}
+                                                        disabled={SUBJ_EXAMS.findIndex(e => e.value === subjExam) === 0}
+                                                        onClick={() => {
+                                                            const idx = SUBJ_EXAMS.findIndex(e => e.value === subjExam);
+                                                            if (idx > 0) setSubjExam(SUBJ_EXAMS[idx - 1].value);
+                                                        }}
+                                                    >&#8592;</button>
+                                                    <select className={styles.select} value={subjExam} onChange={e => setSubjExam(e.target.value)}>
+                                                        {SUBJ_EXAMS.map(e => <option key={e.value} value={e.value}>{e.label}</option>)}
+                                                    </select>
+                                                    <button
+                                                        className={styles.subjNavBtn}
+                                                        disabled={SUBJ_EXAMS.findIndex(e => e.value === subjExam) === SUBJ_EXAMS.length - 1}
+                                                        onClick={() => {
+                                                            const idx = SUBJ_EXAMS.findIndex(e => e.value === subjExam);
+                                                            if (idx < SUBJ_EXAMS.length - 1) setSubjExam(SUBJ_EXAMS[idx + 1].value);
+                                                        }}
+                                                    >&#8594;</button>
+                                                </div>
+                                            </div>
+                                            <button
+                                                className={styles.subjSkipAllBtn}
+                                                onClick={() => {
+                                                    const next = allSkipped ? {} : Object.fromEntries(subjects.map(({ field }) => [field, true]));
+                                                    setSubjSettings(prev => ({ ...prev, skipped_subjs: next }));
+                                                }}
+                                            >
+                                                {allSkipped ? 'Include All' : 'Skip All'}
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Subject Cards */}
+                                    {subjLoading ? (
+                                        <p className={styles.loadingText}>Loading subjects...</p>
+                                    ) : (
+                                        <div className={styles.subjCardsGrid}>
+                                            {subjects.map(({ field, name }, idx) => {
+                                                const isSkipped = !!subjSettings.skipped_subjs?.[field];
+                                                const customName = subjSettings.subject_names?.[field] ?? '';
+                                                const customMax = subjSettings.subject_max_marks?.[field] ?? '';
+                                                return (
+                                                    <div key={field} className={`${styles.subjCard} ${isSkipped ? styles.skippedCard : ''}`}>
+                                                        <div className={styles.subjCardTop}>
+                                                            <div className={`${styles.subjCardNum} ${isSkipped ? styles.skippedNum : ''}`}>
+                                                                {idx + 1}
+                                                            </div>
+                                                            <input
+                                                                type="text"
+                                                                lang="ur"
+                                                                dir="rtl"
+                                                                value={customName || name}
+                                                                onChange={e => updateSubjName(field, e.target.value)}
+                                                                className={`${styles.subjCardNameInput} ${customName ? styles.customName : ''}`}
+                                                                disabled={isSkipped}
+                                                            />
+                                                        </div>
+                                                        <div className={styles.subjCardBottom}>
+                                                            <div className={styles.subjMaxRow}>
+                                                                <span className={styles.subjMaxLabel}>Max</span>
+                                                                <input
+                                                                    type="number"
+                                                                    min="1"
+                                                                    value={customMax}
+                                                                    placeholder={String(defaultMax)}
+                                                                    onChange={e => updateSubjMax(field, e.target.value)}
+                                                                    className={styles.subjMaxInput}
+                                                                    disabled={isSkipped}
+                                                                />
+                                                            </div>
+                                                            <button
+                                                                className={`${styles.subjToggleBtn} ${isSkipped ? styles.skipped : styles.included}`}
+                                                                onClick={() => toggleSubjSkip(field)}
+                                                            >
+                                                                {isSkipped ? '✕ Skipped' : '✓ Include'}
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+
+                                    {/* Save Bar */}
+                                    <div className={styles.subjSaveBar}>
+                                        <button
+                                            className={styles.subjResetBtn}
+                                            onClick={() => setSubjSettings({ skipped_subjs: {}, subject_names: {}, subject_max_marks: {} })}
+                                        >
+                                            Reset
+                                        </button>
+                                        <button
+                                            className={`${styles.subjSaveBtn} ${subjSaveStatus === 'saved' ? styles.saved : subjSaveStatus === 'error' ? styles.error : ''}`}
+                                            onClick={saveSubjSettings}
+                                            disabled={subjSaveStatus === 'saving'}
+                                        >
+                                            {subjSaveStatus === 'saving' ? 'Saving...' : subjSaveStatus === 'saved' ? '✓ Saved' : subjSaveStatus === 'error' ? '✗ Error' : 'Save Settings'}
+                                        </button>
+                                    </div>
+                                </div>
+                            );
+                        })()}
+
+                        {/* ── Users Panel ────────────────────────────────── */}
+                        {activeSection === 'users' && <div>
                         <div className={styles.sectionHeader}>
                             <h2 className={styles.sectionTitle}>System Users</h2>
                             <button
@@ -444,6 +679,8 @@ export default function AdminPanelPage() {
                                 </div>
                             )}
                         </div>
+                        </div>}
+
                     </div>
                 </div>
             </main>

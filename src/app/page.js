@@ -14,8 +14,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    localStorage.clear();
-    console.log('localStorage in login page');
+    ['token', 'session_id', 'user_email', 'userDetails'].forEach(k => localStorage.removeItem(k));
   }, []);
 
   const validateFields = () => {

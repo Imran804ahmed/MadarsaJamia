@@ -128,6 +128,7 @@ export default function Finances() {
             { value: "Jamia Ali / مدرسہ اخراجات", label: "Jamia Ali / مدرسہ اخراجات" },
             { value: "Salaries / تنخواہیں", label: "Salaries / تنخواہیں" },
             { value: "Sadqa Bakra /بکرا صدقہ", label: "Sadqa Bakra /بکرا صدقہ" },
+            { value: "Jamia Branch (Al Ghaffar) / الغفار", label: "Jamia Branch (Al Ghaffar) / الغفار" },
             { value: "Qurbani khalin / قربانی کی کھالیں", label: "Qurbani khalin / قربانی کی کھالیں" },
             { value: "Takmeel Bukari / تکمیل بخآری شریف", label: "Takmeel Bukari / تکمیل بخآری شریف" },
             { value: "Col Box / چندہ باکس", label: "Col Box / چندہ باکس" },
@@ -664,7 +665,7 @@ export default function Finances() {
         setSelectedPayTerm(e.target.value);
     };
     const handleLogout = () => {
-        localStorage.clear();
+        ['token', 'session_id', 'user_email', 'userDetails'].forEach(k => localStorage.removeItem(k));
         router.push("/");
     };
     const [isOpen, setIsOpen] = useState(false);

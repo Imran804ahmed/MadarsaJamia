@@ -140,6 +140,7 @@ function ViewProfile() {
   const [studentMarks, setStudentMarks] = useState({});
   const [reportMode, setReportMode] = useState('color');
   const [tablesPerRow, setTablesPerRow] = useState(3);
+  const [skippedByExam, setSkippedByExam] = useState({ yak: {}, sah: {}, shash: {} });
   const router = useRouter();
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
@@ -153,20 +154,35 @@ function ViewProfile() {
 
     setStudent(parsed);
 
-    const fetchMarks = async () => {
+    const fetchAll = async () => {
       try {
-        const response = await fetch(`/portal/api/morn_stds_table?std_class=${parsed.std_class}&roll_number=${parsed.roll_number}`);
-        const json = await response.json();
-        setStudentMarks(json?.data || {});
+        const [marksRes, yakRes, sahRes, shashRes] = await Promise.all([
+          fetch(`/portal/api/morn_stds_table?std_class=${parsed.std_class}&roll_number=${parsed.roll_number}`),
+          fetch(`/portal/api/morn_class_settings?std_class=${parsed.std_class}&exam_type=yak`),
+          fetch(`/portal/api/morn_class_settings?std_class=${parsed.std_class}&exam_type=sah`),
+          fetch(`/portal/api/morn_class_settings?std_class=${parsed.std_class}&exam_type=shash`),
+        ]);
+        const [marksJson, yakJson, sahJson, shashJson] = await Promise.all([
+          marksRes.json(), yakRes.json(), sahRes.json(), shashRes.json(),
+        ]);
+        setStudentMarks(marksJson?.data || {});
+        setSkippedByExam({
+          yak: yakJson.success && yakJson.data ? yakJson.data.skipped_subjs ?? {} : {},
+          sah: sahJson.success && sahJson.data ? sahJson.data.skipped_subjs ?? {} : {},
+          shash: shashJson.success && shashJson.data ? shashJson.data.skipped_subjs ?? {} : {},
+        });
       } catch (error) {
-        console.error('Failed to load student marks:', error);
+        console.error('Failed to load student data:', error);
       }
     };
 
-    fetchMarks();
+    fetchAll();
   }, [id]);
 
-  const { yakMahiSet, sahMahiSet, shashMahiSet } = useMemo(() => buildSubjectSets(student?.std_class), [student?.std_class]);
+  const { yakMahiSet: yakRaw, sahMahiSet: sahRaw, shashMahiSet: shashRaw } = useMemo(() => buildSubjectSets(student?.std_class), [student?.std_class]);
+  const yakMahiSet = yakRaw.filter(([f]) => !skippedByExam.yak[f]);
+  const sahMahiSet = sahRaw.filter(([f]) => !skippedByExam.sah[f]);
+  const shashMahiSet = shashRaw.filter(([f]) => !skippedByExam.shash[f]);
 
   const handleBack = () => {
     router.back();

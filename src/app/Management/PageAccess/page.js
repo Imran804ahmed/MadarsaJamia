@@ -74,7 +74,7 @@ export default function PageAccessPage() {
     };
 
     const handleLogout = () => {
-        localStorage.clear();
+        ['token', 'session_id', 'user_email', 'userDetails'].forEach(k => localStorage.removeItem(k));
         router.push('/');
     };
 

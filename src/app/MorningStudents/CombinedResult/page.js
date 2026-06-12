@@ -97,7 +97,6 @@ function CombinedResult() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const colPickerRef = useRef(null);
-  const subjSettingsRef = useRef(null);
 
   const [selectedClass, setSelectedClass] = useState(searchParams.get('class') || 'Oula');
   const [selectedExam, setSelectedExam] = useState('yak');
@@ -114,8 +113,6 @@ function CombinedResult() {
   const [subjectNames, setSubjectNames] = useState({});
   const [skippedSubjs, setSkippedSubjs] = useState({});
   const [colPickerOpen, setColPickerOpen] = useState(false);
-  const [subjSettingsOpen, setSubjSettingsOpen] = useState(false);
-  const [nameSaveStatus, setNameSaveStatus] = useState(null);
   const [exporting, setExporting] = useState(null); // null | 'pdf' | 'jpg'
 
   const exportRef = useRef(null);
@@ -239,20 +236,41 @@ function CombinedResult() {
   useEffect(() => {
     const handler = (e) => {
       if (colPickerRef.current && !colPickerRef.current.contains(e.target)) setColPickerOpen(false);
-      if (subjSettingsRef.current && !subjSettingsRef.current.contains(e.target)) setSubjSettingsOpen(false);
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
   useEffect(() => {
-    setEdits({}); setRowStatus({}); setVisibleSubjs({}); setSubjectMaxMarks({}); setSkippedSubjs({}); setNameSaveStatus(null);
-    try { const s = localStorage.getItem(`jamia_subjectNames_${selectedClass}_${selectedExam}`); setSubjectNames(s ? JSON.parse(s) : {}); } catch { setSubjectNames({}); }
+    setEdits({}); setRowStatus({}); setVisibleSubjs({}); setSkippedSubjs({}); setSubjectNames({}); setSubjectMaxMarks({});
+    const load = async () => {
+      try {
+        const res = await fetch(`/portal/api/morn_class_settings?std_class=${selectedClass}&exam_type=${selectedExam}`);
+        const json = await res.json();
+        if (json.success && json.data) {
+          setSkippedSubjs(json.data.skipped_subjs ?? {});
+          setSubjectNames(json.data.subject_names ?? {});
+          setSubjectMaxMarks(json.data.subject_max_marks ?? {});
+        }
+      } catch {}
+    };
+    load();
   }, [selectedClass]);
 
   useEffect(() => {
-    setVisibleSubjs({}); setSubjectMaxMarks({}); setSkippedSubjs({}); setNameSaveStatus(null);
-    try { const s = localStorage.getItem(`jamia_subjectNames_${selectedClass}_${selectedExam}`); setSubjectNames(s ? JSON.parse(s) : {}); } catch { setSubjectNames({}); }
+    setVisibleSubjs({}); setSkippedSubjs({}); setSubjectNames({}); setSubjectMaxMarks({});
+    const load = async () => {
+      try {
+        const res = await fetch(`/portal/api/morn_class_settings?std_class=${selectedClass}&exam_type=${selectedExam}`);
+        const json = await res.json();
+        if (json.success && json.data) {
+          setSkippedSubjs(json.data.skipped_subjs ?? {});
+          setSubjectNames(json.data.subject_names ?? {});
+          setSubjectMaxMarks(json.data.subject_max_marks ?? {});
+        }
+      } catch {}
+    };
+    load();
   }, [selectedExam]);
 
   useEffect(() => {
@@ -277,15 +295,7 @@ function CombinedResult() {
     const v = subjectMaxMarks[field];
     return (v != null && v !== '' && !isNaN(Number(v))) ? Number(v) : maxMarks;
   };
-  const toggleSkipSubj = (field) => setSkippedSubjs(prev => ({ ...prev, [field]: !prev[field] }));
   const getSubjName = (field, urduName) => subjectNames[field] || urduName;
-  const saveSubjectNames = () => {
-    try {
-      localStorage.setItem(`jamia_subjectNames_${selectedClass}_${selectedExam}`, JSON.stringify(subjectNames));
-      setNameSaveStatus('saved');
-      setTimeout(() => setNameSaveStatus(null), 2000);
-    } catch { setNameSaveStatus('error'); }
-  };
   const activeSubjects = subjects.filter(({ field }) => !skippedSubjs[field]);
   const totalMax = activeSubjects.reduce((sum, { field }) => sum + getSubjMax(field), 0);
 
@@ -516,107 +526,6 @@ function CombinedResult() {
                         <span lang="ur" dir="rtl" className={styles.colPickerUrdu}>{getSubjName(field, urduName)}</span>
                       </label>
                     ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Subject settings picker */}
-              <div className={styles.colPickerWrapper} ref={subjSettingsRef}>
-                <button
-                  className={`${styles.colPickerBtn} ${subjSettingsOpen ? styles.colPickerBtnActive : ''}`}
-                  onClick={() => setSubjSettingsOpen((o) => !o)}
-                  title="Subject max marks & skip"
-                >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                    <line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" />
-                    <line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" />
-                  </svg>
-                  Subjects
-                </button>
-
-                {subjSettingsOpen && (
-                  <div className={styles.colPickerDropdown}>
-                    <div className={styles.colPickerTitle}>Subject Settings</div>
-                    <div className={styles.colPickerSection}>
-                      Marks &amp; Skip
-                      <button className={styles.colPickerToggleAll} onClick={() => {
-                        const allSkipped = subjects.every(({ field }) => skippedSubjs[field]);
-                        if (allSkipped) {
-                          setSkippedSubjs({});
-                        } else {
-                          const all = {};
-                          subjects.forEach(({ field }) => { all[field] = true; });
-                          setSkippedSubjs(all);
-                        }
-                      }}>
-                        {subjects.every(({ field }) => skippedSubjs[field]) ? 'Include All' : 'Skip All'}
-                      </button>
-                    </div>
-                    {subjects.map(({ field, urduName }) => {
-                      const isSkipped = !!skippedSubjs[field];
-                      const customName = subjectNames[field];
-                      return (
-                        <div key={field} style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '6px 10px', borderBottom: '1px solid #f1f5f9', opacity: isSkipped ? 0.55 : 1 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <input
-                              type="text"
-                              lang="ur"
-                              dir="rtl"
-                              value={customName ?? urduName}
-                              onChange={(e) => setSubjectNames(prev => ({ ...prev, [field]: e.target.value }))}
-                              className={styles.colPickerUrdu}
-                              style={{ flex: 1, border: `1px solid ${customName ? '#a5b4fc' : '#e2e8f0'}`, borderRadius: '3px', padding: '2px 5px', background: customName ? '#eef2ff' : '#fff', fontSize: 'inherit' }}
-                              onClick={(e) => e.stopPropagation()}
-                            />
-                            {customName && (
-                              <button
-                                onClick={() => setSubjectNames(prev => { const n = { ...prev }; delete n[field]; return n; })}
-                                title="Reset to original"
-                                style={{ fontSize: '0.6rem', padding: '1px 4px', border: '1px solid #cbd5e1', borderRadius: '3px', cursor: 'pointer', background: '#f8fafc', color: '#64748b', flexShrink: 0 }}
-                              >↺</button>
-                            )}
-                          </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <input
-                              type="number"
-                              min="1"
-                              value={subjectMaxMarks[field] ?? ''}
-                              placeholder={String(maxMarks)}
-                              disabled={isSkipped}
-                              onChange={(e) => setSubjectMaxMarks(prev => ({ ...prev, [field]: e.target.value }))}
-                              style={{ width: '48px', fontSize: '0.7rem', textAlign: 'center', border: '1px solid #cbd5e1', borderRadius: '3px', padding: '2px 3px', background: isSkipped ? '#f1f5f9' : '#fff' }}
-                              onClick={(e) => e.stopPropagation()}
-                            />
-                            <button
-                              onClick={() => toggleSkipSubj(field)}
-                              style={{ fontSize: '0.65rem', padding: '2px 6px', border: '1px solid', borderRadius: '3px', cursor: 'pointer', whiteSpace: 'nowrap', background: isSkipped ? '#fee2e2' : '#f0fdf4', color: isSkipped ? '#b91c1c' : '#15803d', borderColor: isSkipped ? '#fca5a5' : '#86efac' }}
-                            >
-                              {isSkipped ? 'Skipped' : 'Include'}
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                    <div className={styles.colPickerDivider} />
-                    <div style={{ padding: '6px 10px', display: 'flex', gap: '6px', alignItems: 'center' }}>
-                      <button
-                        onClick={saveSubjectNames}
-                        style={{ flex: 1, fontSize: '0.7rem', padding: '4px 8px', border: '1px solid', borderRadius: '4px', cursor: 'pointer', fontWeight: 600, background: nameSaveStatus === 'saved' ? '#f0fdf4' : '#eff6ff', color: nameSaveStatus === 'saved' ? '#15803d' : '#1d4ed8', borderColor: nameSaveStatus === 'saved' ? '#86efac' : '#93c5fd' }}
-                      >
-                        {nameSaveStatus === 'saved' ? '✓ Saved' : nameSaveStatus === 'error' ? '✗ Error' : '💾 Save Names'}
-                      </button>
-                      <button
-                        className={styles.colPickerToggleAll}
-                        onClick={() => {
-                          setSubjectMaxMarks({}); setSkippedSubjs({});
-                          setSubjectNames({});
-                          try { localStorage.removeItem(`jamia_subjectNames_${selectedClass}_${selectedExam}`); } catch {}
-                          setNameSaveStatus(null);
-                        }}
-                      >
-                        Reset
-                      </button>
-                    </div>
                   </div>
                 )}
               </div>
