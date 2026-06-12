@@ -21,10 +21,12 @@ export async function POST(request) {
 
     const [rows] = await db.execute(
       `
-  SELECT session_id, user_email, created_at, session_status, user_roll
-  FROM sessions
-  WHERE user_email = ?
-  ORDER BY created_at DESC
+  SELECT s.session_id, s.user_email, s.created_at, s.session_status, s.user_roll,
+         l.is_active
+  FROM sessions s
+  JOIN login l ON l.email_id = s.user_email
+  WHERE s.user_email = ?
+  ORDER BY s.created_at DESC
   LIMIT 1
   `,
       [user_email]
@@ -38,6 +40,18 @@ export async function POST(request) {
           message: "Invalid session or user mismatch",
         },
         { status: 401 }
+      );
+    }
+
+    // Kick out deactivated users immediately
+    if (rows[0].is_active === 0) {
+      return NextResponse.json(
+        {
+          correct_user: false,
+          timeout: false,
+          message: "Account deactivated",
+        },
+        { status: 403 }
       );
     }
 

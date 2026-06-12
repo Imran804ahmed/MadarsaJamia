@@ -57,3 +57,48 @@
 .button:hover {
   background-color: #4333d4;
 }
+
+.error {
+  background: #fff0f0;
+  border: 1px solid #ffcdd2;
+  color: #c0392b;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  margin-bottom: 4px;
+  text-align: left;
+}
+
+.inactiveBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #fff3e0;
+  border: 1px solid #ffcc80;
+  border-left: 4px solid #e65100;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 8px;
+  text-align: left;
+}
+
+.inactiveIcon {
+  font-size: 1.4rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.inactiveTitle {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #e65100;
+  margin: 0 0 3px 0;
+}
+
+.inactiveMsg {
+  font-size: 0.82rem;
+  color: #bf360c;
+  margin: 0;
+  line-height: 1.4;
+}

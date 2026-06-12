@@ -1,0 +1,535 @@
+'use client';
+import styles from './AdminPanel.module.css';
+import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import SessionGuard from "../components/SessionGuard";
+import { ShowAdminPageTo } from '../utils/constants';
+
+const EyeIcon = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+        <circle cx="12" cy="12" r="3" />
+    </svg>
+);
+
+const EyeOffIcon = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+        <line x1="1" y1="1" x2="23" y2="23" />
+    </svg>
+);
+
+const EMPTY_FORM = {
+    user_name: '',
+    email_id: '',
+    password: '',
+    user_roll: 'editorMorn',
+    session_status: '0',
+};
+
+const EMPTY_EDIT = {
+    id: null,
+    user_name: '',
+    email_id: '',
+    password: '',
+    user_roll: '',
+    session_status: '0',
+};
+
+export default function AdminPanelPage() {
+    const router = useRouter();
+    const [users, setUsers] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [formData, setFormData] = useState(EMPTY_FORM);
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
+    const [showForm, setShowForm] = useState(false);
+    const [showAddPassword, setShowAddPassword] = useState(false);
+    const [showEditPassword, setShowEditPassword] = useState(false);
+
+    // Edit modal state
+    const [editData, setEditData] = useState(EMPTY_EDIT);
+    const [editSubmitting, setEditSubmitting] = useState(false);
+    const [editError, setEditError] = useState('');
+    const [showEditModal, setShowEditModal] = useState(false);
+
+    const [currentUserEmail, setCurrentUserEmail] = useState('');
+    const [sidebarOpen, setSidebarOpen] = useState(true);
+    const [userName, setUserName] = useState('User');
+    const [userInitial, setUserInitial] = useState('A');
+    const [userRoll, setUserRoll] = useState('admin');
+
+    useEffect(() => {
+        const localData = localStorage.getItem('userDetails');
+        if (localData) {
+            try {
+                const parsed = JSON.parse(localData);
+                if (parsed.email_id) setCurrentUserEmail(parsed.email_id);
+                if (parsed.user_name) {
+                    setUserName(parsed.user_name);
+                    setUserInitial(parsed.user_name.charAt(0).toUpperCase());
+                }
+                if (parsed.user_roll) setUserRoll(parsed.user_roll);
+            } catch { }
+        }
+        fetchUsers();
+    }, []);
+
+    const fetchUsers = async () => {
+        setLoading(true);
+        try {
+            const res = await fetch('/portal/api/admin/users');
+            const data = await res.json();
+            if (data.success) setUsers(data.data);
+        } catch {
+            setError('Failed to load users.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleChange = (e) => {
+        setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setError('');
+        setSuccess('');
+        setSubmitting(true);
+        try {
+            const res = await fetch('/portal/api/admin/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...formData, session_status: Number(formData.session_status) }),
+            });
+            const data = await res.json();
+            if (data.success) {
+                setSuccess('User added successfully.');
+                setFormData(EMPTY_FORM);
+                setShowForm(false);
+                fetchUsers();
+            } else {
+                setError(data.error || 'Failed to add user.');
+            }
+        } catch {
+            setError('Network error. Please try again.');
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const openEdit = (u) => {
+        setEditData({
+            id: u.id,
+            user_name: u.user_name,
+            email_id: u.email_id,
+            password: u.password || '',
+            user_roll: u.user_roll,
+            session_status: String(u.session_status),
+        });
+        setEditError('');
+        setShowEditModal(true);
+    };
+
+    const handleEditChange = (e) => {
+        setEditData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    };
+
+    const handleEditSubmit = async (e) => {
+        e.preventDefault();
+        setEditError('');
+        setEditSubmitting(true);
+        try {
+            const payload = {
+                id: editData.id,
+                email_id: editData.email_id,
+                user_roll: editData.user_roll,
+                session_status: Number(editData.session_status),
+            };
+            if (editData.password.trim()) payload.password = editData.password.trim();
+            // if password was cleared entirely, keep existing (don't send blank)
+
+            const res = await fetch('/portal/api/admin/users', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            if (data.success) {
+                setSuccess('User updated successfully.');
+                setShowEditModal(false);
+                setEditData(EMPTY_EDIT);
+                fetchUsers();
+            } else {
+                setEditError(data.error || 'Failed to update user.');
+            }
+        } catch {
+            setEditError('Network error. Please try again.');
+        } finally {
+            setEditSubmitting(false);
+        }
+    };
+
+    const closeEditModal = () => {
+        setShowEditModal(false);
+        setEditData(EMPTY_EDIT);
+        setEditError('');
+        setShowEditPassword(false);
+    };
+
+    const handleToggleActive = async (id, email, currentActive) => {
+        if (email === currentUserEmail) {
+            alert('You cannot deactivate your own account.');
+            return;
+        }
+        const newActive = currentActive === 1 ? 0 : 1;
+        const action = newActive === 1 ? 'activate' : 'deactivate';
+        if (!confirm(`Are you sure you want to ${action} this user?`)) return;
+        setError('');
+        setSuccess('');
+        try {
+            const res = await fetch('/portal/api/admin/users', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, is_active: newActive }),
+            });
+            const data = await res.json();
+            if (data.success) {
+                setSuccess(`User ${action}d successfully.`);
+                fetchUsers();
+            } else {
+                setError(data.error || `Failed to ${action} user.`);
+            }
+        } catch {
+            setError('Network error. Please try again.');
+        }
+    };
+
+    const handleDelete = async (id, email) => {
+        if (email === currentUserEmail) {
+            alert('You cannot delete your own account.');
+            return;
+        }
+        if (!confirm('Are you sure you want to delete this user?')) return;
+        setError('');
+        setSuccess('');
+        try {
+            const res = await fetch('/portal/api/admin/users', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id }),
+            });
+            const data = await res.json();
+            if (data.success) {
+                setSuccess('User deleted successfully.');
+                fetchUsers();
+            } else {
+                setError(data.error || 'Failed to delete user.');
+            }
+        } catch {
+            setError('Network error. Please try again.');
+        }
+    };
+
+    const handleLogout = () => {
+        localStorage.clear();
+        router.push('/');
+    };
+
+    return (
+        <SessionGuard userRoll={ShowAdminPageTo}>
+            <main className={styles.container}>
+                <aside className={`${styles.sidebar} ${sidebarOpen ? styles.open : ''}`}>
+                    <div className={styles.sidebarHeader}>
+                        <div className={styles.brandLogo}>📚</div>
+                        <h2 className={styles.brandName}>Jamia Ali<br />Madarsa</h2>
+                    </div>
+                    <nav className={styles.sidebarNav}>
+                        <a href="#" className={styles.navItem} onClick={(e) => { e.preventDefault(); router.push('/dashboard'); }}>
+                            <span className={styles.navIcon}>📊</span>
+                            <span className={styles.navText}>Dashboard</span>
+                        </a>
+                        <a href="#" className={styles.navItem} onClick={(e) => { e.preventDefault(); router.push('/Management'); }}>
+                            <span className={styles.navIcon}>⚙️</span>
+                            <span className={styles.navText}>Management</span>
+                        </a>
+                        <a href="#" className={`${styles.navItem} ${styles.active}`}>
+                            <span className={styles.navIcon}>🛡️</span>
+                            <span className={styles.navText}>Admin Panel</span>
+                        </a>
+                    </nav>
+                    <div className={styles.sidebarFooter}>
+                        <a href="#" onClick={(e) => { e.preventDefault(); handleLogout(); }} className={styles.logoutBtn}>
+                            <span className={styles.navIcon}>🚪</span>
+                            <span className={styles.navText}>Logout</span>
+                        </a>
+                    </div>
+                </aside>
+
+                <div className={styles.mainContent}>
+                    <header className={styles.header}>
+                        <div className={styles.headerLeft}>
+                            <button className={styles.menuToggle} onClick={() => setSidebarOpen(!sidebarOpen)}>☰</button>
+                            <div>
+                                <h1 className={styles.pageTitle}>Admin Panel</h1>
+                                <p className={styles.pageSubtitle}>Manage system users</p>
+                            </div>
+                        </div>
+                        <div className={styles.headerRight}>
+                            <div className={styles.profileBlock}>
+                                <div className={styles.profileAvatar}>{userInitial}</div>
+                                <span className={styles.profileRole}>{userRoll}</span>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div className={styles.content}>
+                        {error && <div className={styles.alertError}>{error}</div>}
+                        {success && <div className={styles.alertSuccess}>{success}</div>}
+
+                        <div className={styles.sectionHeader}>
+                            <h2 className={styles.sectionTitle}>System Users</h2>
+                            <button
+                                className={styles.addBtn}
+                                onClick={() => { setShowForm(!showForm); setError(''); setSuccess(''); }}
+                            >
+                                {showForm ? '✕ Cancel' : '+ Add New User'}
+                            </button>
+                        </div>
+
+                        {showForm && (
+                            <div className={styles.formCard}>
+                                <h3 className={styles.formTitle}>Add New User</h3>
+                                <form onSubmit={handleSubmit} className={styles.form}>
+                                    <div className={styles.formGrid}>
+                                        <div className={styles.formGroup}>
+                                            <label className={styles.label}>Full Name</label>
+                                            <input type="text" name="user_name" value={formData.user_name} onChange={handleChange} placeholder="e.g. Imran Ahmed" className={styles.input} required />
+                                        </div>
+                                        <div className={styles.formGroup}>
+                                            <label className={styles.label}>Email Address</label>
+                                            <input type="email" name="email_id" value={formData.email_id} onChange={handleChange} placeholder="e.g. user@jamiaali.com" className={styles.input} required />
+                                        </div>
+                                        <div className={styles.formGroup}>
+                                            <label className={styles.label}>Password</label>
+                                            <div className={styles.passwordWrapper}>
+                                                <input
+                                                    type={showAddPassword ? 'text' : 'password'}
+                                                    name="password"
+                                                    value={formData.password}
+                                                    onChange={handleChange}
+                                                    placeholder="e.g. Pass@1234"
+                                                    className={styles.input}
+                                                    required
+                                                />
+                                                <button type="button" className={styles.eyeBtn} onClick={() => setShowAddPassword(p => !p)} tabIndex={-1}>
+                                                    {showAddPassword ? <EyeOffIcon /> : <EyeIcon />}
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div className={styles.formGroup}>
+                                            <label className={styles.label}>Role</label>
+                                            <select name="user_roll" value={formData.user_roll} onChange={handleChange} className={styles.select} required>
+                                                <option value="admin">admin</option>
+                                                <option value="editorMorn">editorMorn</option>
+                                                <option value="editorEven">editorEven</option>
+                                                <option value="editorHifz">editorHifz</option>
+                                                <option value="editorFin">editorFin</option>
+                                                <option value="editorNazra">editorNazra</option>
+                                            </select>
+                                        </div>
+                                        <div className={styles.formGroup}>
+                                            <label className={styles.label}>Session Guard</label>
+                                            <select name="session_status" value={formData.session_status} onChange={handleChange} className={styles.select}>
+                                                <option value="0">OFF (0)</option>
+                                                <option value="1">ON (1)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" className={styles.submitBtn} disabled={submitting}>
+                                        {submitting ? 'Adding...' : 'Add User'}
+                                    </button>
+                                </form>
+                            </div>
+                        )}
+
+                        <div className={styles.tableCard}>
+                            {loading ? (
+                                <p className={styles.loadingText}>Loading users...</p>
+                            ) : (
+                                <div className={styles.tableWrapper}>
+                                    <table className={styles.table}>
+                                        <thead>
+                                            <tr>
+                                                <th className={styles.th}>#</th>
+                                                <th className={styles.th}>Name</th>
+                                                <th className={styles.th}>Email</th>
+                                                <th className={styles.th}>Role</th>
+                                                <th className={styles.th}>Session Guard</th>
+                                                <th className={styles.th}>Status</th>
+                                                <th className={styles.th}>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {users.length === 0 ? (
+                                                <tr>
+                                                    <td colSpan={7} className={styles.emptyRow}>No users found.</td>
+                                                </tr>
+                                            ) : (
+                                                users.map((u) => (
+                                                    <tr key={u.id} className={styles.tr}>
+                                                        <td className={styles.td}>{u.id}</td>
+                                                        <td className={styles.td}>
+                                                            <div className={styles.userCell}>
+                                                                <div className={styles.userAvatar}>{u.user_name.charAt(0).toUpperCase()}</div>
+                                                                {u.user_name}
+                                                            </div>
+                                                        </td>
+                                                        <td className={styles.td}>{u.email_id}</td>
+                                                        <td className={styles.td}>
+                                                            <span className={`${styles.roleBadge} ${styles['role_' + u.user_roll]}`}>
+                                                                {u.user_roll}
+                                                            </span>
+                                                        </td>
+                                                        <td className={styles.td}>
+                                                            <span className={u.session_status === 1 ? styles.badgeOn : styles.badgeOff}>
+                                                                {u.session_status === 1 ? 'ON' : 'OFF'}
+                                                            </span>
+                                                        </td>
+                                                        <td className={styles.td}>
+                                                            <div className={styles.toggleCell}>
+                                                                <label
+                                                                    className={styles.toggleSwitch}
+                                                                    title={u.email_id === currentUserEmail ? "Cannot deactivate your own account" : (u.is_active === 1 ? "Click to deactivate" : "Click to activate")}
+                                                                >
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        checked={u.is_active === 1}
+                                                                        onChange={() => handleToggleActive(u.id, u.email_id, u.is_active)}
+                                                                        disabled={u.email_id === currentUserEmail}
+                                                                    />
+                                                                    <span className={styles.toggleSlider}></span>
+                                                                </label>
+                                                                <span className={u.is_active === 1 ? styles.activeLabel : styles.inactiveLabel}>
+                                                                    {u.is_active === 1 ? 'Active' : 'Inactive'}
+                                                                </span>
+                                                            </div>
+                                                        </td>
+                                                        <td className={styles.td}>
+                                                            <div className={styles.actionBtns}>
+                                                                <button
+                                                                    className={styles.editBtn}
+                                                                    onClick={() => openEdit(u)}
+                                                                >
+                                                                    Edit
+                                                                </button>
+                                                                <button
+                                                                    className={styles.deleteBtn}
+                                                                    onClick={() => handleDelete(u.id, u.email_id)}
+                                                                    disabled={u.email_id === currentUserEmail}
+                                                                    title={u.email_id === currentUserEmail ? "Cannot delete your own account" : "Delete user"}
+                                                                >
+                                                                    Delete
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                ))
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            {/* Edit Modal */}
+            {showEditModal && (
+                <div className={styles.modalOverlay} onClick={closeEditModal}>
+                    <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
+                        <div className={styles.modalHeader}>
+                            <h3 className={styles.modalTitle}>Edit User — {editData.user_name}</h3>
+                            <button className={styles.modalClose} onClick={closeEditModal}>✕</button>
+                        </div>
+
+                        {editError && <div className={styles.alertError}>{editError}</div>}
+
+                        <form onSubmit={handleEditSubmit} className={styles.form}>
+                            <div className={styles.formGrid}>
+                                <div className={styles.formGroup}>
+                                    <label className={styles.label}>Email Address</label>
+                                    <input
+                                        type="email"
+                                        name="email_id"
+                                        value={editData.email_id}
+                                        onChange={handleEditChange}
+                                        className={styles.input}
+                                        required
+                                    />
+                                </div>
+                                <div className={styles.formGroup}>
+                                    <label className={styles.label}>Password</label>
+                                    <div className={styles.passwordWrapper}>
+                                        <input
+                                            type={showEditPassword ? 'text' : 'password'}
+                                            name="password"
+                                            value={editData.password}
+                                            onChange={handleEditChange}
+                                            placeholder="Enter password"
+                                            className={styles.input}
+                                        />
+                                        <button type="button" className={styles.eyeBtn} onClick={() => setShowEditPassword(p => !p)} tabIndex={-1}>
+                                            {showEditPassword ? <EyeOffIcon /> : <EyeIcon />}
+                                        </button>
+                                    </div>
+                                </div>
+                                <div className={styles.formGroup}>
+                                    <label className={styles.label}>Role</label>
+                                    <select
+                                        name="user_roll"
+                                        value={editData.user_roll}
+                                        onChange={handleEditChange}
+                                        className={styles.select}
+                                        required
+                                    >
+                                        <option value="admin">admin</option>
+                                        <option value="editorMorn">editorMorn</option>
+                                        <option value="editorEven">editorEven</option>
+                                        <option value="editorHifz">editorHifz</option>
+                                        <option value="editorFin">editorFin</option>
+                                        <option value="editorNazra">editorNazra</option>
+                                    </select>
+                                </div>
+                                <div className={styles.formGroup}>
+                                    <label className={styles.label}>Session Guard</label>
+                                    <select
+                                        name="session_status"
+                                        value={editData.session_status}
+                                        onChange={handleEditChange}
+                                        className={styles.select}
+                                    >
+                                        <option value="0">OFF (0)</option>
+                                        <option value="1">ON (1)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div className={styles.modalFooter}>
+                                <button type="button" className={styles.cancelBtn} onClick={closeEditModal}>
+                                    Cancel
+                                </button>
+                                <button type="submit" className={styles.submitBtn} disabled={editSubmitting}>
+                                    {editSubmitting ? 'Saving...' : 'Save Changes'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+        </SessionGuard>
+    );
+}

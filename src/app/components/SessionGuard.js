@@ -133,9 +133,22 @@ export default function SessionGuard({ children, userRoll }) {
                 /**
                  * Main logic:
                  * session_status = 0: guard/session-out logic is OFF.
-                 * Allow portal access and skip timeout, session_id, and role checks.
+                 * Skip timeout and inactivity checks, but still enforce role access.
                  */
                 if (sessionStatus === SESSION_GUARD_OFF_STATUS) {
+                    const allowedRoles = Array.isArray(userRoll) ? userRoll : [];
+                    const currentUserRole = data.user_roll;
+
+                    if (
+                        allowedRoles.length > 0 &&
+                        !allowedRoles.includes(currentUserRole)
+                    ) {
+                        redirectToLogin(
+                            "You do not have permission to access this page. Please contact the administrator."
+                        );
+                        return;
+                    }
+
                     clearInactivityTimer();
 
                     if (isMounted) {

@@ -235,6 +235,39 @@
   text-align: center;
 }
 
+.inactiveBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #fff3e0;
+  border: 1px solid #ffcc80;
+  border-left: 4px solid #e65100;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-top: 18px;
+  text-align: left;
+}
+
+.inactiveIcon {
+  font-size: 1.4rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.inactiveTitle {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #e65100;
+  margin: 0 0 3px 0;
+}
+
+.inactiveMsg {
+  font-size: 0.82rem;
+  color: #bf360c;
+  margin: 0;
+  line-height: 1.4;
+}
+
 @media (max-width: 768px) {
   .pageWrapper {
     padding: 32px 20px;

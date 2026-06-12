@@ -3,6 +3,7 @@ import styles from './DashboardPage.module.css';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import SessionGuard from "../components/SessionGuard";
+import { ShowAdminPageTo } from '../utils/constants';
 
 export default function DashboardPage() {
     const router = useRouter();
@@ -77,6 +78,16 @@ export default function DashboardPage() {
         router.push('/Finances');
     };
 
+    const GotoAdminPanel = (e) => {
+        e.preventDefault();
+        router.push('/AdminPanel');
+    };
+
+    const GotoManagement = (e) => {
+        e.preventDefault();
+        router.push('/Management');
+    };
+
     const handleLogout = () => {
         // Remove tokens or user info
         // localStorage.removeItem('token');
@@ -130,6 +141,12 @@ export default function DashboardPage() {
                             <span className={styles.navIcon}>👩‍🏫</span>
                             <span className={styles.navText}>Evening Teacher</span>
                         </a>
+                        {ShowAdminPageTo.includes(userRoll) && (
+                            <a href="#Management" className={styles.navItem} onClick={(e) => { e.preventDefault(); GotoManagement(e); }}>
+                                <span className={styles.navIcon}>🛡️</span>
+                                <span className={styles.navText}>Admin Panel</span>
+                            </a>
+                        )}
                     </nav>
 
                     <div className={styles.sidebarFooter}>
@@ -237,6 +254,14 @@ export default function DashboardPage() {
                                     <h3 className={styles.moduleTitle}>Finances</h3>
                                     <p className={styles.moduleDesc}>Manage financial records</p>
                                 </div>
+
+                                {ShowAdminPageTo.includes(userRoll) && (
+                                    <div className={styles.moduleCard} onClick={GotoManagement}>
+                                        <div className={styles.moduleIcon}>🛡️</div>
+                                        <h3 className={styles.moduleTitle}>Admin Panel</h3>
+                                        <p className={styles.moduleDesc}>User access & page settings</p>
+                                    </div>
+                                )}
                             </div>
                         </section>
                     </div>

@@ -29,6 +29,11 @@ export async function POST(request) {
         return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
       }
 
+      // Block inactive users
+      if (user.is_active === 0) {
+        return NextResponse.json({ error: "Your account has been deactivated. Please contact the administrator." }, { status: 403 });
+      }
+
       // Generate a unique session ID
       const session_id = crypto.randomBytes(16).toString("hex"); // Random session ID
 

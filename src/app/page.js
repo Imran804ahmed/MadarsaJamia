@@ -9,6 +9,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [inactive, setInactive] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
@@ -32,6 +33,7 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setInactive(false);
     setFieldErrors({});
 
     if (!validateFields()) {
@@ -47,9 +49,15 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       });
 
+      if (res.status === 403) {
+        setInactive(true);
+        setLoading(false);
+        return;
+      }
+
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        setError(body?.message || 'Login failed. Please check your credentials.');
+        setError(body?.error || body?.message || 'Login failed. Please check your credentials.');
         setLoading(false);
         return;
       }
@@ -171,6 +179,16 @@ export default function LoginPage() {
               {loading ? 'Logging in...' : 'Login Account'}
             </button>
           </form>
+
+          {inactive && (
+            <div className={styles.inactiveBanner} role="alert">
+              <span className={styles.inactiveIcon}>🔒</span>
+              <div>
+                <p className={styles.inactiveTitle}>Account Deactivated</p>
+                <p className={styles.inactiveMsg}>Your account has been deactivated. Please contact the administrator.</p>
+              </div>
+            </div>
+          )}
 
           {error && (
             <p className={styles.error} role="alert">
