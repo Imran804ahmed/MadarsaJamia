@@ -268,7 +268,7 @@ function MornStdResult() {
               </div>
               <div className={styles.reportTitleRow}>
                 <span className={styles.reportTitle} lang="ur" dir="rtl">یک ماہی نتیجہ</span>
-                <span className={styles.reportDept}>Morning Student</span>
+                <span className={styles.reportDept}>Morning Shift Student Result</span>
               </div>
             </div>
 

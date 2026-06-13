@@ -104,7 +104,7 @@ export async function POST(request) {
     if (rows.length > 0) {
       const lastRollNumber = rows[0].roll_number;
       const rollNumberSuffix = parseInt(lastRollNumber.split('-')[2], 10);
-      nextRoll = `JAM-M-${rollNumberSuffix + 1}`;
+      nextRoll = `JAM-E-${rollNumberSuffix + 1}`;
     }
 
     // Build SQL and values for evening table

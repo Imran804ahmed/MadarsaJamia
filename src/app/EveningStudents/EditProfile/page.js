@@ -1,14 +1,16 @@
 'use client';
 import styles from './EditFroms.module.css';
 import { useState, useEffect } from 'react';
-// import { useParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
-import imageCompression from 'browser-image-compression'; // Import the library
+import imageCompression from 'browser-image-compression';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowEvennPageTo } from '../../utils/constants'
 
+const YAK_MAHI_PLACEHOLDERS = {
+  Salisa: { 6: "Riyaz-us-Salihin / ریاض الصالحین" },
+};
 
 export default function EditProfileLayout() {
   return (
@@ -20,7 +22,6 @@ export default function EditProfileLayout() {
 
 function EditProfile() {
   const router = useRouter();
-  // const { id } = useParams();
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
 
@@ -28,47 +29,26 @@ function EditProfile() {
   const [prevImg, setPrevImg] = useState(null);
   const [popupVisible, setPopupVisible] = useState(false);
   const [popupMessage, setPopupMessage] = useState('');
-  const [popupType, setPopupType] = useState('success'); // 'success' | 'error'
+  const [popupType, setPopupType] = useState('success');
 
   const [formData, setFormData] = useState({
-    std_name: "",
-    std_fname: "",
-    std_fphone: '',
-    std_em_phone: '',
-    roll_number: "",
-    std_class: "",
-    std_status: 1,
-    std_age: '',
-    std_resident: '',
-    std_fcnic: '',
-    std_foccupation: '',
-    std_fcurrentaddress: '',
-    std_tutorname: "",
-    std_sponser: "",
-    file: null,
-    std_subj1: "",
-    std_subj2: '',
-    std_subj3: '',
-    std_subj4: "",
-    std_subj5: '',
-    std_subj6: '',
-    std_subj7: '',
-    std_subj8: '',
-    std_dayofabsence: '',
-    std_absenceoflesson: '',
-    std_puntualstatus: "",
-    std_condofoutfit: "",
-    std_tutorfeedback: "",
-    std_supervisorfeedback: "",
-    std_picture: "",
-    stdpicture: ""
-
+    std_name: "", std_fname: "", std_fphone: '', std_em_phone: '',
+    roll_number: "", std_class: "", std_status: 1, std_age: '',
+    std_resident: '', std_fcnic: '', std_foccupation: '', std_fcurrentaddress: '',
+    std_tutorname: "", std_sponser: "", file: null,
+    subj1: '', subj2: '', subj3: '', subj4: '', subj5: '', subj6: '', subj7: '', subj8: '',
+    subj9: '', subj10: '', subj11: '', subj12: '', subj13: '', subj14: '', subj15: '', subj16: '',
+    subj17: '', subj18: '', subj19: '', subj20: '', subj21: '', subj22: '', subj23: '', subj24: '',
+    std_dayofabsence: '', std_absenceoflesson: '', std_puntualstatus: "",
+    std_condofoutfit: "", std_tutorfeedback: "", std_supervisorfeedback: "",
+    std_picture: "", stdpicture: ""
   });
 
   const [students, setStudents] = useState([]);
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [skippedByExam, setSkippedByExam] = useState({ yak: {}, sah: {}, shash: {} });
 
   useEffect(() => {
     const fetchData = async () => {
@@ -81,23 +61,22 @@ function EditProfile() {
         setStudent(foundStudent);
 
         if (foundStudent) {
-          // setFormData({
-          //   roll_number: foundStudent.roll_number,
-          //   std_name: foundStudent.std_name || '',
-          //   std_fname: foundStudent.std_fname || '',
-          //   std_fphone: foundStudent.std_fphone || '',
-          //   std_class: foundStudent.std_class || '',
-          //   std_status: foundStudent.std_status || 1,
-          //   std_age: foundStudent.std_age || '',
-          //   std_tutorname: foundStudent.std_tutorname || '',
-          //   std_sponser: foundStudent.std_sponser || '',
-          // });
-
           try {
-            const data = await fetch(`/portal/api/even_stds_table?std_class=${foundStudent.std_class}&roll_number=${foundStudent.roll_number}`);
-            const response = await data.json();
-            const foundStudentmarks = response.data;
-            if (foundStudentmarks) {
+            const [marksResp, yakResp, sahResp, shashResp] = await Promise.all([
+              fetch(`/portal/api/even_stds_table?std_class=${foundStudent.std_class}&roll_number=${foundStudent.roll_number}`),
+              fetch(`/portal/api/even_class_settings?std_class=${foundStudent.std_class}&exam_type=yak`),
+              fetch(`/portal/api/even_class_settings?std_class=${foundStudent.std_class}&exam_type=sah`),
+              fetch(`/portal/api/even_class_settings?std_class=${foundStudent.std_class}&exam_type=shash`),
+            ]);
+            const [settYak, settSah, settShash] = await Promise.all([yakResp.json(), sahResp.json(), shashResp.json()]);
+            setSkippedByExam({
+              yak:   settYak.success   && settYak.data   ? settYak.data.skipped_subjs   ?? {} : {},
+              sah:   settSah.success   && settSah.data   ? settSah.data.skipped_subjs   ?? {} : {},
+              shash: settShash.success && settShash.data ? settShash.data.skipped_subjs ?? {} : {},
+            });
+            const marksJson = await marksResp.json();
+            const m = marksJson.data;
+            if (m) {
               setFormData({
                 roll_number: foundStudent.roll_number,
                 std_name: foundStudent.std_name || '',
@@ -115,19 +94,15 @@ function EditProfile() {
                 std_tutorfeedback: foundStudent.std_tutorfeedback || '',
                 std_sponser: foundStudent.std_sponser || '',
                 stdpicture: foundStudent.std_picture || '',
-
-                subj1: foundStudentmarks.subj1 || '',
-                subj2: foundStudentmarks.subj2 || '',
-                subj3: foundStudentmarks.subj3 || '',
-                subj4: foundStudentmarks.subj4 || '',
-                subj5: foundStudentmarks.subj5 || '',
-                subj6: foundStudentmarks.subj6 || '',
-                subj7: foundStudentmarks.subj7 || '',
-                subj8: foundStudentmarks.subj8 || '',
+                subj1: m.subj1 || '', subj2: m.subj2 || '', subj3: m.subj3 || '', subj4: m.subj4 || '',
+                subj5: m.subj5 || '', subj6: m.subj6 || '', subj7: m.subj7 || '', subj8: m.subj8 || '',
+                subj9: m.subj9 || '', subj10: m.subj10 || '', subj11: m.subj11 || '', subj12: m.subj12 || '',
+                subj13: m.subj13 || '', subj14: m.subj14 || '', subj15: m.subj15 || '', subj16: m.subj16 || '',
+                subj17: m.subj17 || '', subj18: m.subj18 || '', subj19: m.subj19 || '', subj20: m.subj20 || '',
+                subj21: m.subj21 || '', subj22: m.subj22 || '', subj23: m.subj23 || '', subj24: m.subj24 || '',
               });
               setPrevImg(foundStudent.std_picture || '');
-            }
-            else {
+            } else {
               setFormData(prev => ({
                 ...prev,
                 roll_number: foundStudent.roll_number,
@@ -149,15 +124,13 @@ function EditProfile() {
               }));
               setPrevImg(foundStudent.std_picture || '');
             }
-          }
-          catch (error) {
+          } catch (err) {
             setError('Failed to load student data');
           } finally {
             setLoading(false);
           }
-
         }
-      } catch (error) {
+      } catch (err) {
         setError('Failed to load student data');
       } finally {
         setLoading(false);
@@ -197,7 +170,7 @@ function EditProfile() {
       { name: "subj4", placeholder: "Tafseer-ul-Quran / تفسیر القرآن" },
       { name: "subj5", placeholder: "Nafhat-ul-Arab / نفحۃ العرب" },
       { name: "subj6", placeholder: "Sharh-ut-Tahzeeb / شرح التہذیب" },
-      { name: "subj7", placeholder: "Riyaz-us-Salihin / ریاض الصالحین" }
+      { name: "subj7", placeholder: "Sharh-e-Miat-e-Abd-ur-Rasool / شرح مائۃ عبد الرسول" }
     ],
     Rabia: [
       { name: "subj1", placeholder: "Tafseer-ul-Quran / تفسیر القرآن" },
@@ -247,92 +220,56 @@ function EditProfile() {
     ]
   };
 
-  const subjects = classSubjects[student.std_class] || [];
+  const baseSubjects = classSubjects[student.std_class] || [];
 
+  // یک ماہی — apply placeholder overrides, then filter skipped
+  const subjects = baseSubjects
+    .map((s, i) => {
+      const ph = YAK_MAHI_PLACEHOLDERS[student.std_class]?.[i];
+      return ph ? { ...s, placeholder: ph } : s;
+    })
+    .filter(s => !skippedByExam.yak[s.name]);
 
-  // const handleChange = async (e) => {
-  //   const { name, value, type, files } = e.target;
-  //   if (type === 'file') {
-  //     const file = files[0];
+  // سہ ماہی — starts at subj8 (subj9 for Dorah)
+  const secondSetStart = student.std_class === 'Dorah' ? 9 : 8;
+  const secondSubjects = baseSubjects
+    .map((subject, index) => ({ name: `subj${secondSetStart + index}`, placeholder: subject.placeholder }))
+    .filter(s => !skippedByExam.sah[s.name]);
 
-  //     // Check if file is selected
-  //     if (file) {
-  //       // Log the original file size and type
-  //       console.log('Original file size:', file.size / 1024 / 1024, 'MB');
-  //       console.log('Original file type:', file.type);
-  //       console.log('file--->:', file);
+  // ششماہی — starts at subj15 (subj17 for Dorah)
+  const thirdSetStart = student.std_class === 'Dorah' ? 17 : 15;
+  const thirdSubjects = baseSubjects
+    .map((subject, index) => ({ name: `subj${thirdSetStart + index}`, placeholder: subject.placeholder }))
+    .filter(s => !skippedByExam.shash[s.name]);
 
-  //       // Compress the image before setting it in formData
-  //       try {
-  //         const options = {
-  //           maxSizeMB: 1, // Set the max file size
-  //           maxWidthOrHeight: 1024, // Set the max width or height
-  //           useWebWorker: true, // Use web worker for compression
-  //         };
-  //         const compressedFile = await imageCompression(file, options);
-
-  //         // Log the compressed file size and type
-  //         console.log('Compressed file size:', compressedFile.size / 1024 / 1024, 'MB');
-
-  //         // Create a new File with the original name and MIME type
-  //         const fileName = `${Date.now()}.${file.name.split('.').pop()}`; // Generate unique file name
-  //         const finalFile = new File([compressedFile], fileName, { type: compressedFile.type });
-
-  //         // Set the compressed file in the formData
-  //         setFormData({ ...formData, [name]: finalFile });
-  //       } catch (error) {
-  //         console.error('Error while compressing image:', error);
-  //       }
-  //     }
-  //   } else {
-  //     setFormData({ ...formData, [name]: value });
-  //   }
-  // };
-
-  // handler
   const handleChange = async (e) => {
     const { name, value, type, files } = e.target;
 
-    // ðŸ”¹ Non-file fields
     if (type !== "file") {
       setFormData(prev => ({ ...prev, [name]: value }));
       return;
     }
 
-    // ðŸ”¹ File fields
-    // If user cancels dialog or clears input
     if (!files || files.length === 0) {
-      setPreviewImage(null)
-      formData.std_picture = prevImg
+      setPreviewImage(null);
+      formData.std_picture = prevImg;
       return;
     }
 
     const file = files[0];
+    if (!file) return;
 
-    // Extra safety
-    if (!file) {
-      return;
-    }
-
-    // Extra safety: block anything that isn't an image (covers drag/drop or spoofed extensions)
     if (!file.type || !file.type.startsWith("image/")) {
       alert("Only image files are allowed.");
-      e.target.value = ""; // clear invalid selection
+      e.target.value = "";
       return;
     }
 
     setPreviewImage(URL.createObjectURL(file));
 
-    // Optional: allow-list specific types (tighten if needed)
     const allowed = new Set([
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-      "image/gif",
-      "image/heic",
-      "image/heif",
-      "image/bmp",
-      "image/svg+xml" // remove if you don't want SVGs
+      "image/jpeg", "image/png", "image/webp", "image/gif",
+      "image/heic", "image/heif", "image/bmp", "image/svg+xml"
     ]);
     if (!allowed.has(file.type)) {
       alert("This image format is not supported.");
@@ -341,24 +278,12 @@ function EditProfile() {
     }
 
     try {
-      // Optional pre-check: skip compression for tiny files (<300KB)
       const shouldCompress = file.size > 300 * 1024;
-
-      const options = {
-        maxSizeMB: 1,               // target size
-        maxWidthOrHeight: 1024,     // target dimensions
-        useWebWorker: true,
-      };
-
-      const processed = shouldCompress
-        ? await imageCompression(file, options)
-        : file;
-
-      // Keep original extension; generate unique name
+      const options = { maxSizeMB: 1, maxWidthOrHeight: 1024, useWebWorker: true };
+      const processed = shouldCompress ? await imageCompression(file, options) : file;
       const ext = file.name.split(".").pop() || "jpg";
       const fileName = `${Date.now()}.${ext}`;
       const finalFile = new File([processed], fileName, { type: processed.type });
-
       setFormData(prev => ({ ...prev, [name]: finalFile }));
     } catch (err) {
       console.error("Image processing failed:", err);
@@ -367,34 +292,20 @@ function EditProfile() {
     }
   };
 
-
   const handleStudentDetailsSubmit = async (e) => {
     e.preventDefault();
-
     const formDataToSend = new FormData();
-    // Append other form fields
     Object.entries(formData).forEach(([key, value]) => {
-      if (value !== null) {
-        formDataToSend.append(key, value);
-      }
+      if (value !== null) formDataToSend.append(key, value);
     });
 
-    // Send FormData including the file
     try {
-      const response = await fetch('/portal/api/even_stds', {
-        method: 'PUT',
-        body: formDataToSend
-      });
-
+      const response = await fetch('/portal/api/even_stds', { method: 'PUT', body: formDataToSend });
       if (response.ok) {
-        const result = await response.json();
         setPopupMessage('Form submitted successfully!');
         setPopupType('success');
         setPopupVisible(true);
-        setTimeout(() => {
-          setPopupVisible(false);
-          router.back();
-        }, 2000);
+        setTimeout(() => { setPopupVisible(false); router.back(); }, 2000);
       } else {
         throw new Error('Failed to submit form');
       }
@@ -402,31 +313,22 @@ function EditProfile() {
       setPopupMessage(error.message);
       setPopupType('error');
       setPopupVisible(true);
-      setTimeout(() => {
-        setPopupVisible(false);
-      }, 3000);
+      setTimeout(() => setPopupVisible(false), 3000);
     }
   };
 
   const handleSubjectDetailsSubmit = async (e) => {
     e.preventDefault();
 
-    let subjectData = {
-      roll_number: formData.roll_number, // Assuming roll_number is part of formData
-      std_class: formData.std_class, // Assuming roll_number is part of formData
-    };
-
-    // Loop through the subjects and add each subject's name and score to the subjectData object
-    subjects.forEach(subject => {
-      subjectData[subject.name] = formData[subject.name]; // Convert the value to a number
+    const subjectData = { roll_number: formData.roll_number, std_class: formData.std_class };
+    [...subjects, ...secondSubjects, ...thirdSubjects].forEach(subject => {
+      subjectData[subject.name] = formData[subject.name];
     });
 
     try {
       const response = await fetch('/portal/api/even_stds_table', {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(subjectData),
       });
 
@@ -436,10 +338,7 @@ function EditProfile() {
           setPopupMessage('Form submitted successfully!');
           setPopupType('success');
           setPopupVisible(true);
-          setTimeout(() => {
-            setPopupVisible(false);
-            router.back();
-          }, 2000);
+          setTimeout(() => { setPopupVisible(false); router.back(); }, 2000);
         }
       } else {
         throw new Error('Failed to submit form');
@@ -448,25 +347,25 @@ function EditProfile() {
       setPopupMessage(error.message);
       setPopupType('error');
       setPopupVisible(true);
-      setTimeout(() => {
-        setPopupVisible(false);
-      }, 3000);
+      setTimeout(() => setPopupVisible(false), 3000);
     }
   };
 
+  const handleCancel = () => { router.back(); };
 
-  const handleCancel = () => {
-    router.back();
-  };
+  const sectionIcon = (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+    </svg>
+  );
 
   return (
     <SessionGuard userRoll={ShowEvennPageTo}>
       {popupVisible && (
         <div className={styles.popupOverlay}>
           <div className={`${styles.popupBox} ${popupType === 'error' ? styles.errorBox : styles.successBox}`}>
-            <div className={styles.popupIcon}>
-              {popupType === 'success' ? 'OK' : 'X'}
-            </div>
+            <div className={styles.popupIcon}>{popupType === 'success' ? 'OK' : 'X'}</div>
             <p className={styles.popupMessage}>{popupMessage}</p>
           </div>
         </div>
@@ -505,14 +404,7 @@ function EditProfile() {
                   </div>
                 )}
               </div>
-              <input
-                type="file"
-                id="fileInput"
-                name="std_picture"
-                accept="image/*"
-                style={{ display: 'none' }}
-                onChange={handleChange}
-              />
+              <input type="file" id="fileInput" name="std_picture" accept="image/*" style={{ display: 'none' }} onChange={handleChange} />
               <label htmlFor="fileInput" className={styles.uploadButton}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -525,6 +417,7 @@ function EditProfile() {
           </div>
         </div>
 
+        {/* ── Student Personal Details ── */}
         <form className={styles.formContainer} onSubmit={handleStudentDetailsSubmit}>
           <div className={styles.formSection}>
             <div className={styles.sectionHeader}>
@@ -542,32 +435,27 @@ function EditProfile() {
 
             <div className={styles.formGrid}>
               <div className={styles.inputGroup}>
-                <label htmlFor="roll_number" className={styles.inputLabel}>Roll Number</label>
+                <label className={styles.inputLabel}>Roll Number</label>
                 <input type="text" className={styles.inputField} name="roll_number" value={formData.roll_number} onChange={handleChange} disabled />
               </div>
-
               <div className={styles.inputGroup}>
-                <label htmlFor="std_name" className={styles.inputLabel}>Student Name</label>
+                <label className={styles.inputLabel}>Student Name</label>
                 <input type="text" className={styles.inputField} placeholder="Enter student name" name="std_name" value={formData.std_name} onChange={handleChange} />
               </div>
-
               <div className={styles.inputGroup}>
-                <label htmlFor="std_fname" className={styles.inputLabel}>Father Name</label>
+                <label className={styles.inputLabel}>Father Name</label>
                 <input type="text" className={styles.inputField} placeholder="Enter father name" name="std_fname" value={formData.std_fname} onChange={handleChange} />
               </div>
-
               <div className={styles.inputGroup}>
-                <label htmlFor="std_fphone" className={styles.inputLabel}>Phone Number</label>
+                <label className={styles.inputLabel}>Phone Number</label>
                 <input type="text" className={styles.inputField} placeholder="Enter phone number" name="std_fphone" value={formData.std_fphone} onChange={handleChange} />
               </div>
-
               <div className={styles.inputGroup}>
-                <label htmlFor="std_class" className={styles.inputLabel}>Student Class</label>
+                <label className={styles.inputLabel}>Student Class</label>
                 <input type="text" className={styles.inputField} name="std_class" value={formData.std_class} onChange={handleChange} disabled />
               </div>
-
               <div className={styles.inputGroup}>
-                <label htmlFor="std_age" className={styles.inputLabel}>Student Age</label>
+                <label className={styles.inputLabel}>Student Age</label>
                 <select className={`${styles.inputField} ${styles.selectField}`} name="std_age" value={formData.std_age} onChange={handleChange}>
                   <option value="">Select Age</option>
                   {[...Array(50).keys()].map((i) => (
@@ -575,43 +463,36 @@ function EditProfile() {
                   ))}
                 </select>
               </div>
-
               <div className={styles.inputGroup}>
-                <label htmlFor="std_resident" className={styles.inputLabel}>Resident Status</label>
+                <label className={styles.inputLabel}>Resident Status</label>
                 <select className={`${styles.inputField} ${styles.selectField}`} name="std_resident" value={formData.std_resident} onChange={handleChange}>
                   <option value="">Select Status</option>
                   <option value="Resident">Resident</option>
                   <option value="Non-Resident">Non-Resident</option>
                 </select>
               </div>
-
               <div className={styles.inputGroup}>
-                <label htmlFor="std_fcnic" className={styles.inputLabel}>Father's CNIC</label>
+                <label className={styles.inputLabel}>Father's CNIC</label>
                 <input type="text" className={styles.inputField} placeholder="42101-1234567-1" name="std_fcnic" value={formData.std_fcnic} onChange={handleChange} />
               </div>
-
               <div className={styles.inputGroup}>
-                <label htmlFor="std_foccupation" className={styles.inputLabel}>Father Occupation</label>
+                <label className={styles.inputLabel}>Father Occupation</label>
                 <input type="text" className={styles.inputField} placeholder="Enter occupation" name="std_foccupation" value={formData.std_foccupation} onChange={handleChange} />
               </div>
-
               <div className={`${styles.inputGroup} ${styles.formGridHalf}`}>
-                <label htmlFor="std_fcurrentaddress" className={styles.inputLabel}>Current Address</label>
+                <label className={styles.inputLabel}>Current Address</label>
                 <input type="text" className={styles.inputField} placeholder="Enter house address" name="std_fcurrentaddress" value={formData.std_fcurrentaddress} onChange={handleChange} />
               </div>
-
               <div className={styles.inputGroup}>
-                <label htmlFor="std_tutorname" className={styles.inputLabel}>Name of Tutor</label>
+                <label className={styles.inputLabel}>Name of Tutor</label>
                 <input type="text" className={styles.inputField} placeholder="Enter tutor name" name="std_tutorname" value={formData.std_tutorname} onChange={handleChange} />
               </div>
-
               <div className={styles.inputGroup}>
-                <label htmlFor="std_sponser" className={styles.inputLabel}>Name of Sponsor</label>
+                <label className={styles.inputLabel}>Name of Sponsor</label>
                 <input type="text" className={styles.inputField} placeholder="Enter sponsor name" name="std_sponser" value={formData.std_sponser} onChange={handleChange} />
               </div>
-
               <div className={`${styles.inputGroup} ${styles.formGridHalf}`}>
-                <label htmlFor="std_tutorfeedback" className={styles.inputLabel}>Tutor Feedback</label>
+                <label className={styles.inputLabel}>Tutor Feedback</label>
                 <textarea className={`${styles.inputField} ${styles.textareaField}`} name="std_tutorfeedback" value={formData.std_tutorfeedback} onChange={handleChange} lang="ur" />
               </div>
             </div>
@@ -620,42 +501,75 @@ function EditProfile() {
           <div className={styles.formActions}>
             <button type="button" className={styles.cancelButton} onClick={handleCancel}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
+                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
               </svg>
               Cancel
             </button>
             <button type="submit" className={styles.submitButton}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                <polyline points="17 21 17 13 7 13 7 21" />
-                <polyline points="7 3 7 8 15 8" />
+                <polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" />
               </svg>
               Update Student Details
             </button>
           </div>
         </form>
 
+        {/* ── Subject Marks (all three exams) ── */}
         <form className={styles.formContainer} onSubmit={handleSubjectDetailsSubmit}>
+
+          {/* یک ماہی */}
           <div className={styles.formSection}>
             <div className={styles.sectionHeader}>
-              <div className={`${styles.sectionIcon} ${styles.fatherIcon}`}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                </svg>
-              </div>
+              <div className={`${styles.sectionIcon} ${styles.fatherIcon}`}>{sectionIcon}</div>
               <div>
-                <h2 className={styles.sectionTitle}>Educational Details ({student.std_class})</h2>
-                <p className={styles.sectionSubtitle}>Subject marks and class progress</p>
+                <h2 className={styles.sectionTitle}>یک ماہی — Monthly ({student.std_class})</h2>
+                <p className={styles.sectionSubtitle}>Monthly subject marks</p>
               </div>
             </div>
-
             <div className={styles.formGrid}>
               {subjects.map((subject) => (
                 <div className={styles.inputGroup} key={subject.name}>
-                  <label htmlFor={subject.name} className={`${styles.inputLabel} ${styles.subjectLabel}`}>{subject.placeholder}</label>
-                  <input type="text" placeholder={subject.placeholder} className={`${styles.inputField} ${styles.subjectInput}`} name={subject.name} value={formData[subject.name] || ''} onChange={handleChange} />
+                  <label className={`${styles.inputLabel} ${styles.subjectLabel}`}>{subject.placeholder}</label>
+                  <input type="number" min="0" max="100" placeholder="0–100" className={`${styles.inputField} ${styles.subjectInput}`} name={subject.name} value={formData[subject.name] || ''} onChange={handleChange} />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* سہ ماہی */}
+          <div className={styles.formSection}>
+            <div className={styles.sectionHeader}>
+              <div className={`${styles.sectionIcon} ${styles.fatherIcon}`}>{sectionIcon}</div>
+              <div>
+                <h2 className={styles.sectionTitle}>سہ ماہی — First Term ({student.std_class})</h2>
+                <p className={styles.sectionSubtitle}>First term subject marks</p>
+              </div>
+            </div>
+            <div className={styles.formGrid}>
+              {secondSubjects.map((subject) => (
+                <div className={styles.inputGroup} key={subject.name}>
+                  <label className={`${styles.inputLabel} ${styles.subjectLabel}`}>{subject.placeholder}</label>
+                  <input type="number" min="0" max="100" placeholder="0–100" className={`${styles.inputField} ${styles.subjectInput}`} name={subject.name} value={formData[subject.name] || ''} onChange={handleChange} />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ششماہی */}
+          <div className={styles.formSection}>
+            <div className={styles.sectionHeader}>
+              <div className={`${styles.sectionIcon} ${styles.fatherIcon}`}>{sectionIcon}</div>
+              <div>
+                <h2 className={styles.sectionTitle}>ششماہی — Second Term ({student.std_class})</h2>
+                <p className={styles.sectionSubtitle}>Second term subject marks</p>
+              </div>
+            </div>
+            <div className={styles.formGrid}>
+              {thirdSubjects.map((subject) => (
+                <div className={styles.inputGroup} key={subject.name}>
+                  <label className={`${styles.inputLabel} ${styles.subjectLabel}`}>{subject.placeholder}</label>
+                  <input type="number" min="0" max="100" placeholder="0–100" className={`${styles.inputField} ${styles.subjectInput}`} name={subject.name} value={formData[subject.name] || ''} onChange={handleChange} />
                 </div>
               ))}
             </div>
@@ -665,13 +579,13 @@ function EditProfile() {
             <button type="submit" className={styles.submitButton}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                <polyline points="17 21 17 13 7 13 7 21" />
-                <polyline points="7 3 7 8 15 8" />
+                <polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" />
               </svg>
-              Update Subject Details
+              Update Subject Marks
             </button>
           </div>
         </form>
+
       </div>
     </SessionGuard>
   );

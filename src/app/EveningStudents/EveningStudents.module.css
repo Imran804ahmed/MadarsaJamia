@@ -93,6 +93,38 @@
   letter-spacing: 0.3px;
 }
 
+/* Combined Result Button */
+.combinedResultBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #0e6655 0%, #1a8a70 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(14, 102, 85, 0.25);
+  white-space: nowrap;
+  min-width: 120px;
+  height: 70px;
+  box-sizing: border-box;
+}
+
+.combinedResultBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(14, 102, 85, 0.35);
+}
+
+.combinedResultBtn:active {
+  transform: translateY(0);
+}
+
 /* Add New Student Button */
 .addNewBtn {
   display: flex;

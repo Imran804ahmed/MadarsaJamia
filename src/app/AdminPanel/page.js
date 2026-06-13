@@ -102,6 +102,7 @@ function AdminPanelInner() {
     // ── Subject Settings State ──────────────────────────────
     const searchParams = useSearchParams();
     const [activeSection, setActiveSection] = useState(() => searchParams.get('section') === 'subjects' ? 'subjects' : 'users');
+    const [subjSession, setSubjSession] = useState('');
     const [subjClass, setSubjClass] = useState('Oula');
     const [subjExam, setSubjExam] = useState('yak');
     const [subjSettings, setSubjSettings] = useState({ skipped_subjs: {}, subject_names: {}, subject_max_marks: {} });
@@ -124,7 +125,7 @@ function AdminPanelInner() {
         fetchUsers();
     }, []);
 
-    useEffect(() => { loadSubjSettings(subjClass, subjExam); }, [subjClass, subjExam]);
+    useEffect(() => { if (subjSession) loadSubjSettings(subjClass, subjExam, subjSession); }, [subjClass, subjExam, subjSession]);
 
     const fetchUsers = async () => {
         setLoading(true);
@@ -283,27 +284,39 @@ function AdminPanelInner() {
         }
     };
 
-    const loadSubjSettings = async (cls, exam) => {
+    const getSubjApi = (session) => session === 'evening' ? '/portal/api/even_class_settings' : '/portal/api/morn_class_settings';
+
+    const loadSubjSettings = async (cls, exam, session = subjSession) => {
         setSubjLoading(true);
+        const apiLabel = session === 'evening' ? 'even_class_settings' : 'morn_class_settings';
         try {
-            const res = await fetch(`/portal/api/morn_class_settings?std_class=${cls}&exam_type=${exam}`);
+            const res = await fetch(`${getSubjApi(session)}?std_class=${cls}&exam_type=${exam}`);
             const json = await res.json();
+            console.log(`[${apiLabel} GET]`, json);
             setSubjSettings(json.success && json.data ? json.data : { skipped_subjs: {}, subject_names: {}, subject_max_marks: {} });
-        } catch { setSubjSettings({ skipped_subjs: {}, subject_names: {}, subject_max_marks: {} }); }
+        } catch (err) {
+            console.error(`[${apiLabel} GET error]`, err);
+            setSubjSettings({ skipped_subjs: {}, subject_names: {}, subject_max_marks: {} });
+        }
         finally { setSubjLoading(false); }
     };
 
     const saveSubjSettings = async () => {
         setSubjSaveStatus('saving');
+        const apiLabel = subjSession === 'evening' ? 'even_class_settings' : 'morn_class_settings';
         try {
-            const res = await fetch('/portal/api/morn_class_settings', {
+            const res = await fetch(getSubjApi(subjSession), {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ std_class: subjClass, exam_type: subjExam, ...subjSettings }),
             });
             const json = await res.json();
+            console.log(`[${apiLabel} PUT]`, json);
             setSubjSaveStatus(json.success ? 'saved' : 'error');
-        } catch { setSubjSaveStatus('error'); }
+        } catch (err) {
+            console.error(`[${apiLabel} PUT error]`, err);
+            setSubjSaveStatus('error');
+        }
         finally { setTimeout(() => setSubjSaveStatus(null), 2500); }
     };
 
@@ -381,35 +394,58 @@ function AdminPanelInner() {
 
                         {/* ── Subject Settings Panel ─────────────────────── */}
                         {activeSection === 'subjects' && (() => {
+                            const sessionSelected = !!subjSession;
                             const { subjects, defaultMax } = getAdminSubjects(subjClass, subjExam);
                             const allSkipped = subjects.every(({ field }) => subjSettings.skipped_subjs?.[field]);
                             return (
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                                     <div className={styles.sectionHeader}>
-                                        <h2 className={styles.sectionTitle}>Subject Settings</h2>
+                                        <h2 className={styles.sectionTitle}>
+                                            Subject Settings
+                                            {sessionSelected && ` — ${subjSession === 'evening' ? 'Evening (شام)' : 'Morning (صبح)'}`}
+                                        </h2>
                                     </div>
 
                                     {/* Filter Box */}
                                     <div className={styles.formCard}>
                                         <div className={styles.subjFilterRow}>
                                             <div className={styles.subjFilterGroup}>
+                                                <label className={styles.label}>Session</label>
+                                                <select
+                                                    className={styles.select}
+                                                    value={subjSession}
+                                                    onChange={e => {
+                                                        const val = e.target.value;
+                                                        setSubjSession(val);
+                                                        setSubjSettings({ skipped_subjs: {}, subject_names: {}, subject_max_marks: {} });
+                                                        if (val) setSubjLoading(true);
+                                                    }}
+                                                >
+                                                    <option value="">— Select Session —</option>
+                                                    <option value="morning">Morning — صبح</option>
+                                                    <option value="evening">Evening — شام</option>
+                                                </select>
+                                            </div>
+                                            <div className={styles.subjFilterGroup}>
                                                 <label className={styles.label}>Class</label>
                                                 <div className={styles.subjNavRow}>
                                                     <button
                                                         className={styles.subjNavBtn}
-                                                        disabled={SUBJ_CLASSES.findIndex(c => c.value === subjClass) === 0}
+                                                        disabled={!sessionSelected || SUBJ_CLASSES.findIndex(c => c.value === subjClass) === 0}
                                                         onClick={() => {
+                                                            setSubjLoading(true);
                                                             const idx = SUBJ_CLASSES.findIndex(c => c.value === subjClass);
                                                             if (idx > 0) setSubjClass(SUBJ_CLASSES[idx - 1].value);
                                                         }}
                                                     >&#8592;</button>
-                                                    <select className={styles.select} value={subjClass} onChange={e => setSubjClass(e.target.value)}>
+                                                    <select className={styles.select} value={subjClass} disabled={!sessionSelected} onChange={e => { setSubjLoading(true); setSubjClass(e.target.value); }}>
                                                         {SUBJ_CLASSES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
                                                     </select>
                                                     <button
                                                         className={styles.subjNavBtn}
-                                                        disabled={SUBJ_CLASSES.findIndex(c => c.value === subjClass) === SUBJ_CLASSES.length - 1}
+                                                        disabled={!sessionSelected || SUBJ_CLASSES.findIndex(c => c.value === subjClass) === SUBJ_CLASSES.length - 1}
                                                         onClick={() => {
+                                                            setSubjLoading(true);
                                                             const idx = SUBJ_CLASSES.findIndex(c => c.value === subjClass);
                                                             if (idx < SUBJ_CLASSES.length - 1) setSubjClass(SUBJ_CLASSES[idx + 1].value);
                                                         }}
@@ -421,19 +457,21 @@ function AdminPanelInner() {
                                                 <div className={styles.subjNavRow}>
                                                     <button
                                                         className={styles.subjNavBtn}
-                                                        disabled={SUBJ_EXAMS.findIndex(e => e.value === subjExam) === 0}
+                                                        disabled={!sessionSelected || SUBJ_EXAMS.findIndex(e => e.value === subjExam) === 0}
                                                         onClick={() => {
+                                                            setSubjLoading(true);
                                                             const idx = SUBJ_EXAMS.findIndex(e => e.value === subjExam);
                                                             if (idx > 0) setSubjExam(SUBJ_EXAMS[idx - 1].value);
                                                         }}
                                                     >&#8592;</button>
-                                                    <select className={styles.select} value={subjExam} onChange={e => setSubjExam(e.target.value)}>
+                                                    <select className={styles.select} value={subjExam} disabled={!sessionSelected} onChange={e => { setSubjLoading(true); setSubjExam(e.target.value); }}>
                                                         {SUBJ_EXAMS.map(e => <option key={e.value} value={e.value}>{e.label}</option>)}
                                                     </select>
                                                     <button
                                                         className={styles.subjNavBtn}
-                                                        disabled={SUBJ_EXAMS.findIndex(e => e.value === subjExam) === SUBJ_EXAMS.length - 1}
+                                                        disabled={!sessionSelected || SUBJ_EXAMS.findIndex(e => e.value === subjExam) === SUBJ_EXAMS.length - 1}
                                                         onClick={() => {
+                                                            setSubjLoading(true);
                                                             const idx = SUBJ_EXAMS.findIndex(e => e.value === subjExam);
                                                             if (idx < SUBJ_EXAMS.length - 1) setSubjExam(SUBJ_EXAMS[idx + 1].value);
                                                         }}
@@ -442,6 +480,7 @@ function AdminPanelInner() {
                                             </div>
                                             <button
                                                 className={styles.subjSkipAllBtn}
+                                                disabled={!sessionSelected}
                                                 onClick={() => {
                                                     const next = allSkipped ? {} : Object.fromEntries(subjects.map(({ field }) => [field, true]));
                                                     setSubjSettings(prev => ({ ...prev, skipped_subjs: next }));
@@ -453,7 +492,9 @@ function AdminPanelInner() {
                                     </div>
 
                                     {/* Subject Cards */}
-                                    {subjLoading ? (
+                                    {!sessionSelected ? (
+                                        <p className={styles.loadingText}>Please select a session to view and edit subject settings.</p>
+                                    ) : subjLoading ? (
                                         <p className={styles.loadingText}>Loading subjects...</p>
                                     ) : (
                                         <div className={styles.subjCardsGrid}>
@@ -507,6 +548,7 @@ function AdminPanelInner() {
                                     <div className={styles.subjSaveBar}>
                                         <button
                                             className={styles.subjResetBtn}
+                                            disabled={!sessionSelected}
                                             onClick={() => setSubjSettings({ skipped_subjs: {}, subject_names: {}, subject_max_marks: {} })}
                                         >
                                             Reset
@@ -514,7 +556,7 @@ function AdminPanelInner() {
                                         <button
                                             className={`${styles.subjSaveBtn} ${subjSaveStatus === 'saved' ? styles.saved : subjSaveStatus === 'error' ? styles.error : ''}`}
                                             onClick={saveSubjSettings}
-                                            disabled={subjSaveStatus === 'saving'}
+                                            disabled={!sessionSelected || subjSaveStatus === 'saving'}
                                         >
                                             {subjSaveStatus === 'saving' ? 'Saving...' : subjSaveStatus === 'saved' ? '✓ Saved' : subjSaveStatus === 'error' ? '✗ Error' : 'Save Settings'}
                                         </button>
