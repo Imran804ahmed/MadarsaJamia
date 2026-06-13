@@ -3,10 +3,14 @@ import { NextResponse } from "next/server"
 import { writeFile } from 'fs/promises';
 import path from 'path';
 import { randomUUID } from 'crypto';
+import { verifyAdminSession } from "../../../../lib/verifyAdminSession.js"
 const fs = require('fs');
 // export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
+  if (!await verifyAdminSession(request)) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const db = await createConnection();
 
@@ -56,6 +60,9 @@ export async function GET(request) {
 
 
 export async function POST(request) {
+  if (!await verifyAdminSession(request)) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const db = await createConnection();
     const formData = await request.formData();
@@ -183,6 +190,9 @@ export async function POST(request) {
 
 
 export async function DELETE(request) {
+  if (!await verifyAdminSession(request)) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const db = await createConnection();
     const body = await request.json();
@@ -249,6 +259,9 @@ export async function DELETE(request) {
 
 
 export async function PUT(request) {
+  if (!await verifyAdminSession(request)) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const db = await createConnection();
     const contentType = request.headers.get('content-type') || '';

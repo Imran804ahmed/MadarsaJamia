@@ -19,6 +19,19 @@ export default function ApplicationsPage() {
     const [deleteConfirmId, setDeleteConfirmId] = useState(null);
     const [statusUpdating, setStatusUpdating] = useState(null);
 
+    const getAuthHeaders = () => {
+        try {
+            const parsed = JSON.parse(localStorage.getItem('userDetails') || '{}');
+            return {
+                'Content-Type': 'application/json',
+                'x-email-id':   parsed.email_id   || '',
+                'x-session-id': parsed.session_id  || '',
+            };
+        } catch {
+            return { 'Content-Type': 'application/json' };
+        }
+    };
+
     useEffect(() => {
         const localData = localStorage.getItem('userDetails');
         if (!localData) return;
@@ -41,7 +54,7 @@ export default function ApplicationsPage() {
     const fetchApplications = async () => {
         setLoading(true);
         try {
-            const res = await fetch('/portal/api/applications');
+            const res = await fetch('/portal/api/applications', { headers: getAuthHeaders() });
             const data = await res.json();
             if (data.success) setApplications(data.data);
         } catch (err) {
@@ -55,7 +68,7 @@ export default function ApplicationsPage() {
         try {
             const res = await fetch('/portal/api/applications', {
                 method: 'DELETE',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders(),
                 body: JSON.stringify({ id }),
             });
             const data = await res.json();
@@ -75,7 +88,7 @@ export default function ApplicationsPage() {
         try {
             const res = await fetch('/portal/api/applications', {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders(),
                 body: JSON.stringify({ id, status }),
             });
             const data = await res.json();

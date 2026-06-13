@@ -12,7 +12,50 @@ const tableMap = {
   Dorah:   'dorahstd_e8',
 };
 
+/* ── Rate Limiter: max 10 requests per IP per minute ─────────────────────── */
+const rateLimitMap = new Map();
+const penaltyMap   = new Map();
+const RATE_LIMIT_MAX    = 10;
+const RATE_LIMIT_WINDOW = 60 * 1000;      // 1 minute
+const PENALTY_DURATION  = 10 * 60 * 1000; // 10 minutes
+
+function isRateLimited(ip) {
+  const now = Date.now();
+  if (penaltyMap.has(ip) && now < penaltyMap.get(ip)) return true;
+  const hits = (rateLimitMap.get(ip) || []).filter(t => now - t < RATE_LIMIT_WINDOW);
+  if (hits.length >= RATE_LIMIT_MAX) {
+    penaltyMap.set(ip, now + PENALTY_DURATION);
+    return true;
+  }
+  hits.push(now);
+  rateLimitMap.set(ip, hits);
+  return false;
+}
+
+function getClientIP(request) {
+  return (
+    request.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
+    request.headers.get('x-real-ip') ||
+    '0.0.0.0'
+  );
+}
+
+/* ── Phone Masking: 03001234567 → 0300XXXXX67 ────────────────────────────── */
+function maskPhone(phone) {
+  if (!phone || phone.length < 6) return phone;
+  return `${phone.slice(0, 4)}XXXXX${phone.slice(-2)}`;
+}
+
 export async function GET(request) {
+  /* 1. Rate limit check */
+  const ip = getClientIP(request);
+  if (isRateLimited(ip)) {
+    return NextResponse.json(
+      { success: false, error: 'Too many requests. Please wait a minute and try again.' },
+      { status: 429 }
+    );
+  }
+
   try {
     const db = await createConnection();
     const { searchParams } = new URL(request.url);
@@ -42,9 +85,13 @@ export async function GET(request) {
       return NextResponse.json({ success: false, error: 'Student not found' });
     }
 
-    return NextResponse.json({ success: true, data: rows[0] });
+    /* 2. Mask phone before sending to client */
+    const student = { ...rows[0], std_fphone: maskPhone(rows[0].std_fphone) };
+
+    return NextResponse.json({ success: true, data: student });
   } catch (error) {
+    /* 3. Never expose internal error details */
     console.error('even_std_result error:', error);
-    return NextResponse.json({ success: false, error: error.message });
+    return NextResponse.json({ success: false, error: 'Something went wrong. Please try again.' });
   }
 }

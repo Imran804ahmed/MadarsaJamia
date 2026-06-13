@@ -1,5 +1,6 @@
 import { createConnection } from "../../../../lib/db.js";
 import { NextResponse } from "next/server";
+import { verifyAdminSession } from "../../../../lib/verifyAdminSession.js"
 
 export const dynamic = 'force-dynamic';
 
@@ -10,6 +11,9 @@ const parseJSON = (val) => {
 };
 
 export async function GET(request) {
+  if (!await verifyAdminSession(request)) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const db = await createConnection();
     const { searchParams } = new URL(request.url);
@@ -44,6 +48,9 @@ export async function GET(request) {
 }
 
 export async function PUT(request) {
+  if (!await verifyAdminSession(request)) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const db = await createConnection();
     const body = await request.json();

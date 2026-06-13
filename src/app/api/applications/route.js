@@ -3,7 +3,7 @@ import { NextResponse } from "next/server"
 
 /* ── Rate Limiter (in-memory) ─────────────────────────────────────────────── */
 const rateLimitMap = new Map();
-const RATE_LIMIT_MAX = 3;
+const RATE_LIMIT_MAX    = 3;
 const RATE_LIMIT_WINDOW = 60 * 60 * 1000; // 1 hour
 
 function isRateLimited(ip) {
@@ -21,6 +21,26 @@ function getClientIP(request) {
     request.headers.get('x-real-ip') ||
     '0.0.0.0'
   );
+}
+
+/* ── Admin Session Verifier ───────────────────────────────────────────────── */
+async function verifyAdminSession(request) {
+  const email_id  = request.headers.get('x-email-id');
+  const session_id = request.headers.get('x-session-id');
+  if (!email_id || !session_id) return false;
+  try {
+    const db = await createConnection();
+    const [rows] = await db.execute(
+      `SELECT s.session_id FROM sessions s
+       JOIN login l ON l.email_id = s.user_email
+       WHERE s.user_email = ? AND s.session_id = ? AND l.is_active = 1
+       LIMIT 1`,
+      [email_id, session_id]
+    );
+    return rows.length > 0;
+  } catch {
+    return false;
+  }
 }
 
 /*
@@ -54,6 +74,9 @@ function getClientIP(request) {
 */
 
 export async function GET(request) {
+  if (!await verifyAdminSession(request)) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const db = await createConnection();
     const url = new URL(request.url);
@@ -164,6 +187,9 @@ export async function POST(request) {
 }
 
 export async function DELETE(request) {
+  if (!await verifyAdminSession(request)) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const db = await createConnection();
     const body = await request.json();
@@ -187,6 +213,9 @@ export async function DELETE(request) {
 }
 
 export async function PUT(request) {
+  if (!await verifyAdminSession(request)) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const db = await createConnection();
     const body = await request.json();
