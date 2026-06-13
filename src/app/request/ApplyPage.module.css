@@ -1,0 +1,272 @@
+.page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f3d66 0%, #1c7f62 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 24px 64px rgba(15, 61, 102, 0.2);
+  padding: 48px 48px 40px;
+  width: 100%;
+  max-width: 700px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.logo {
+  font-size: 3.5rem;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.title {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #0f3d66;
+  margin: 0 0 6px;
+}
+
+.subtitle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1c7f62;
+  margin: 0 0 10px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.desc {
+  font-size: 0.9rem;
+  color: #6b7c94;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Form */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sectionLabel {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #1c7f62;
+  padding: 6px 0 2px;
+  border-bottom: 1.5px solid #e8f5f1;
+  margin-top: 4px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #1a2332;
+}
+
+.req {
+  color: #e53e3e;
+}
+
+.input {
+  padding: 11px 14px;
+  border: 1.5px solid #d0d9e6;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  color: #1a2332;
+  background: #f8fafc;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.input:focus {
+  border-color: #0f3d66;
+  box-shadow: 0 0 0 3px rgba(15, 61, 102, 0.1);
+  background: #fff;
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.errorMsg {
+  font-size: 0.9rem;
+  color: #e53e3e;
+  background: #fff5f5;
+  border: 1px solid #feb2b2;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 0;
+}
+
+.submitBtn {
+  padding: 14px;
+  background: linear-gradient(135deg, #0f3d66 0%, #1c7f62 100%);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+  margin-top: 4px;
+}
+
+.submitBtn:hover:not(:disabled) {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.submitBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Success State */
+.successIcon {
+  font-size: 4rem;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.successTitle {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #0f3d66;
+  text-align: center;
+  margin: 0 0 12px;
+}
+
+.successMsg {
+  font-size: 0.95rem;
+  color: #4a5568;
+  text-align: center;
+  line-height: 1.6;
+  margin: 0 0 28px;
+}
+
+.newBtn {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, #0f3d66 0%, #1c7f62 100%);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.newBtn:hover {
+  opacity: 0.9;
+}
+
+/* ── Role Cards ──────────────────────────────────────────────────── */
+.roleCards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.roleCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 10px 14px;
+  border: 2px solid #e0e8f0;
+  border-radius: 14px;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.roleCard:hover {
+  border-color: #0f3d66;
+  background: #eef4fb;
+  transform: translateY(-2px);
+}
+
+.roleCardActive {
+  border-color: #0f3d66;
+  background: linear-gradient(135deg, #eef4fb 0%, #e6f7f2 100%);
+  box-shadow: 0 4px 14px rgba(15, 61, 102, 0.15);
+  transform: translateY(-2px);
+}
+
+.roleIcon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.roleUrdu {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0f3d66;
+  line-height: 1.2;
+}
+
+.roleEnglish {
+  font-size: 0.72rem;
+  color: #6b7c94;
+  font-weight: 500;
+}
+
+/* Hint when no role selected */
+.roleHint {
+  text-align: center;
+  font-size: 0.88rem;
+  color: #8896ab;
+  padding: 8px 0 4px;
+  font-style: italic;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .card {
+    padding: 28px 16px 24px;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  .title {
+    font-size: 1.4rem;
+  }
+
+  .roleCards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

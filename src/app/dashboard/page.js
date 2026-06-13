@@ -88,6 +88,11 @@ export default function DashboardPage() {
         router.push('/Management');
     };
 
+    const GotoApplications = (e) => {
+        e.preventDefault();
+        router.push('/Applications');
+    };
+
     const handleLogout = () => {
         // Remove tokens or user info
         // localStorage.removeItem('token');
@@ -140,6 +145,10 @@ export default function DashboardPage() {
                         <a href="#EveningTech" className={styles.navItem}>
                             <span className={styles.navIcon}>👩‍🏫</span>
                             <span className={styles.navText}>Evening Teacher</span>
+                        </a>
+                        <a href="#Applications" className={styles.navItem} onClick={(e) => { e.preventDefault(); GotoApplications(e); }}>
+                            <span className={styles.navIcon}>📩</span>
+                            <span className={styles.navText}>Applications</span>
                         </a>
                         {ShowAdminPageTo.includes(userRoll) && (
                             <a href="#Management" className={styles.navItem} onClick={(e) => { e.preventDefault(); GotoManagement(e); }}>
@@ -253,6 +262,12 @@ export default function DashboardPage() {
                                     <div className={styles.moduleIcon}>💰</div>
                                     <h3 className={styles.moduleTitle}>Finances</h3>
                                     <p className={styles.moduleDesc}>Manage financial records</p>
+                                </div>
+
+                                <div className={styles.moduleCard} onClick={GotoApplications}>
+                                    <div className={styles.moduleIcon}>📩</div>
+                                    <h3 className={styles.moduleTitle}>Applications</h3>
+                                    <p className={styles.moduleDesc}>View queries &amp; complaints</p>
                                 </div>
 
                                 {ShowAdminPageTo.includes(userRoll) && (
