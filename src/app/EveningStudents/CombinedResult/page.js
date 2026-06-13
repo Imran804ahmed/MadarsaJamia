@@ -133,7 +133,10 @@ function CombinedResult() {
         const res = await fetch(url);
         const bytes = new Uint8Array(await res.arrayBuffer());
         let binary = '';
-        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+        const CHUNK = 8192;
+        for (let i = 0; i < bytes.length; i += CHUNK) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+        }
         return { family, b64: btoa(binary) };
       })
     );
@@ -148,9 +151,14 @@ function CombinedResult() {
       }`).join('');
     document.head.appendChild(style);
     await document.fonts.ready;
-    await document.fonts.load('800 1em Jameel');
-    await document.fonts.load('800 1em Faiz');
   };
+
+  // Pre-warm fonts and dynamic imports on mount so the first export is instant
+  useEffect(() => {
+    loadUrduFonts().catch(() => {});
+    import('html2canvas').then(m => { _html2canvas = m.default; }).catch(() => {});
+    import('jspdf').then(m => { _jsPDF = m.jsPDF; }).catch(() => {});
+  }, []);
 
   const captureCanvas = async () => {
     if (!_html2canvas) _html2canvas = (await import('html2canvas')).default;
@@ -162,7 +170,7 @@ function CombinedResult() {
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     try {
       return await _html2canvas(el, {
-        scale: 2,
+        scale: 1.5,
         useCORS: true,
         allowTaint: false,
         logging: false,
@@ -686,14 +694,18 @@ function CombinedResult() {
                           const isSkipped = !!skippedSubjs[field];
                           return (
                             <td key={field} className={styles.markCell} style={{ opacity: isSkipped ? 0.35 : 1 }}>
-                              <input
-                                type="number"
-                                className={`${styles.markInput} ${isChanged ? styles.markInputChanged : ''}`}
-                                value={displayVal}
-                                min="0"
-                                max={getSubjMax(field)}
-                                onChange={(e) => handleMarkChange(rollNumber, field, e.target.value)}
-                              />
+                              {exportMode ? (
+                                <span className={styles.markExport}>{displayVal !== '' ? displayVal : '-'}</span>
+                              ) : (
+                                <input
+                                  type="number"
+                                  className={`${styles.markInput} ${isChanged ? styles.markInputChanged : ''}`}
+                                  value={displayVal}
+                                  min="0"
+                                  max={getSubjMax(field)}
+                                  onChange={(e) => handleMarkChange(rollNumber, field, e.target.value)}
+                                />
+                              )}
                             </td>
                           );
                         })}
