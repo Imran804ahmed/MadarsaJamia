@@ -7,10 +7,30 @@ import { ShowAdminPageTo } from '../utils/constants';
 
 export default function DashboardPage() {
     const router = useRouter();
-    const [sidebarOpen, setSidebarOpen] = useState(true);
+    const [sidebarOpen, setSidebarOpen] = useState(false);
     const [userRoll, setUserRoll] = useState('Admin');
     const [userName, setUserName] = useState('User');
     const [userInitial, setUserInitial] = useState('A');
+
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            if (window.innerWidth >= 769) setSidebarOpen(true);
+            const handleResize = () => {
+                if (window.innerWidth >= 769) setSidebarOpen(true);
+            };
+            window.addEventListener('resize', handleResize);
+            return () => window.removeEventListener('resize', handleResize);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (typeof window !== 'undefined' && sidebarOpen && window.innerWidth <= 768) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
+        return () => { document.body.style.overflow = ''; };
+    }, [sidebarOpen]);
 
     useEffect(() => {
         const loadUserRoll = () => {
@@ -93,6 +113,11 @@ export default function DashboardPage() {
         router.push('/Applications');
     };
 
+    const GotoAlGhaffar = (e) => {
+        e.preventDefault();
+        router.push('/AlGhaffar');
+    };
+
     const handleLogout = () => {
         // Remove tokens or user info
         // localStorage.removeItem('token');
@@ -111,6 +136,13 @@ export default function DashboardPage() {
     return (
         <SessionGuard>
             <main className={styles.container}>
+                {sidebarOpen && (
+                    <div
+                        className={styles.sidebarOverlay}
+                        onClick={() => setSidebarOpen(false)}
+                        aria-hidden="true"
+                    />
+                )}
                 <aside className={`${styles.sidebar} ${sidebarOpen ? styles.open : ''}`}>
                     <div className={styles.sidebarHeader}>
                         <div className={styles.brandLogo}>📚</div>
@@ -268,6 +300,12 @@ export default function DashboardPage() {
                                     <div className={styles.moduleIcon}>📩</div>
                                     <h3 className={styles.moduleTitle}>Applications</h3>
                                     <p className={styles.moduleDesc}>View queries &amp; complaints</p>
+                                </div>
+
+                                <div className={styles.moduleCard} onClick={GotoAlGhaffar}>
+                                    <div className={styles.moduleIcon}>🕌</div>
+                                    <h3 className={styles.moduleTitle}>Al-Ghaffar</h3>
+                                    <p className={styles.moduleDesc}>Manage Al-Ghaffar branch modules</p>
                                 </div>
 
                                 {ShowAdminPageTo.includes(userRoll) && (

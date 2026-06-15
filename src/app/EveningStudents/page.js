@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import SessionGuard from '../components/SessionGuard';
 import { ShowEvennPageTo } from '../utils/constants';
 import styles from './EveningStudents.module.css';
+import { getAuthHeaders } from '../utils/getAuthHeaders.js';
 
 const YEARS = ['2021', '2022', '2023', '2024', '2025', '2026'];
 const CLASSES = [
@@ -40,7 +41,7 @@ export default function EveningStudents() {
             if (selectedResident) params.set('resident', selectedResident);
             if (selectedYear) params.set('year', selectedYear);
 
-            const res = await fetch(`api/even_stds?${params.toString()}`);
+            const res = await fetch(`api/even_stds?${params.toString()}`, { headers: getAuthHeaders() });
             const json = await res.json();
             setStudents(json.data ?? []);
         } catch (err) {
@@ -76,7 +77,7 @@ export default function EveningStudents() {
 
         try {
             setLoading(true);
-            const res = await fetch('api/even_stds');
+            const res = await fetch('api/even_stds', { headers: getAuthHeaders() });
             const json = await res.json();
             setStudents(json.data ?? []);
         } catch (err) {
@@ -94,7 +95,7 @@ export default function EveningStudents() {
         try {
             const response = await fetch('api/even_stds', {
                 method: 'DELETE',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders(),
                 body: JSON.stringify({
                     roll_number: student.roll_number,
                     std_class: student.std_class,

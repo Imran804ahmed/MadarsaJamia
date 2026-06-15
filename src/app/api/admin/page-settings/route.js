@@ -7,7 +7,7 @@ export async function GET() {
   try {
     const db = await createConnection();
     const [rows] = await db.query(
-      "SELECT page_name, display_name, is_active FROM portal_pages ORDER BY page_name ASC"
+      "SELECT page_name, display_name, is_active FROM access_portal_pages ORDER BY page_name ASC"
     );
     return NextResponse.json({ success: true, data: rows });
   } catch (error) {
@@ -29,7 +29,7 @@ export async function PUT(request) {
 
     const db = await createConnection();
     const [result] = await db.execute(
-      "UPDATE portal_pages SET is_active = ? WHERE page_name = ?",
+      "UPDATE access_portal_pages SET is_active = ? WHERE page_name = ?",
       [Number(is_active), page_name]
     );
 

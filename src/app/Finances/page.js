@@ -3,8 +3,9 @@ import { useMemo, useState, useEffect } from 'react';
 import styles from './Finances.module.css';
 import { useRouter } from 'next/navigation';
 import SessionGuard from '../components/SessionGuard';
-import { ShowFinPageTo } from '../utils/constants' 
+import { ShowFinPageTo } from '../utils/constants'
 // import {decryptValue} from '../components/encryption';
+import { getAuthHeaders } from '../utils/getAuthHeaders.js';
 
 export default function Finances() {
     const router = useRouter();
@@ -209,7 +210,7 @@ export default function Finances() {
 
     const fetchData = async () => {
         try {
-            const data = await fetch(`api/finance/slips`)
+            const data = await fetch(`api/finance/slips`, { headers: getAuthHeaders() })
             const response = await data.json()
 
             // Filter entries where slip_method is "Complex Jamia Ali" and Pay_mode is 'IN'
@@ -427,7 +428,7 @@ export default function Finances() {
             console.log('selectedDept--->', selectedDept)
             console.log("params.toString()--->", params.toString())
             setLoading(true);
-            const res = await fetch(`api/finance/slips?${params.toString()}`);
+            const res = await fetch(`api/finance/slips?${params.toString()}`, { headers: getAuthHeaders() });
             const json = await res.json();
             console.log('json.data-->', json.data)
             setStudents(json.data ?? []);
@@ -543,7 +544,7 @@ export default function Finances() {
         // Trigger fetch with the cleared filters
         setTimeout(async () => {
             try {
-                const data = await fetch(`api/finance/slips`)
+                const data = await fetch(`api/finance/slips`, { headers: getAuthHeaders() })
                 const response = await data.json()
                 setStudents(response.data)
                 console.log("response--->", response)
@@ -566,7 +567,7 @@ export default function Finances() {
         try {
             const response = await fetch('api/finance/slips', {
                 method: 'DELETE',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders(),
                 body: JSON.stringify({ id: deleteTarget.id }),
             });
 

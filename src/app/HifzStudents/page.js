@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link'
 import SessionGuard from '../components/SessionGuard';
 import { ShowHifzPageTo } from '../utils/constants'
+import { getAuthHeaders } from '../utils/getAuthHeaders.js';
 
 export default function NazraStudents() {
     const router = useRouter();
@@ -45,7 +46,7 @@ export default function NazraStudents() {
         try {
             const response = await fetch('api/users', {
                 method: 'DELETE',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders(),
                 body: JSON.stringify({ roll_number: student.roll_number }),
             });
 
@@ -158,7 +159,7 @@ export default function NazraStudents() {
             // if (searchQueryByName) params.set('byName', searchQueryByName); // e.g. "2025"
 
             console.log("params.toString()--->", params.toString())
-            const res = await fetch(`api/users?${params.toString()}`);
+            const res = await fetch(`api/users?${params.toString()}`, { headers: getAuthHeaders() });
             const json = await res.json();
             console.log('json.data-->', json.data)
             setStudents(json.data ?? []);
@@ -209,7 +210,7 @@ export default function NazraStudents() {
         // Trigger fetch with the cleared filters
         setTimeout(async () => {
             try {
-                const res = await fetch(`api/users`);
+                const res = await fetch(`api/users`, { headers: getAuthHeaders() });
                 const json = await res.json();
                 console.log('json.data-->', json.data)
                 setStudents(json.data ?? []);

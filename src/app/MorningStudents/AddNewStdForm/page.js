@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import imageCompression from 'browser-image-compression';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowMornPageTo } from '../../utils/constants';
+import { getAuthHeadersFormData } from '../../utils/getAuthHeaders.js';
 
 const DARJA_OPTIONS = [
   { value: 'Oula', label: 'Oula (First Year)' },
@@ -137,6 +138,7 @@ export default function AddMorningStudent() {
     try {
       const response = await fetch('/portal/api/morn_stds', {
         method: 'POST',
+        headers: getAuthHeadersFormData(),
         body: form,
       });
 

@@ -7,6 +7,7 @@ import imageCompression from 'browser-image-compression';
 import SessionGuard from '../../components/SessionGuard';
 import CustomDropdown from '../../components/CustomDropdown';
 import { ShowHifzPageTo } from '../../utils/constants';
+import { getAuthHeaders, getAuthHeadersFormData } from '../../utils/getAuthHeaders.js';
 
 export default function EditProfileLayout() {
   return (
@@ -66,7 +67,7 @@ function EditProfile() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const data = await fetch('/portal/api/users');
+        const data = await fetch('/portal/api/users', { headers: getAuthHeaders() });
         const response = await data.json();
         setStudents(response.data);
 
@@ -190,6 +191,7 @@ function EditProfile() {
     try {
       const response = await fetch('/portal/api/users', {
         method: 'PUT',
+        headers: getAuthHeadersFormData(),
         body: formDataToSend,
       });
 

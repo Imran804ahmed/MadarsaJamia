@@ -5,12 +5,21 @@ import { useState, useEffect } from 'react';
 import SessionGuard from "../../components/SessionGuard";
 import { ShowAdminPageTo } from '../../utils/constants';
 
+const PAGE_URLS = {
+    RequestForm:   '/portal/request',
+    MornStdResult: '/portal/morn_std_result',
+    EvenStdResult: '/portal/even_std_result',
+};
+
 const PAGE_ICONS = {
     NazraStudents:    { icon: '📖', color: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)' },
     HifzStudents:     { icon: '✨', color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' },
     MorningStudents:  { icon: '🌅', color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)' },
     EveningStudents:  { icon: '🌙', color: 'linear-gradient(135deg, #4facfe 0%, #0f3d66 100%)' },
     Finances:         { icon: '💰', color: 'linear-gradient(135deg, #1c7f62 0%, #43e97b 100%)' },
+    RequestForm:      { icon: '📝', color: 'linear-gradient(135deg, #f7971e 0%, #ffd200 100%)' },
+    MornStdResult:    { icon: '🌄', color: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)' },
+    EvenStdResult:    { icon: '🌃', color: 'linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)' },
 };
 
 export default function PageAccessPage() {
@@ -40,7 +49,8 @@ export default function PageAccessPage() {
         try {
             const res = await fetch('/portal/api/admin/page-settings');
             const data = await res.json();
-            if (data.success) setPages(data.data);
+            const ALLOWED = ['RequestForm', 'MornStdResult', 'EvenStdResult'];
+            if (data.success) setPages(data.data.filter(p => ALLOWED.includes(p.page_name)));
             else setError('Failed to load page settings.');
         } catch {
             setError('Failed to load page settings.');
@@ -141,16 +151,19 @@ export default function PageAccessPage() {
                                     const meta = PAGE_ICONS[p.page_name] || { icon: '📄', color: '#e8ecf1' };
                                     return (
                                         <div key={p.page_name} className={`${styles.pageCard} ${p.is_active === 0 ? styles.inactive : ''}`}>
-                                            <div className={styles.cardIcon} style={{ background: meta.color }}>
-                                                {meta.icon}
+                                            <div className={styles.cardIconWrap}>
+                                                <div className={styles.cardIcon} style={{ background: meta.color }}>
+                                                    {meta.icon}
+                                                </div>
                                             </div>
                                             <div className={styles.cardBody}>
                                                 <h3 className={styles.cardTitle}>{p.display_name}</h3>
+                                                <span className={styles.cardUrl}>{PAGE_URLS[p.page_name]}</span>
+                                            </div>
+                                            <div className={styles.cardFooter}>
                                                 <span className={p.is_active === 1 ? styles.badgeActive : styles.badgeInactive}>
                                                     {p.is_active === 1 ? 'Active' : 'Inactive'}
                                                 </span>
-                                            </div>
-                                            <div className={styles.cardToggle}>
                                                 <label className={styles.toggleSwitch} title={p.is_active === 1 ? 'Click to deactivate' : 'Click to activate'}>
                                                     <input
                                                         type="checkbox"

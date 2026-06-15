@@ -1,0 +1,1801 @@
+/* ═══════════════════════════════════════
+   PAGE SHELL
+═══════════════════════════════════════ */
+.pageShell {
+  min-height: 100vh;
+  padding: 0;
+  background: #eef2f7;
+  color: #0f172a;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* ── Top Bar ── */
+.topBar {
+  background: linear-gradient(135deg, #064e3b 0%, #0f766e 60%, #0891b2 100%);
+  padding: 22px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.topBarLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.breadcrumb {
+  margin: 0;
+  color: rgba(255,255,255,0.65);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.breadcrumb span { opacity: 0.5; }
+
+.heading {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  color: rgba(255,255,255,0.7);
+  font-size: 0.88rem;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1.5px solid rgba(255,255,255,0.35);
+  border-radius: 12px;
+  background: rgba(255,255,255,0.12);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+}
+
+.backButton:hover {
+  background: rgba(255,255,255,0.22);
+  transform: translateY(-1px);
+}
+
+/* ── Student Card ── */
+.studentBanner {
+  max-width: 1420px;
+  margin: 24px auto 0;
+  padding: 0 24px;
+}
+
+.studentCard {
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 18px rgba(15,23,42,0.07);
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.studentAvatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #064e3b, #0f766e);
+  color: #ffffff;
+  font-size: 1.4rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.studentCardInfo {
+  flex: 1;
+  display: flex;
+  gap: 20px 40px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.infoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 90px;
+}
+
+.infoLabel {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #0f766e;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.infoValue {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.residentBadge {
+  align-self: center;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  white-space: nowrap;
+}
+
+/* ── Main Layout (Form + Preview) ── */
+.mainLayout {
+  max-width: 1420px;
+  margin: 20px auto 32px;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 20px;
+  align-items: start;
+}
+
+/* ── Form Card ── */
+.formCard {
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 18px rgba(15,23,42,0.07);
+  overflow: hidden;
+}
+
+.formCardHeader {
+  padding: 18px 24px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.formCardTitle {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #07172d;
+}
+
+.formCardKicker {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #0f766e;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin: 0 0 3px;
+}
+
+.formTypeBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.72rem;
+  font-weight: 800;
+  border: 1px solid #bbf7d0;
+}
+
+.formBody {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ── Form Sections ── */
+.formSection {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.formSectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid #f1f5f9;
+}
+
+.formSectionIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #f0fdf4;
+  color: #0f766e;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.formSectionTitle {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #334155;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin: 0;
+}
+
+.formGrid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.formGrid3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+}
+
+.DevInputField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.DevInputField.span2 {
+  grid-column: span 2;
+}
+
+.DevInputField.span3 {
+  grid-column: 1 / -1;
+}
+
+.InputLabel {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #475569;
+  letter-spacing: 0.01em;
+}
+
+.InputWrapper {
+  position: relative;
+}
+
+.InputPrefix {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #64748b;
+  pointer-events: none;
+  user-select: none;
+}
+
+.InputField {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.92rem;
+  font-family: inherit;
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+  box-sizing: border-box;
+  appearance: none;
+}
+
+.InputField.withPrefix {
+  padding-left: 44px;
+}
+
+.InputField:hover {
+  border-color: #94a3b8;
+  background: #ffffff;
+}
+
+.InputField:focus {
+  outline: none;
+  border-color: #0f766e;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(15,118,110,0.12);
+}
+
+textarea.InputField {
+  min-height: 78px;
+  padding: 10px 13px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* ── Form Footer ── */
+.formFooter {
+  padding: 16px 24px 20px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.submitButton {
+  min-height: 46px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #064e3b, #0f766e);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(15,118,110,0.28);
+  transition: transform 0.18s, box-shadow 0.18s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.submitButton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(15,118,110,0.34);
+}
+
+.submitButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Preview Panel ── */
+.previewPanel {
+  position: sticky;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.previewCard {
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 18px rgba(15,23,42,0.07);
+  overflow: hidden;
+}
+
+.previewCardHeader {
+  padding: 14px 20px;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.previewCardTitle {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #334155;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin: 0;
+}
+
+.liveBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fef9c3;
+  color: #854d0e;
+  font-size: 0.68rem;
+  font-weight: 800;
+  border: 1px solid #fde68a;
+}
+
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(0.7); }
+}
+
+.previewScroller {
+  padding: 16px;
+  overflow-x: auto;
+}
+
+/* ── Export Buttons ── */
+.exportCard {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 14px rgba(15,23,42,0.06);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exportTitle {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin: 0 0 4px;
+}
+
+.exportRow {
+  display: flex;
+  gap: 8px;
+}
+
+.pdfButton,
+.jpgButton,
+.printButton {
+  flex: 1;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 11px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pdfButton {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.jpgButton {
+  background: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+
+.printButton {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.pdfButton:hover,
+.jpgButton:hover,
+.printButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+}
+
+/* ════════════════════════════════════════
+   VOUCHER SHEET DESIGN
+════════════════════════════════════════ */
+.voucherSheet {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.14), 0 2px 6px rgba(0,0,0,0.06);
+  font-family: "Segoe UI", Arial, sans-serif;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Decorative side accent */
+.voucherSheet::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #064e3b 0%, #0f766e 50%, #0891b2 100%);
+}
+
+/* removed: voucherHeaderTop, voucherHeaderText (layout changed to centered column) */
+
+/* ── Voucher Header ── */
+.voucherHeader {
+  background: linear-gradient(160deg, #042f20 0%, #064e3b 45%, #0f766e 100%);
+  padding: 16px 20px 14px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.voucherLogo {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  margin: 0 auto 10px;
+  object-fit: contain;
+  filter: brightness(0) invert(1) drop-shadow(0 1px 4px rgba(0,0,0,0.3));
+}
+
+.voucherDivider {
+  width: 60px;
+  height: 1.5px;
+  background: rgba(255,255,255,0.3);
+  margin: 0 auto 10px;
+  border-radius: 2px;
+}
+
+.voucherInstitution {
+  margin: 0 0 3px;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: 0.3px;
+}
+
+.voucherBranch {
+  margin: 0 0 10px;
+  color: rgba(255,255,255,0.68);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.voucherTitleBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.28);
+  border-radius: 6px;
+  padding: 5px 14px;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.voucherTitleBadge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+  flex-shrink: 0;
+}
+
+/* ── Voucher Meta Bar ── */
+.voucherMeta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f0fdf4;
+  border-bottom: 1.5px solid #d1fae5;
+}
+
+.voucherMetaCell {
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.voucherMetaCell:first-child {
+  border-right: 1px solid #d1fae5;
+}
+
+.voucherMetaKey {
+  font-size: 9px;
+  font-weight: 800;
+  color: #0f766e;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.voucherMetaVal {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #064e3b;
+}
+
+/* ── Voucher Body ── */
+.voucherBody {
+  padding: 14px 18px 14px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.voucherSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.voucherSectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+}
+
+.voucherSectionDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #0f766e;
+  flex-shrink: 0;
+}
+
+.voucherSectionTitle {
+  font-size: 9px;
+  font-weight: 900;
+  color: #0f766e;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin: 0;
+}
+
+.voucherTable {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+
+.voucherTable tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.voucherTable td {
+  padding: 6px 10px;
+  font-size: 11px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.voucherTable tr:last-child td {
+  border-bottom: none;
+}
+
+.voucherTable .tdKey {
+  color: #64748b;
+  font-weight: 600;
+  width: 42%;
+  white-space: nowrap;
+}
+
+.voucherTable .tdVal {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+/* ── Amount Box ── */
+.voucherAmountBox {
+  background: linear-gradient(135deg, #064e3b 0%, #0f766e 100%);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.voucherAmountBox::before {
+  content: 'Rs';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 60px;
+  font-weight: 900;
+  color: rgba(255,255,255,0.06);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.voucherAmountLabel {
+  font-size: 9px;
+  font-weight: 800;
+  color: rgba(255,255,255,0.7);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.voucherAmountValue {
+  font-size: 26px;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+}
+
+.voucherAmountSub {
+  font-size: 9.5px;
+  color: rgba(255,255,255,0.65);
+}
+
+/* ── Perforated Divider ── */
+.voucherPerf {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 -1px;
+  position: relative;
+  margin: 0 -1px;
+}
+
+.voucherPerfLine {
+  flex: 1;
+  border-top: 2px dashed #d1fae5;
+}
+
+.voucherPerfCircleLeft,
+.voucherPerfCircleRight {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #eef2f7;
+  flex-shrink: 0;
+  border: 1px solid #e2e8f0;
+}
+
+/* ── Remarks ── */
+.voucherRemarks {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 10.5px;
+  color: #78350f;
+  line-height: 1.4;
+}
+
+.voucherRemarksLabel {
+  font-size: 9px;
+  font-weight: 800;
+  color: #b45309;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 2px;
+}
+
+/* ── Signature Section ── */
+.voucherSignSection {
+  padding: 10px 18px 12px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.signatureBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex: 1;
+}
+
+.signatureLine {
+  width: 90px;
+  border-bottom: 1.5px solid #94a3b8;
+  margin-bottom: 4px;
+}
+
+.signatureLabel {
+  font-size: 9px;
+  color: #94a3b8;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.signatureName {
+  font-size: 10px;
+  font-weight: 800;
+  color: #334155;
+  text-align: center;
+}
+
+/* ── Footer Note ── */
+.voucherFooterNote {
+  background: #f8fafc;
+  border-top: 1px solid #f1f5f9;
+  padding: 7px 18px 9px 22px;
+  text-align: center;
+  font-size: 9px;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+/* ════════════════════════════════════════
+   FEE HISTORY SECTION
+════════════════════════════════════════ */
+.historySection {
+  max-width: 1420px;
+  margin: 0 auto 28px;
+  padding: 0 24px;
+}
+
+.historyCard {
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 18px rgba(15,23,42,0.07);
+  overflow: hidden;
+}
+
+.historyHeader {
+  padding: 16px 24px;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.historyHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.historyIcon {
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.historyKicker {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #0f766e;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.historyTitle {
+  margin: 2px 0 0;
+  font-size: 1rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.historyFilters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.historyYearSelect {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.historyYearSelect:focus {
+  outline: none;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15,118,110,0.1);
+}
+
+.historyCount {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.reportBtn {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #064e3b, #0f766e);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(15,118,110,0.25);
+  transition: transform 0.15s, box-shadow 0.15s;
+  white-space: nowrap;
+}
+
+.reportBtn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(15,118,110,0.32);
+}
+
+.reportBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.historyLoading {
+  display: flex;
+  justify-content: center;
+  padding: 32px;
+}
+
+.historyEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 24px;
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.historyEmpty span { font-size: 2rem; }
+
+/* Desktop table */
+.historyTableWrap {
+  overflow-x: auto;
+}
+
+.historyTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.historyTable thead tr {
+  background: #f8fafc;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.historyTable th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.historyTable tbody tr {
+  border-bottom: 1px solid #f1f5f9;
+  transition: background 0.15s;
+}
+
+.historyTable tbody tr:hover { background: #f8fafc; }
+.historyTable tbody tr:last-child { border-bottom: none; }
+
+.historyTable td {
+  padding: 10px 14px;
+  color: #334155;
+  vertical-align: middle;
+}
+
+.htdSerial {
+  color: #94a3b8;
+  font-weight: 700;
+  font-size: 0.78rem;
+  width: 32px;
+}
+
+.voucherTag {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.75rem;
+  font-weight: 800;
+  border: 1px solid #bbf7d0;
+  white-space: nowrap;
+}
+
+.htdMonth {
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.htdAmount {
+  font-weight: 800;
+  color: #064e3b;
+  white-space: nowrap;
+}
+
+.htdRemarks {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+/* Summary bar */
+.historySummary {
+  padding: 12px 20px;
+  background: #f0fdf4;
+  border-top: 1px solid #d1fae5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: #064e3b;
+}
+
+.historySummary strong {
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+/* Action buttons in table */
+.htdActions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.htdBtn {
+  min-height: 30px;
+  padding: 0 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background: #f8fafc;
+  cursor: pointer;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.htdBtn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+.htdBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.htdBtnDown { color: #1e40af; border-color: #bfdbfe; background: #eff6ff; }
+.htdBtnDown:hover { background: #dbeafe; border-color: #93c5fd; }
+
+.htdBtnDel { color: #dc2626; border-color: #fecaca; background: #fff5f5; }
+.htdBtnDel:hover { background: #fee2e2; border-color: #fca5a5; }
+
+/* Mobile card actions */
+.hmcActions {
+  display: flex;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.hmcActions .htdBtn {
+  flex: 1;
+  justify-content: center;
+  min-height: 36px;
+  font-size: 12px;
+}
+
+/* ── Modals ── */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15,23,42,0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modalBox {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 24px 70px rgba(15,23,42,0.25);
+  animation: fadeUp 0.2s ease;
+}
+
+.modalHeader {
+  padding: 18px 22px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  background: #ffffff;
+  border-radius: 20px 20px 0 0;
+  z-index: 1;
+}
+
+.modalKicker {
+  margin: 0 0 3px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #0f766e;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.modalTitle {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.modalClose {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.modalClose:hover { background: #fee2e2; color: #dc2626; border-color: #fca5a5; }
+
+.modalBody {
+  padding: 20px 22px;
+}
+
+.modalFooter {
+  padding: 14px 22px 18px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.modalCancelBtn {
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 11px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.modalCancelBtn:hover { background: #f1f5f9; }
+
+.modalSaveBtn {
+  min-height: 42px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #064e3b, #0f766e);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 6px 18px rgba(15,118,110,0.25);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.modalSaveBtn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(15,118,110,0.3); }
+.modalSaveBtn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* View grid */
+.viewGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.viewItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.viewItemFull { grid-column: 1 / -1; }
+
+.viewLabel {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #0f766e;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.viewVal {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.4;
+}
+
+.viewVoucher {
+  color: #047857;
+  font-size: 0.95rem;
+}
+
+.viewAmount {
+  color: #064e3b;
+  font-size: 1.1rem;
+}
+
+/* Edit grid */
+.editGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.editSpanFull { grid-column: 1 / -1; }
+
+/* Mobile cards (hidden on desktop) */
+.historyMobileList { display: none; }
+
+.historyMobileCard {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.historyMobileCard:last-child { border-bottom: none; }
+
+.hmcTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hmcRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.hmcLabel {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+.hmcVal {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #334155;
+  text-align: right;
+}
+
+.hmcRemarks {
+  font-size: 0.8rem;
+  color: #64748b;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 6px;
+  padding: 6px 10px;
+  line-height: 1.4;
+}
+
+/* ════════════════════════════════════════
+   LOADING / EMPTY STATES
+════════════════════════════════════════ */
+.loadingShell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+}
+
+.loadingCard {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 48px 56px;
+  text-align: center;
+  box-shadow: 0 4px 18px rgba(15,23,42,0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.spinner {
+  width: 44px;
+  height: 44px;
+  border: 4px solid #d1fae5;
+  border-top-color: #0f766e;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.fvSpinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.loadingText {
+  font-size: 0.95rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.emptyCard {
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #fecaca;
+  padding: 32px;
+  text-align: center;
+  color: #dc2626;
+  font-weight: 600;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+/* ════════════════════════════════════════
+   POPUP
+════════════════════════════════════════ */
+.popupOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+.popupBox {
+  width: min(400px, 92vw);
+  padding: 28px 32px;
+  border-radius: 20px;
+  background: #ffffff;
+  text-align: center;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.25);
+  animation: fadeUp 0.22s ease;
+}
+
+.successBox { border-top: 5px solid #10b981; }
+.errorBox   { border-top: 5px solid #ef4444; }
+
+.popupIcon { font-size: 36px; margin-bottom: 10px; }
+.popupMessage { margin: 0; color: #334155; font-size: 0.95rem; font-weight: 600; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ════════════════════════════════════════
+   RESPONSIVE — TABLET  (≤ 960px)
+════════════════════════════════════════ */
+@media (max-width: 960px) {
+  .mainLayout {
+    grid-template-columns: 1fr;
+    padding: 0 16px;
+    margin: 16px auto 28px;
+    gap: 16px;
+  }
+
+  .previewPanel {
+    position: static;
+  }
+
+  .voucherSheet {
+    max-width: 420px;
+  }
+}
+
+/* ════════════════════════════════════════
+   RESPONSIVE — MOBILE  (≤ 640px)
+════════════════════════════════════════ */
+@media (max-width: 640px) {
+
+  /* Top bar */
+  .topBar {
+    padding: 14px 16px 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .heading {
+    font-size: 1.15rem;
+  }
+
+  .subtitle {
+    font-size: 0.8rem;
+  }
+
+  .breadcrumb {
+    font-size: 0.65rem;
+  }
+
+  .backButton {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+    font-size: 0.85rem;
+  }
+
+  /* Student banner */
+  .studentBanner {
+    padding: 0 12px;
+    margin-top: 12px;
+  }
+
+  .studentCard {
+    padding: 14px 14px;
+    gap: 12px;
+    border-radius: 14px;
+  }
+
+  .studentAvatar {
+    width: 44px;
+    height: 44px;
+    font-size: 1.2rem;
+    border-radius: 11px;
+  }
+
+  .studentCardInfo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 12px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .infoItem {
+    min-width: 0;
+  }
+
+  .infoValue {
+    font-size: 0.82rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .residentBadge {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
+
+  /* Main layout */
+  .mainLayout {
+    padding: 0 12px;
+    margin: 12px auto 24px;
+    gap: 12px;
+  }
+
+  /* Form card */
+  .formCard {
+    border-radius: 16px;
+  }
+
+  .formCardHeader {
+    padding: 14px 14px 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .formCardTitle {
+    font-size: 0.95rem;
+  }
+
+  .formTypeBadge {
+    font-size: 0.7rem;
+    padding: 3px 10px;
+  }
+
+  .formBody {
+    padding: 14px 14px;
+    gap: 18px;
+  }
+
+  .formSectionIcon {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+
+  .formSectionTitle {
+    font-size: 0.75rem;
+  }
+
+  /* Collapse all grids to single column */
+  .formGrid2,
+  .formGrid3 {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .DevInputField.span2,
+  .DevInputField.span3 {
+    grid-column: 1;
+  }
+
+  /* Inputs */
+  .InputField {
+    min-height: 48px;
+    font-size: 1rem;   /* prevents iOS zoom on focus */
+    border-radius: 11px;
+  }
+
+  textarea.InputField {
+    min-height: 72px;
+  }
+
+  .InputLabel {
+    font-size: 0.8rem;
+  }
+
+  /* Footer */
+  .formFooter {
+    padding: 12px 14px 16px;
+  }
+
+  .submitButton {
+    width: 100%;
+    justify-content: center;
+    min-height: 50px;
+    font-size: 0.95rem;
+    border-radius: 14px;
+  }
+
+  /* Preview card */
+  .previewCard {
+    border-radius: 16px;
+  }
+
+  .previewCardHeader {
+    padding: 12px 14px;
+  }
+
+  .previewScroller {
+    padding: 12px;
+  }
+
+  .voucherSheet {
+    max-width: 100%;
+    border-radius: 12px;
+  }
+
+  /* Modals on mobile */
+  .modalBox {
+    max-width: 100%;
+    border-radius: 16px;
+  }
+
+  .modalHeader { padding: 14px 16px 12px; }
+  .modalBody   { padding: 14px 16px; }
+  .modalFooter { padding: 12px 16px 14px; }
+
+  .viewGrid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .editGrid { grid-template-columns: 1fr; gap: 12px; }
+  .editSpanFull { grid-column: 1; }
+
+  .modalCancelBtn,
+  .modalSaveBtn { min-height: 46px; flex: 1; justify-content: center; }
+  .modalFooter  { flex-direction: row; }
+
+  /* History section */
+  .historySection {
+    padding: 0 12px;
+    margin-bottom: 20px;
+  }
+
+  .historyHeader {
+    padding: 14px 14px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .historyFilters {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .historyYearSelect {
+    flex: 1;
+  }
+
+  .reportBtn {
+    width: 100%;
+    justify-content: center;
+    min-height: 42px;
+  }
+
+  .historyTableWrap { display: none; }
+  .historyMobileList { display: block; }
+
+  .historySummary {
+    padding: 10px 14px;
+    font-size: 0.82rem;
+  }
+
+  /* Export card */
+  .exportCard {
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+
+  .exportRow {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .pdfButton,
+  .jpgButton,
+  .printButton {
+    min-height: 46px;
+    font-size: 0.75rem;
+    border-radius: 10px;
+    padding: 0 6px;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+/* ════════════════════════════════════════
+   RESPONSIVE — SMALL MOBILE  (≤ 380px)
+════════════════════════════════════════ */
+@media (max-width: 380px) {
+  .topBar {
+    padding: 12px 12px 14px;
+  }
+
+  .heading {
+    font-size: 1rem;
+  }
+
+  .studentBanner {
+    padding: 0 10px;
+  }
+
+  .mainLayout {
+    padding: 0 10px;
+  }
+
+  .formBody {
+    padding: 12px 12px;
+  }
+
+  .formCardHeader {
+    padding: 12px 12px 10px;
+  }
+
+  .formFooter {
+    padding: 10px 12px 14px;
+  }
+
+  .studentCardInfo {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 10px;
+  }
+
+  .exportRow {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .pdfButton,
+  .jpgButton,
+  .printButton {
+    font-size: 0.7rem;
+  }
+
+  .historySection {
+    padding: 0 10px;
+  }
+}
+
+/* ════════════════════════════════════════
+   PRINT
+════════════════════════════════════════ */
+@media print {
+  .topBar,
+  .studentBanner,
+  .formCard,
+  .exportCard,
+  .historySection,
+  .popupOverlay { display: none !important; }
+
+  .pageShell { background: #fff; padding: 0; }
+  .mainLayout { display: block; padding: 0; margin: 0; }
+  .previewPanel { position: static; }
+  .previewCard { border: none; box-shadow: none; border-radius: 0; }
+  .previewCardHeader { display: none; }
+  .previewScroller { padding: 0; }
+  .voucherSheet {
+    max-width: 100%;
+    box-shadow: none;
+    border-radius: 0;
+  }
+}

@@ -64,7 +64,40 @@ const calcSetStats = (set, marks) => {
   return { obtained: hasAny ? obtained : '-', total, pct };
 };
 
+function PageUnavailableScreen() {
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f0f4f8', padding: '24px' }}>
+      <div style={{ background: '#fff', borderRadius: '20px', padding: '48px 32px', textAlign: 'center', maxWidth: '460px', boxShadow: '0 4px 32px rgba(0,0,0,0.10)' }}>
+        <div style={{ fontSize: '60px', marginBottom: '20px' }}>🔒</div>
+        <h2 style={{ fontSize: '1.3rem', color: '#1e293b', marginBottom: '10px', fontWeight: 700 }}>Yeh Sahfa Filhal Band Hai</h2>
+        <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.7, margin: 0 }}>
+          Yeh sahfa abhi publicly available nahi hai.<br />Baad mein dobara koshish karein.
+        </p>
+        <p style={{ direction: 'rtl', color: '#1c7f62', fontSize: '0.9rem', fontWeight: 600, marginTop: '12px', marginBottom: 0 }}>
+          یہ صفحہ ابھی دستیاب نہیں ہے۔ بعد میں کوشش کریں۔
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function EvenStdResultLayout() {
+  const [pageActive, setPageActive] = useState(null);
+
+  useEffect(() => {
+    fetch('/portal/api/admin/page-settings')
+      .then(r => r.json())
+      .then(data => {
+        if (data.success) {
+          const p = data.data.find(pg => pg.page_name === 'EvenStdResult');
+          setPageActive(p ? p.is_active === 1 : true);
+        } else setPageActive(true);
+      })
+      .catch(() => setPageActive(true));
+  }, []);
+
+  if (pageActive === null) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style={{ color: '#64748b' }}>Loading...</span></div>;
+  if (!pageActive) return <PageUnavailableScreen />;
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <EvenStdResult />

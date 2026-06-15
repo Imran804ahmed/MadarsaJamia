@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowFinPageTo } from '../../utils/constants';
+import { getAuthHeaders } from '../../utils/getAuthHeaders.js';
 // import { decryptValue } from '../../../../encryption';
 import { decryptValue } from '../../../../lib/encryption';
 
@@ -58,7 +59,7 @@ function GenerateReceipt() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const data = await fetch('/portal/api/finance/slips');
+        const data = await fetch('/portal/api/finance/slips', { headers: getAuthHeaders() });
         const response = await data.json();
         console.log('------>', response.data);
 
@@ -190,6 +191,7 @@ function GenerateReceipt() {
     try {
       const response = await fetch("/portal/api/finance/slips", {
         method: 'PUT',
+        headers: getAuthHeaders(),
         body: JSON.stringify(formData),
       });
 

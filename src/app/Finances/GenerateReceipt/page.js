@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowFinPageTo } from '../../utils/constants';
+import { getAuthHeaders } from '../../utils/getAuthHeaders.js';
 import { Inter, Lora, JameelNooriNastaleeqKasheeda } from 'next/font/google';
 
 export default function GenerateReceiptLayout() {
@@ -146,6 +147,7 @@ function GenerateReceipt() {
     try {
       const response = await fetch("/portal/api/finance/slips", {
         method: "POST",
+        headers: getAuthHeaders(),
         body: JSON.stringify(formData),
       });
 
@@ -329,7 +331,7 @@ function GenerateReceipt() {
 
   const fetchData = async (search1, search2) => {
     try {
-      const data = await fetch(`/portal/api/finance/slips?dept=${search1}&payMode=${search2}`);
+      const data = await fetch(`/portal/api/finance/slips?dept=${search1}&payMode=${search2}`, { headers: getAuthHeaders() });
       const response = await data.json();
       console.log("response.data---->", response.data)
 

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import imageCompression from 'browser-image-compression';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowHifzPageTo } from '../../utils/constants';
+import { getAuthHeadersFormData } from '../../utils/getAuthHeaders.js';
 
 export default function EditProfile() {
   const router = useRouter();
@@ -126,6 +127,7 @@ export default function EditProfile() {
     try {
       const response = await fetch('/portal/api/users', {
         method: 'POST',
+        headers: getAuthHeadersFormData(),
         body: form,
       });
 

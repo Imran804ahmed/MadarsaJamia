@@ -8,6 +8,7 @@ import { Suspense } from 'react';
 import imageCompression from 'browser-image-compression'; // Import the library
 import SessionGuard from '../../components/SessionGuard';
 import { ShowMornPageTo } from '../../utils/constants'
+import { getAuthHeaders, getAuthHeadersFormData } from '../../utils/getAuthHeaders.js';
 
 
 const YAK_MAHI_PLACEHOLDERS = {
@@ -73,7 +74,7 @@ function EditProfile() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const data = await fetch('/portal/api/morn_stds');
+        const data = await fetch('/portal/api/morn_stds', { headers: getAuthHeaders() });
         const response = await data.json();
         setStudents(response.data);
 
@@ -95,10 +96,10 @@ function EditProfile() {
 
           try {
             const [marksResp, yakResp, sahResp, shashResp] = await Promise.all([
-              fetch(`/portal/api/morn_stds_table?std_class=${foundStudent.std_class}&roll_number=${foundStudent.roll_number}`),
-              fetch(`/portal/api/morn_class_settings?std_class=${foundStudent.std_class}&exam_type=yak`),
-              fetch(`/portal/api/morn_class_settings?std_class=${foundStudent.std_class}&exam_type=sah`),
-              fetch(`/portal/api/morn_class_settings?std_class=${foundStudent.std_class}&exam_type=shash`),
+              fetch(`/portal/api/morn_stds_table?std_class=${foundStudent.std_class}&roll_number=${foundStudent.roll_number}`, { headers: getAuthHeaders() }),
+              fetch(`/portal/api/morn_class_settings?std_class=${foundStudent.std_class}&exam_type=yak`, { headers: getAuthHeaders() }),
+              fetch(`/portal/api/morn_class_settings?std_class=${foundStudent.std_class}&exam_type=sah`, { headers: getAuthHeaders() }),
+              fetch(`/portal/api/morn_class_settings?std_class=${foundStudent.std_class}&exam_type=shash`, { headers: getAuthHeaders() }),
             ]);
             const [settYak, settSah, settShash] = await Promise.all([yakResp.json(), sahResp.json(), shashResp.json()]);
             setSkippedByExam({
@@ -411,6 +412,7 @@ function EditProfile() {
     try {
       const response = await fetch('/portal/api/morn_stds', {
         method: 'PUT',
+        headers: getAuthHeadersFormData(),
         body: formDataToSend
       });
 
@@ -451,9 +453,7 @@ function EditProfile() {
     try {
       const response = await fetch('/portal/api/morn_stds_table', {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify(subjectData),
       });
 

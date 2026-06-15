@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowEvennPageTo } from '../../utils/constants';
 import styles from './ViewProfile.module.css';
+import { getAuthHeaders } from '../../utils/getAuthHeaders.js';
 
 const CLASS_SUBJECTS = {
   Oula: [
@@ -146,7 +147,7 @@ function ViewProfile() {
 
     const fetchMarks = async () => {
       try {
-        const response = await fetch(`/portal/api/even_stds_table?std_class=${parsed.std_class}&roll_number=${parsed.roll_number}`);
+        const response = await fetch(`/portal/api/even_stds_table?std_class=${parsed.std_class}&roll_number=${parsed.roll_number}`, { headers: getAuthHeaders() });
         const json = await response.json();
         setStudentMarks(json?.data || {});
       } catch (error) {

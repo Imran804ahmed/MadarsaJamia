@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ShowFinPageTo } from '../../utils/constants';
 import SessionGuard from '../../components/SessionGuard';
+import { getAuthHeaders } from '../../utils/getAuthHeaders.js';
 
 
 export default function GetSummaryLayout() {
@@ -27,7 +28,7 @@ function GetSummary() {
   useEffect(() => {
     const fetchSummary = async () => {
       try {
-        const data = await fetch(`/portal/api/finance/slips?dept=${dept}`);
+        const data = await fetch(`/portal/api/finance/slips?dept=${dept}`, { headers: getAuthHeaders() });
         const response = await data.json();
         console.log("response.data---->", response.data);
         setStudentMarks(response?.data);

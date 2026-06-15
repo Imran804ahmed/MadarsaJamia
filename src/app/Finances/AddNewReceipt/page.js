@@ -4,6 +4,7 @@ import { useState } from 'react';
 // import { useParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import imageCompression from 'browser-image-compression'; // Import the library
+import { getAuthHeadersFormData } from '../../utils/getAuthHeaders.js';
 
 export default function AddUserProfile() {
   const router = useRouter();
@@ -229,6 +230,7 @@ export default function AddUserProfile() {
     try {
       const response = await fetch('/portal/api/morn_stds', {
         method: 'POST',
+        headers: getAuthHeadersFormData(),
         body: form, // Automatically sets content-type to multipart/form-data
       });
 

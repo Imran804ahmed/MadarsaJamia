@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowEvennPageTo } from '../../utils/constants';
 import styles from './CombinedResult.module.css';
+import { getAuthHeaders } from '../../utils/getAuthHeaders.js';
 
 const CLASS_SUBJECTS = {
   Oula: ['ارشاد الصرف', 'جمال القرآن', 'تمرین النحو', 'اقناع الضمیر', 'تمرین الصرف', 'الفقہ المیسر', 'الطریقۃ العصریہ'],
@@ -249,7 +250,7 @@ function CombinedResult() {
     setEdits({}); setRowStatus({}); setVisibleSubjs({}); setSkippedSubjs({}); setSubjectNames({}); setSubjectMaxMarks({});
     const load = async () => {
       try {
-        const res = await fetch(`/portal/api/even_class_settings?std_class=${selectedClass}&exam_type=${selectedExam}`);
+        const res = await fetch(`/portal/api/even_class_settings?std_class=${selectedClass}&exam_type=${selectedExam}`, { headers: getAuthHeaders() });
         const json = await res.json();
         if (json.success && json.data) {
           setSkippedSubjs(json.data.skipped_subjs ?? {});
@@ -265,7 +266,7 @@ function CombinedResult() {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/portal/api/even_combined_result?std_class=${selectedClass}`);
+        const res = await fetch(`/portal/api/even_combined_result?std_class=${selectedClass}`, { headers: getAuthHeaders() });
         const json = await res.json();
         setStudents(json.success ? (json.data ?? []) : []);
       } catch (err) {
@@ -355,7 +356,7 @@ function CombinedResult() {
     setSavingRows((prev) => new Set([...prev, rollNumber]));
     try {
       const res = await fetch('/portal/api/even_combined_result', {
-        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+        method: 'PUT', headers: getAuthHeaders(), body: JSON.stringify(payload),
       });
       const json = await res.json();
       if (json.success) {
@@ -385,7 +386,7 @@ function CombinedResult() {
     const rollNumber = student.roll_number;
     setDeletingRows((prev) => new Set([...prev, rollNumber]));
     try {
-      const res = await fetch(`/portal/api/even_combined_result?roll_number=${rollNumber}&std_class=${selectedClass}`, { method: 'DELETE' });
+      const res = await fetch(`/portal/api/even_combined_result?roll_number=${rollNumber}&std_class=${selectedClass}`, { method: 'DELETE', headers: getAuthHeaders() });
       const json = await res.json();
       if (json.success) {
         setStudents((prev) => prev.filter((s) => s.roll_number !== rollNumber));

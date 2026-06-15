@@ -4,6 +4,7 @@ import { useState,Suspense } from 'react';
 // import { useParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
+import { getAuthHeaders } from '../../utils/getAuthHeaders.js';
 
 export default function EditProfileLayout() {
   return (
@@ -64,7 +65,7 @@ export default function EditProfileLayout() {
     try {
       const response = await fetch('/api/users', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(),
         body: JSON.stringify(formData)
       });
 

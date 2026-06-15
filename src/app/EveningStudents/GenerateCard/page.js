@@ -5,6 +5,7 @@ import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowEvennPageTo } from '../../utils/constants'
+import { getAuthHeadersFormData } from '../../utils/getAuthHeaders.js';
 
 export default function GenerateCardLayout() {
   return (
@@ -177,6 +178,7 @@ function GenerateCard() {
       try {
         const response = await fetch('/portal/api/even_stds', {
           method: 'PUT',
+          headers: getAuthHeadersFormData(),
           body: formDataToSend,
         });
 

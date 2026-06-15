@@ -5,6 +5,7 @@ import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowHifzPageTo } from '../../utils/constants';
+import { getAuthHeadersFormData } from '../../utils/getAuthHeaders.js';
 
 export default function GenerateCardLayout() {
   return (
@@ -178,6 +179,7 @@ function GenerateCard() {
       try {
         const response = await fetch('/portal/api/users', {
           method: 'PUT',
+          headers: getAuthHeadersFormData(),
           body: formDataToSend,
         });
 

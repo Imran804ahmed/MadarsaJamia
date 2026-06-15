@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import styles from './NazraStudents.module.css';
 import { useRouter } from 'next/navigation';
+import { getAuthHeaders } from '../utils/getAuthHeaders.js';
 
 export default function HifzStudents() {
     const router = useRouter();
@@ -10,7 +11,7 @@ export default function HifzStudents() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const data = await fetch('api/users')
+                const data = await fetch('api/users', { headers: getAuthHeaders() })
                 const response = await data.json()
                 setStudents(response.data)
                 console.log("response--->", response)

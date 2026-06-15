@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowMornPageTo } from '../../utils/constants';
 import styles from './ViewProfile.module.css';
+import { getAuthHeaders } from '../../utils/getAuthHeaders.js';
 
 const CLASS_SUBJECTS = {
   Oula: [
@@ -157,10 +158,10 @@ function ViewProfile() {
     const fetchAll = async () => {
       try {
         const [marksRes, yakRes, sahRes, shashRes] = await Promise.all([
-          fetch(`/portal/api/morn_stds_table?std_class=${parsed.std_class}&roll_number=${parsed.roll_number}`),
-          fetch(`/portal/api/morn_class_settings?std_class=${parsed.std_class}&exam_type=yak`),
-          fetch(`/portal/api/morn_class_settings?std_class=${parsed.std_class}&exam_type=sah`),
-          fetch(`/portal/api/morn_class_settings?std_class=${parsed.std_class}&exam_type=shash`),
+          fetch(`/portal/api/morn_stds_table?std_class=${parsed.std_class}&roll_number=${parsed.roll_number}`, { headers: getAuthHeaders() }),
+          fetch(`/portal/api/morn_class_settings?std_class=${parsed.std_class}&exam_type=yak`, { headers: getAuthHeaders() }),
+          fetch(`/portal/api/morn_class_settings?std_class=${parsed.std_class}&exam_type=sah`, { headers: getAuthHeaders() }),
+          fetch(`/portal/api/morn_class_settings?std_class=${parsed.std_class}&exam_type=shash`, { headers: getAuthHeaders() }),
         ]);
         const [marksJson, yakJson, sahJson, shashJson] = await Promise.all([
           marksRes.json(), yakRes.json(), sahRes.json(), shashRes.json(),
