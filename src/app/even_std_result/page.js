@@ -4,11 +4,13 @@ import { useRef, useState, useEffect, Suspense } from 'react';
 import styles from './EvenStdResult.module.css';
 
 let html2canvasModule = null;
+let fontLoadPromise = null;
 if (typeof window !== 'undefined') {
   import('html2canvas').then(m => { html2canvasModule = m.default; });
 }
 
 const CLASSES = [
+  { value: 'Darasat', label: 'Darasat (دراسات)', urdu: 'درجہ دراسات' },
   { value: 'Oula', label: 'Oula (اولی)', urdu: 'درجہ اولی' },
   { value: 'Sania', label: 'Sania (ثانیہ)', urdu: 'درجہ ثانیہ' },
   { value: 'Salisa', label: 'Salisa (ثالثہ)', urdu: 'درجہ ثالثہ' },
@@ -20,7 +22,8 @@ const CLASSES = [
 ];
 
 const CLASS_SUBJECTS = {
-  Oula: [['subj1', 'ارشاد الصرف'], ['subj2', 'جمال القرآن'], ['subj3', 'تمرین النحو'], ['subj4', 'اقناع الضمیر'], ['subj5', 'تمرین الصرف'], ['subj6', 'الفقہ المیسر'], ['subj7', 'الطریقۃ العصریہ']],
+  Darasat: [['subj1', 'ترجمہ'], ['subj2', 'علم الصرف'], ['subj3', 'علم النحو'], ['subj4', 'معارف الحدیث'], ['subj5', 'الطریقۃ العصریہ'], ['subj6', 'تعلیم الاسلام']],
+  Oula: [['subj1', 'علم الصرف'], ['subj2', 'اجراء الصرف'], ['subj3', 'تعلیم النحو'], ['subj4', 'الطریقۃ العصریہ'], ['subj5', 'تدریب النحو'], ['subj6', 'الفقہ المیسر']],
   Sania: [['subj1', 'تفسیر القرآن'], ['subj2', 'قدوری اول'], ['subj3', 'فوائد مکیہ / تجوید / املا / خوشخطی'], ['subj4', 'علم الصیغہ'], ['subj5', 'ہدایۃ النحو'], ['subj6', 'تیسیر المنطق'], ['subj7', 'القراءة الراشدہ / معلم الانشاء']],
   Salisa: [['subj1', 'کافیہ'], ['subj2', 'قدوری ثانی'], ['subj3', 'اصول الشاشی'], ['subj4', 'تفسیر القرآن'], ['subj5', 'نفحۃ العرب'], ['subj6', 'شرح التہذیب'], ['subj7', 'ریاض الصالحین']],
   Rabia: [['subj1', 'تفسیر القرآن'], ['subj2', 'کنز جلد ثانی'], ['subj3', 'مقامات'], ['subj4', 'قطبی'], ['subj5', 'نور الانوار'], ['subj6', 'شرح جامی'], ['subj7', 'کنز جلد اول']],
@@ -57,7 +60,8 @@ const calcSetStats = (set, marks) => {
   let obtained = 0, total = 0, hasAny = false;
   for (const [field, , max] of set) {
     const v = marks[field];
-    total += max;
+    const maxNum = Number(max);
+    total += maxNum;
     if (v != null && v !== '' && !isNaN(Number(v))) { obtained += Number(v); hasAny = true; }
   }
   const pct = hasAny ? Math.round((obtained / total) * 100) : null;
@@ -85,18 +89,23 @@ export default function EvenStdResultLayout() {
   const [pageActive, setPageActive] = useState(null);
 
   useEffect(() => {
-    fetch('/portal/api/admin/page-settings')
-      .then(r => r.json())
-      .then(data => {
-        if (data.success) {
-          const p = data.data.find(pg => pg.page_name === 'EvenStdResult');
-          setPageActive(p ? p.is_active === 1 : true);
-        } else setPageActive(true);
-      })
-      .catch(() => setPageActive(true));
+    const minDelay = new Promise(resolve => setTimeout(resolve, 1200));
+    Promise.all([
+      fetch('/portal/api/admin/page-settings').then(r => r.json()).catch(() => null),
+      minDelay,
+    ]).then(([data]) => {
+      if (data && data.success) {
+        const p = data.data.find(pg => pg.page_name === 'EvenStdResult');
+        setPageActive(p ? p.is_active === 1 : true);
+      } else setPageActive(true);
+    });
   }, []);
 
-  if (pageActive === null) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style={{ color: '#64748b' }}>Loading...</span></div>;
+  if (pageActive === null) return (
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f0f4f8' }}>
+      <img src="/portal/1203.gif" alt="Loading..." style={{  width: "50%", height: "50%", objectFit: 'contain' }} />
+    </div>
+  );
   if (!pageActive) return <PageUnavailableScreen />;
   return (
     <Suspense fallback={<div>Loading...</div>}>
@@ -115,6 +124,7 @@ function EvenStdResult() {
   const [exporting, setExporting] = useState(false);
   const [photoError, setPhotoError] = useState(false);
   const [skippedSubjs, setSkippedSubjs] = useState({});
+  const [subjMaxMarks, setSubjMaxMarks] = useState({});
 
   const handleGenerate = async (e) => {
     e.preventDefault();
@@ -131,6 +141,7 @@ function EvenStdResult() {
       const json = await stdRes.json();
       const settJson = await settRes.json();
       setSkippedSubjs(settJson.success && settJson.data ? settJson.data.skipped_subjs ?? {} : {});
+      setSubjMaxMarks(settJson.success && settJson.data ? settJson.data.subject_max_marks ?? {} : {});
       if (json.success) {
         setStudent(json.data);
       } else {
@@ -146,30 +157,35 @@ function EvenStdResult() {
   const loadUrduFonts = async () => {
     if (typeof document === 'undefined') return;
     if (document.getElementById('result-fonts-b64')) { await document.fonts.ready; return; }
-    const fontFiles = [
-      { family: 'Jameel', url: '/portal/fonts/Jameel%20Noori%20Nastaleeq%20Regular.ttf' },
-      { family: 'Faiz', url: '/portal/fonts/Faiz%20Lahori%20Nastaleeq%20Regular.ttf' },
-    ];
-    const encoded = await Promise.all(fontFiles.map(async ({ family, url }) => {
-      const res = await fetch(url);
-      const bytes = new Uint8Array(await res.arrayBuffer());
-      let binary = '';
-      const CHUNK = 8192;
-      for (let i = 0; i < bytes.length; i += CHUNK) {
-        binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-      }
-      return { family, b64: btoa(binary) };
-    }));
-    const style = document.createElement('style');
-    style.id = 'result-fonts-b64';
-    style.textContent = encoded.map(({ family, b64 }) => `
-      @font-face { font-family: '${family}';
-        src: url('data:font/truetype;base64,${b64}') format('truetype');
-        font-weight: 100 900; font-style: normal; }`).join('');
-    document.head.appendChild(style);
-    await document.fonts.ready;
-    await document.fonts.load('800 1em Jameel');
-    await document.fonts.load('800 1em Faiz');
+    if (!fontLoadPromise) {
+      fontLoadPromise = (async () => {
+        const fontFiles = [
+          { family: 'Jameel', url: '/portal/fonts/Jameel%20Noori%20Nastaleeq%20Regular.ttf' },
+          { family: 'Faiz', url: '/portal/fonts/Faiz%20Lahori%20Nastaleeq%20Regular.ttf' },
+        ];
+        const encoded = await Promise.all(fontFiles.map(async ({ family, url }) => {
+          const res = await fetch(url);
+          const bytes = new Uint8Array(await res.arrayBuffer());
+          let binary = '';
+          const CHUNK = 8192;
+          for (let i = 0; i < bytes.length; i += CHUNK) {
+            binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+          }
+          return { family, b64: btoa(binary) };
+        }));
+        const style = document.createElement('style');
+        style.id = 'result-fonts-b64';
+        style.textContent = encoded.map(({ family, b64 }) => `
+          @font-face { font-family: '${family}';
+            src: url('data:font/truetype;base64,${b64}') format('truetype');
+            font-weight: 100 900; font-style: normal; }`).join('');
+        document.head.appendChild(style);
+        await document.fonts.ready;
+        await document.fonts.load('800 1em Jameel');
+        await document.fonts.load('800 1em Faiz');
+      })();
+    }
+    await fontLoadPromise;
   };
 
   const handleDownloadJPG = async () => {
@@ -207,8 +223,10 @@ function EvenStdResult() {
     }
   };
 
+  useEffect(() => { loadUrduFonts(); }, []);
+
   useEffect(() => {
-    if (student) { loadUrduFonts(); setPhotoError(false); }
+    if (student) setPhotoError(false);
   }, [student]);
 
   const classEntry = CLASSES.find(c => c.value === selectedClass);
@@ -354,7 +372,13 @@ function EvenStdResult() {
 
             {/* Exam Table — یک ماہی only */}
             {(() => {
-              const set = examSets.yak.filter(([field]) => !skippedSubjs[field]);
+              const set = examSets.yak
+                .filter(([field]) => !skippedSubjs[field])
+                .map(([field, name, defaultMax]) => {
+                  const custom = subjMaxMarks[field];
+                  const max = (custom != null && custom !== '' && !isNaN(Number(custom))) ? Number(custom) : defaultMax;
+                  return [field, name, max];
+                });
               const { obtained, total, pct } = calcSetStats(set, student);
               const overallGrade = getGrade(pct);
               return (

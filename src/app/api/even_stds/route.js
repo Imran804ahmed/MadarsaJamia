@@ -72,6 +72,7 @@ export async function POST(request) {
 
     // Define starting roll numbers for each class
     const classRollStart = {
+      'Darasat': 'JAM-E-0001',
       'Oula': 'JAM-E-1001',
       'Sania': 'JAM-E-2001',
       'Salisa': 'JAM-E-3001',
@@ -111,7 +112,7 @@ export async function POST(request) {
     if (rows.length > 0) {
       const lastRollNumber = rows[0].roll_number;
       const rollNumberSuffix = parseInt(lastRollNumber.split('-')[2], 10);
-      nextRoll = `JAM-E-${rollNumberSuffix + 1}`;
+      nextRoll = `JAM-E-${String(rollNumberSuffix + 1).padStart(4, '0')}`;
     }
 
     // Build SQL and values for evening table
@@ -155,6 +156,8 @@ export async function POST(request) {
 
     // Define the SQL queries for each class table
     const insertClassTableSql = {
+      'Darasat': `INSERT INTO darasatstd_e0 (roll_number, subj1, subj2, subj3, subj4, subj5, subj6, subj7)
+                  VALUES (?, 0, 0, 0, 0, 0, 0, 0)`,
       'Oula': `INSERT INTO oulastd_e1 (roll_number, subj1, subj2, subj3, subj4, subj5, subj6, subj7)
                VALUES (?, 0, 0, 0, 0, 0, 0, 0)`,
       'Sania': `INSERT INTO saniastd_e2 (roll_number, subj1, subj2, subj3, subj4, subj5, subj6, subj7)
@@ -214,7 +217,10 @@ export async function DELETE(request) {
 
     let table_name;
     // Execute query based on class
-    if (std_class === 'Oula') {
+    if (std_class === 'Darasat') {
+      table_name = 'darasatstd_e0';
+    }
+    else if (std_class === 'Oula') {
       table_name = 'oulastd_e1';
     }
     else if (std_class === 'Sania') {

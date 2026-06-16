@@ -2,6 +2,7 @@ import { createConnection } from "../../../../lib/db.js";
 import { NextResponse } from "next/server";
 
 const tableMap = {
+  Darasat: 'darasatstd_e0',
   Oula:    'oulastd_e1',
   Sania:   'saniastd_e2',
   Salisa:  'salisastd_e3',

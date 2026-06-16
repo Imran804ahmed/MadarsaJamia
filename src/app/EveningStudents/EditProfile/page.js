@@ -146,14 +146,21 @@ function EditProfile() {
   if (!student) return <div>Student not found.</div>;
 
   const classSubjects = {
+    Darasat: [
+      { name: "subj1", placeholder: "Tarjuma / ترجمہ" },
+      { name: "subj2", placeholder: "Ilm-us-Sarf / علم الصرف" },
+      { name: "subj3", placeholder: "Ilm-un-Nahw / علم النحو" },
+      { name: "subj4", placeholder: "Maarif-ul-Hadith / معارف الحدیث" },
+      { name: "subj5", placeholder: "Al-Tariqat-ul-Asriyyah / الطریقۃ العصریہ" },
+      { name: "subj6", placeholder: "Taleem-ul-Islam / تعلیم الاسلام" },
+    ],
     Oula: [
-      { name: "subj1", placeholder: "Irshad-us-Sarf / ارشاد الصرف" },
-      { name: "subj2", placeholder: "Jamal-ul-Quran / جمال القرآن" },
-      { name: "subj3", placeholder: "Tamreen-un-Nahw / تمرین النحو" },
-      { name: "subj4", placeholder: "Iqna-ud-Dameer / اقناع الضمیر" },
-      { name: "subj5", placeholder: "Tamreen-us-Sarf / تمرین الصرف" },
+      { name: "subj1", placeholder: "Ilm-us-Sarf / علم الصرف" },
+      { name: "subj2", placeholder: "Ijra-us-Sarf / اجراء الصرف" },
+      { name: "subj3", placeholder: "Taleem-un-Nahw / تعلیم النحو" },
+      { name: "subj4", placeholder: "Al-Tariqat-ul-Asriyyah / الطریقۃ العصریہ" },
+      { name: "subj5", placeholder: "Tadreeb-un-Nahw / تدریب النحو" },
       { name: "subj6", placeholder: "Al-Fiqh-ul-Muyassar / الفقہ المیسر" },
-      { name: "subj7", placeholder: "At-Tariqat-ul-Asriyyah / الطریقۃ العصریہ" }
     ],
     Sania: [
       { name: "subj1", placeholder: "Tafseer-ul-Quran / تفسیر القرآن" },

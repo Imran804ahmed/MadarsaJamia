@@ -5,6 +5,7 @@ import styles from './MornStdResult.module.css';
 
 // Kick off the dynamic import immediately so it's ready before the user clicks
 let html2canvasModule = null;
+let fontLoadPromise = null;
 if (typeof window !== 'undefined') {
   import('html2canvas').then(m => { html2canvasModule = m.default; });
 }
@@ -97,7 +98,11 @@ export default function MornStdResultLayout() {
       .catch(() => setPageActive(true));
   }, []);
 
-  if (pageActive === null) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style={{ color: '#64748b' }}>Loading...</span></div>;
+  if (pageActive === null) return (
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f0f4f8' }}>
+      <img src="/portal/1203.gif" alt="Loading..." style={{ width: "50%", height: "50%", objectFit: 'contain' }} />
+    </div>
+  );
   if (!pageActive) return <PageUnavailableScreen />;
   return (
     <Suspense fallback={<div>Loading...</div>}>
@@ -147,30 +152,35 @@ function MornStdResult() {
   const loadUrduFonts = async () => {
     if (typeof document === 'undefined') return;
     if (document.getElementById('result-fonts-b64')) { await document.fonts.ready; return; }
-    const fontFiles = [
-      { family: 'Jameel', url: '/portal/fonts/Jameel%20Noori%20Nastaleeq%20Regular.ttf' },
-      { family: 'Faiz', url: '/portal/fonts/Faiz%20Lahori%20Nastaleeq%20Regular.ttf' },
-    ];
-    const encoded = await Promise.all(fontFiles.map(async ({ family, url }) => {
-      const res = await fetch(url);
-      const bytes = new Uint8Array(await res.arrayBuffer());
-      let binary = '';
-      const CHUNK = 8192;
-      for (let i = 0; i < bytes.length; i += CHUNK) {
-        binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-      }
-      return { family, b64: btoa(binary) };
-    }));
-    const style = document.createElement('style');
-    style.id = 'result-fonts-b64';
-    style.textContent = encoded.map(({ family, b64 }) => `
-      @font-face { font-family: '${family}';
-        src: url('data:font/truetype;base64,${b64}') format('truetype');
-        font-weight: 100 900; font-style: normal; }`).join('');
-    document.head.appendChild(style);
-    await document.fonts.ready;
-    await document.fonts.load('800 1em Jameel');
-    await document.fonts.load('800 1em Faiz');
+    if (!fontLoadPromise) {
+      fontLoadPromise = (async () => {
+        const fontFiles = [
+          { family: 'Jameel', url: '/portal/fonts/Jameel%20Noori%20Nastaleeq%20Regular.ttf' },
+          { family: 'Faiz', url: '/portal/fonts/Faiz%20Lahori%20Nastaleeq%20Regular.ttf' },
+        ];
+        const encoded = await Promise.all(fontFiles.map(async ({ family, url }) => {
+          const res = await fetch(url);
+          const bytes = new Uint8Array(await res.arrayBuffer());
+          let binary = '';
+          const CHUNK = 8192;
+          for (let i = 0; i < bytes.length; i += CHUNK) {
+            binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+          }
+          return { family, b64: btoa(binary) };
+        }));
+        const style = document.createElement('style');
+        style.id = 'result-fonts-b64';
+        style.textContent = encoded.map(({ family, b64 }) => `
+          @font-face { font-family: '${family}';
+            src: url('data:font/truetype;base64,${b64}') format('truetype');
+            font-weight: 100 900; font-style: normal; }`).join('');
+        document.head.appendChild(style);
+        await document.fonts.ready;
+        await document.fonts.load('800 1em Jameel');
+        await document.fonts.load('800 1em Faiz');
+      })();
+    }
+    await fontLoadPromise;
   };
 
   const handleDownloadJPG = async () => {
@@ -210,9 +220,10 @@ function MornStdResult() {
     }
   };
 
-  // Preload fonts as soon as the result is available — not on download click
+  useEffect(() => { loadUrduFonts(); }, []);
+
   useEffect(() => {
-    if (student) { loadUrduFonts(); setPhotoError(false); }
+    if (student) setPhotoError(false);
   }, [student]);
 
   const classEntry = CLASSES.find(c => c.value === selectedClass);

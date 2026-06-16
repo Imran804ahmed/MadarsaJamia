@@ -11,9 +11,6 @@ const parseJSON = (val) => {
 };
 
 export async function GET(request) {
-  if (!await verifyAdminSession(request)) {
-    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-  }
   try {
     const db = await createConnection();
     const { searchParams } = new URL(request.url);

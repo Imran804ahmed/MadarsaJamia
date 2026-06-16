@@ -33,7 +33,7 @@ const SUBJ_EXAMS = [
     { value: 'sah', label: 'سہ ماہی', maxMarks: 100 },
     { value: 'shash', label: 'ششماہی', maxMarks: 100 },
 ];
-const CLASS_SUBJECTS_ADMIN = {
+const CLASS_SUBJECTS_MORN = {
     Oula: ['ارشاد الصرف','جمال القرآن','تمرین النحو','اقناع الضمیر','تمرین الصرف','الفقہ المیسر','الطریقۃ العصریہ'],
     Sania: ['تفسیر القرآن','قدوری اول','فوائد مکیہ / تجوید / املا / خوشخطی','علم الصیغہ','ہدایۃ النحو','تیسیر المنطق','القراءة الراشدہ / معلم الانشاء'],
     Salisa: ['کافیہ','قدوری ثانی','اصول الشاشی','تفسیر القرآن','نفحۃ العرب','شرح التہذیب','شرح مائۃ عبد الرسول'],
@@ -43,8 +43,19 @@ const CLASS_SUBJECTS_ADMIN = {
     Sabia: ['تفسیر بیضاوی','ہدایہ جلد سوم','مشکوۃ جلد دوم','التبیان / آئینہ قادیانیت','نخبۃ الفکر / تیسیر مصطلح الحدیث','مشکوۃ جلد اول','ہدایہ جلد چہارم'],
     Dorah: ['بخاری اول','بخاری ثانی','ترمذی اول','ترمذی ثانی','مسلم','سنن نسائی و ابن ماجہ','سنن ابو داؤد','طحاوی شریف'],
 };
-const getAdminSubjects = (cls, exam) => {
-    const names = CLASS_SUBJECTS_ADMIN[cls] || [];
+const CLASS_SUBJECTS_EVEN = {
+    Oula: ['علم الصرف','اجراء الصرف','تعلیم النحو','الطریقۃ العصریہ','تدریب النحو','الفقہ المیسر'],
+    Sania: ['تفسیر القرآن','قدوری اول','فوائد مکیہ / تجوید / املا / خوشخطی','علم الصیغہ','ہدایۃ النحو','تیسیر المنطق','القراءة الراشدہ / معلم الانشاء'],
+    Salisa: ['کافیہ','قدوری ثانی','اصول الشاشی','تفسیر القرآن','نفحۃ العرب','شرح التہذیب','شرح مائۃ عبد الرسول'],
+    Rabia: ['تفسیر القرآن','کنز جلد ثانی','مقامات','قطبی','نور الانوار','شرح جامی','کنز جلد اول'],
+    Khamisa: ['تفسیر القرآن','ہدایہ جلد اول','مختصر المعانی اول','دیوان متنبی','مختصر المعانی ثانی','انتباھات مفیدہ','حسامی'],
+    Sadisa: ['کتاب الآثار','توضیح','ہدایہ جلد ثانی','جلالین جلد اول','جلالین جلد ثانی','شرح العقائد و فہم فلکیات','دیوان حماسہ'],
+    Sabia: ['تفسیر بیضاوی','ہدایہ جلد سوم','مشکوۃ جلد دوم','التبیان / آئینہ قادیانیت','نخبۃ الفکر / تیسیر مصطلح الحدیث','مشکوۃ جلد اول','ہدایہ جلد چہارم'],
+    Dorah: ['بخاری اول','بخاری ثانی','ترمذی اول','ترمذی ثانی','مسلم','سنن نسائی و ابن ماجہ','سنن ابو داؤد','طحاوی شریف'],
+};
+const getAdminSubjects = (cls, exam, session) => {
+    const map = session === 'evening' ? CLASS_SUBJECTS_EVEN : CLASS_SUBJECTS_MORN;
+    const names = map[cls] || [];
     const isDorah = cls === 'Dorah';
     const starts = { yak: 1, sah: isDorah ? 9 : 8, shash: isDorah ? 17 : 15 };
     const defaultMax = exam === 'yak' ? 50 : 100;
@@ -330,7 +341,12 @@ function AdminPanelInner() {
     };
 
     const updateSubjName = (field, val) => setSubjSettings(prev => ({ ...prev, subject_names: { ...prev.subject_names, [field]: val } }));
-    const updateSubjMax = (field, val) => setSubjSettings(prev => ({ ...prev, subject_max_marks: { ...prev.subject_max_marks, [field]: val } }));
+    const updateSubjMax = (field, val) => setSubjSettings(prev => {
+        const newMax = { ...prev.subject_max_marks };
+        if (val === '' || isNaN(Number(val))) { delete newMax[field]; }
+        else { newMax[field] = Number(val); }
+        return { ...prev, subject_max_marks: newMax };
+    });
 
 
     const handleLogout = () => {
@@ -396,7 +412,7 @@ function AdminPanelInner() {
                         {/* ── Subject Settings Panel ─────────────────────── */}
                         {activeSection === 'subjects' && (() => {
                             const sessionSelected = !!subjSession;
-                            const { subjects, defaultMax } = getAdminSubjects(subjClass, subjExam);
+                            const { subjects, defaultMax } = getAdminSubjects(subjClass, subjExam, subjSession);
                             const allSkipped = subjects.every(({ field }) => subjSettings.skipped_subjs?.[field]);
                             return (
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>

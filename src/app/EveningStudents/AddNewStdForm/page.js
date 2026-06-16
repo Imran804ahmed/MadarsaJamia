@@ -9,6 +9,7 @@ import { ShowEvennPageTo } from '../../utils/constants';
 import { getAuthHeadersFormData } from '../../utils/getAuthHeaders.js';
 
 const DARJA_OPTIONS = [
+  { value: 'Darasat', label: 'Darasat (Preparatory)' },
   { value: 'Oula', label: 'Oula (First Year)' },
   { value: 'Sania', label: 'Sania (Second Year)' },
   { value: 'Salisa', label: 'Salisa (Third Year)' },

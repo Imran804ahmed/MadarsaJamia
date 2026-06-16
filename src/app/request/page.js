@@ -115,7 +115,11 @@ export default function ApplyPage() {
         setError('');
     };
 
-    if (pageActive === null) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span style={{ color: '#64748b' }}>Loading...</span></div>;
+    if (pageActive === null) return (
+        <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f0f4f8' }}>
+            <img src="/portal/1203.gif" alt="Loading..." style={{ width: "50%", height: "50%", objectFit: 'contain' }} />
+        </div>
+    );
     if (!pageActive) return <PageUnavailableScreen />;
 
     /* ── Success Screen ───────────────────────────────────────────── */

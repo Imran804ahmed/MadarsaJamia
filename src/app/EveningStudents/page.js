@@ -9,6 +9,7 @@ import { getAuthHeaders } from '../utils/getAuthHeaders.js';
 
 const YEARS = ['2021', '2022', '2023', '2024', '2025', '2026'];
 const CLASSES = [
+    { value: 'Darasat', label: 'Darasat (Preparatory)' },
     { value: 'Oula', label: 'Oula (First Year)' },
     { value: 'Sania', label: 'Sania (Second Year)' },
     { value: 'Salisa', label: 'Salisa (Third Year)' },

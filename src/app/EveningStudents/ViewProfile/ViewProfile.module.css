@@ -66,7 +66,7 @@
 /* Report Container */
 .reportContainer {
   width: 210mm;
-  height: 297mm;
+  min-height: 297mm;
   max-width: 100%;
   background: white;
   border-radius: 0;
@@ -80,6 +80,48 @@
   overflow: hidden;
   position: relative;
   z-index: 1;
+}
+
+/* Logo top banner — color report */
+.logoTopBanner {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 28px;
+  background: #ffffff;
+  border-bottom: 2px solid #0f3d66;
+}
+
+.logoTopImage {
+  height: 70px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
+.logoTopTextBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.logoTopInstName {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #0f3d66;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.logoTopInstSub {
+  font-size: 0.75rem;
+  color: #64748b;
+  font-style: italic;
+  font-family: Georgia, 'Times New Roman', serif;
 }
 
 /* Header */
@@ -282,7 +324,7 @@
 }
 
 .summaryLabel {
-  font-size: 0.72rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: #64748b;
   text-transform: none;
@@ -306,7 +348,7 @@
 }
 
 .summaryValue {
-  font-size: 0.82rem;
+  font-size: 1rem;
   font-weight: 800;
   color: #1e293b;
   line-height: 1.3;
@@ -349,7 +391,7 @@
 
 .educationRow {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   align-items: start;
   direction: rtl;
@@ -427,6 +469,7 @@
   line-height: 1.35;
   text-transform: none;
   letter-spacing: 0;
+  -webkit-text-stroke: 0.4px currentColor;
   text-rendering: optimizeLegibility;
   font-variant-ligatures: normal;
 }
@@ -515,9 +558,9 @@
 .subjectTableHeader,
 .subjectTableRow {
   display: grid;
-  grid-template-columns: 58px 58px minmax(0, 1fr);
+  grid-template-columns: 38px 38px 38px minmax(0, 1fr);
   align-items: center;
-  column-gap: 8px;
+  column-gap: 4px;
 }
 
 .subjectTableHeader {
@@ -527,6 +570,7 @@
   color: #0f3d66;
   font-size: 0.78rem;
   font-weight: 800;
+  -webkit-text-stroke: 0.4px #0f3d66;
   font-family: var(--urdu-report-font);
   font-variant-ligatures: normal;
   text-rendering: optimizeLegibility;
@@ -556,20 +600,84 @@
   border-bottom: none;
 }
 
+.subjectTableTotalRow {
+  display: grid;
+  grid-template-columns: 38px 38px 38px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 4px;
+  padding: 7px 10px;
+  background: #0f3d66;
+  border-top: 2px solid #0f3d66;
+  border-radius: 0 0 6px 6px;
+}
+
+.subjectTableTotalRow .subjectMarkValue,
+.subjectTableTotalRow .subjectTotalValue {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.subjectTableTotalRow .subjectPercentValue {
+  background: rgba(219, 234, 254, 0.25);
+  color: #bfdbfe;
+}
+
+.subjectTotalLabel {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+  font-family: var(--urdu-report-font);
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+  justify-content: space-between;
+}
+
+.gradeInlineBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  font-family: var(--urdu-report-font);
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
 .subjectTableRow:nth-child(even) {
   background: #f8fafc;
 }
 
 .subjectTotalValue,
 .subjectMarkValue {
-  min-height: 26px;
-  padding: 4px 8px;
+  min-height: 22px;
+  padding: 3px 4px;
   border-radius: 6px;
   background: #e2e8f0;
   color: #1e293b;
-  font-size: 0.74rem;
+  font-size: 0.68rem;
   font-weight: 800;
   text-align: center;
+}
+
+.subjectPercentValue {
+  min-height: 22px;
+  padding: 3px 4px;
+  border-radius: 6px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .subjectName {
@@ -578,7 +686,8 @@
   justify-self: stretch;
   color: #334155;
   font-size: 1.14rem;
-  font-weight: 700;
+  font-weight: bold;
+  -webkit-text-stroke: 0.4px #334155;
   line-height: 1.35;
   font-family: var(--urdu-report-font);
   font-variant-ligatures: normal;
@@ -828,6 +937,7 @@
 
   .educationRow {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 
   .actionButtons {
@@ -878,6 +988,681 @@
     width: 100%;
     text-align: left;
   }
+}
+
+/* Report Toggle */
+.reportToggle {
+  display: flex;
+  align-items: center;
+  margin: 10px 0 12px;
+  border: 1.5px solid #0f3d66;
+  border-radius: 10px;
+  overflow: hidden;
+  align-self: center;
+}
+
+.toggleBtn {
+  padding: 9px 26px;
+  border: none;
+  background: white;
+  color: #0f3d66;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+  letter-spacing: 0.3px;
+}
+
+.toggleBtn:hover {
+  background: #f1f5f9;
+}
+
+.toggleActive {
+  background: #0f3d66;
+  color: white;
+}
+
+/* Layout Toggle */
+.layoutToggleWrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  align-self: center;
+}
+
+.layoutToggleLabel {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #0f3d66;
+}
+
+/* Single-table expanded layout — color report */
+.singleTable .subjectTableHeader,
+.singleTable .subjectTableRow,
+.singleTable .subjectTableTotalRow {
+  grid-template-columns: 90px 90px 90px minmax(0, 1fr);
+}
+
+.singleTable .subjectTableHeader {
+  padding: 12px 18px;
+  font-size: 1.4rem;
+}
+
+.singleTable .subjectTableRow {
+  padding: 11px 18px;
+}
+
+.singleTable .subjectTableTotalRow {
+  padding: 12px 18px;
+}
+
+.singleTable .subjectMarkValue,
+.singleTable .subjectTotalValue {
+  font-size: 1rem;
+  padding: 6px 10px;
+  min-height: 34px;
+}
+
+.singleTable .subjectPercentValue {
+  font-size: 1rem;
+  padding: 6px 10px;
+  min-height: 34px;
+}
+
+.singleTable .subjectName {
+  font-size: 1.75rem;
+}
+
+.singleTable .gradeInlineBadge {
+  font-size: 1.3rem;
+  padding: 4px 16px;
+}
+
+.singleTable .subjectTotalLabel {
+  font-size: 1.4rem;
+}
+
+/* Single-table expanded layout — simple report */
+.simpleSingleTable .simpleMarkTable {
+  font-size: 1rem;
+}
+
+.simpleSingleTable .simpleThNum,
+.simpleSingleTable .simpleTdNum,
+.simpleSingleTable .simpleTfootNum {
+  font-size: 1rem;
+  padding: 9px 14px;
+  min-width: 70px;
+}
+
+.simpleSingleTable .simpleThNum {
+  font-size: 1.2rem;
+}
+
+.simpleSingleTable .simpleThSubject,
+.simpleSingleTable .simpleTdSubject,
+.simpleSingleTable .simpleTfootSubject {
+  font-size: 1.35rem;
+  padding: 9px 14px;
+}
+
+.simpleSingleTable .simpleThSubject {
+  font-size: 1.55rem;
+}
+
+.simpleSingleTable .simpleSectionTitle {
+  font-size: 1.6rem;
+}
+
+/* Simple Report */
+.simpleReportContainer {
+  --urdu-report-font: 'Jameel', 'Faiz', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;
+  width: 210mm;
+  min-height: 297mm;
+  max-width: 100%;
+  background: white;
+  box-sizing: border-box;
+  padding: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  box-shadow: 0 6px 40px rgba(0, 0, 0, 0.14);
+  border-top: 6px solid #111;
+  display: flex;
+  flex-direction: column;
+}
+
+.simpleBody {
+  flex: 1 1 auto;
+}
+
+.simpleHeader {
+  text-align: center;
+  padding: 20px 32px 14px;
+  border-bottom: 1px solid #ccc;
+  margin-bottom: 0;
+}
+
+/* Logo — simple report */
+.simpleLogoRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.simpleLogoImage {
+  height: 80px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
+.simpleLogoTextBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.simpleInstName {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #000;
+  letter-spacing: 4px;
+  margin: 0 0 5px 0;
+  text-transform: uppercase;
+  text-align: left;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.simpleInstSub {
+  font-size: 0.78rem;
+  color: #444;
+  margin: 0 0 10px 0;
+  font-style: italic;
+  letter-spacing: 1px;
+  text-align: left;
+}
+
+.simpleHrDouble {
+  border: none;
+  border-top: 4px double #111;
+  margin: 8px 0;
+}
+
+.simpleHr {
+  border: none;
+  border-top: 1px solid #999;
+  margin: 8px 0;
+}
+
+.simpleTitleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 7px 0;
+}
+
+.simpleReportTitle {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #000;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.simpleReportDate {
+  font-size: 0.82rem;
+  color: #555;
+  font-style: italic;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+/* Simple Student Section */
+.simpleStudentSection {
+  margin: 0;
+  padding: 14px 32px;
+  background: #fafafa;
+  border-bottom: 1px solid #ccc;
+}
+
+.simpleStudentRow {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  direction: rtl;
+}
+
+.simpleProfileImgWrapper {
+  flex-shrink: 0;
+}
+
+.simpleProfileImage {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border: 2px solid #333;
+  display: block;
+  box-shadow: 3px 3px 0 #bbb;
+}
+
+.simpleInfoTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  direction: rtl;
+  border: 2px solid #333;
+}
+
+.simpleInfoTable td {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+}
+
+.simpleInfoLabel {
+  font-family: var(--urdu-report-font);
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #000;
+  white-space: nowrap;
+  width: 1%;
+  background: #efefef;
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+  border-color: #bbb;
+}
+
+.simpleInfoValue {
+  color: #111;
+  font-weight: 600;
+  font-size: 0.95rem;
+  min-width: 80px;
+}
+
+.simpleInfoValue[lang='ur'] {
+  font-family: var(--urdu-report-font);
+  font-size: 1.1rem;
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+}
+
+/* Simple Marks Section */
+.simpleMarksSection {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 8px 0;
+  direction: rtl;
+}
+
+.simpleMarkBlock {
+  direction: ltr;
+}
+
+.simpleMarkBlockTitle {
+  font-family: var(--urdu-report-font);
+  font-size: 1rem;
+  font-weight: 800;
+  color: #000;
+  text-align: center;
+  padding: 5px 6px;
+  border: 1.5px solid #000;
+  border-bottom: none;
+  background: #e8e8e8;
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+  line-height: 1.3;
+}
+
+/* Simple Feedback */
+.simpleFeedbackSection {
+  margin: 0;
+  padding: 0 32px 14px;
+  direction: rtl;
+  text-align: right;
+}
+
+.simpleFeedbackCard {
+  border: 2px solid #222;
+  box-shadow: 3px 3px 0 #bbb;
+  overflow: hidden;
+}
+
+.simpleFeedbackTitle {
+  font-family: var(--urdu-report-font);
+  font-size: 1rem;
+  font-weight: 800;
+  color: #000;
+  margin: 0;
+  padding: 7px 12px;
+  background: #f0f0f0;
+  border-bottom: 2px solid #222;
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.simpleFeedbackText {
+  font-family: var(--urdu-report-font);
+  font-size: 0.94rem;
+  color: #111;
+  line-height: 1.8;
+  padding: 10px 14px;
+  margin: 0;
+  min-height: 44px;
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+  background: white;
+}
+
+.simpleReportFooter {
+  flex: 0 0 auto;
+  padding: 8px 28px;
+  background: #efefef;
+  border-top: 2px solid #333;
+  text-align: center;
+  position: relative;
+}
+
+.simpleReportFooter::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 4px;
+  background: #333;
+  border-radius: 0 0 4px 4px;
+}
+
+.simpleFooterText {
+  font-size: 0.7rem;
+  color: #555;
+  font-style: italic;
+  font-family: Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.3px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.simpleFooterText::before,
+.simpleFooterText::after {
+  content: '—';
+  color: #888;
+}
+
+/* Simple Education Row — mirrors .educationRow */
+.simpleEducationRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+  direction: rtl;
+  padding: 14px 32px;
+}
+
+.simpleEducationRow .simpleSectionCard {
+  height: 100%;
+  direction: ltr;
+}
+
+/* Simple Section Card */
+.simpleSectionCard {
+  border-radius: 0;
+  overflow: hidden;
+  border: 2px solid #222;
+  box-shadow: 3px 3px 0 #bbb;
+}
+
+.simpleSectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 10px;
+  background: #f0f0f0;
+  border-bottom: 2px solid #222;
+}
+
+.simpleSectionTitle {
+  font-family: var(--urdu-report-font);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #000;
+  text-align: center;
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+  line-height: 1.35;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0.4px #000;
+}
+
+.simpleSectionContent {
+  padding: 0;
+  background: white;
+}
+
+/* Simple Mark Table */
+.simpleMarkTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+}
+
+.simpleMarkTable th,
+.simpleMarkTable td {
+  border: 1px solid #ccc;
+  padding: 5px 7px;
+}
+
+.simpleMarkTable th {
+  border-color: #bbb;
+}
+
+.simpleThSubject {
+  background: #f0f0f0;
+  font-family: var(--urdu-report-font);
+  font-weight: 800;
+  -webkit-text-stroke: 0.4px #000;
+  font-size: 0.8rem;
+  text-align: right;
+  direction: rtl;
+  color: #000;
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+  border-bottom: 2px solid #555 !important;
+}
+
+.simpleThNum {
+  background: #f0f0f0;
+  font-family: var(--urdu-report-font);
+  font-weight: 800;
+  -webkit-text-stroke: 0.4px #000;
+  font-size: 0.8rem;
+  text-align: center;
+  color: #000;
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+  white-space: nowrap;
+  border-bottom: 2px solid #555 !important;
+}
+
+.simpleTdSubject {
+  font-family: var(--urdu-report-font);
+  font-size: 0.86rem;
+  font-weight: bold;
+  -webkit-text-stroke: 0.4px #111;
+  text-align: right;
+  direction: rtl;
+  color: #111;
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.simpleTdNum {
+  text-align: center;
+  color: #111;
+  font-size: 0.72rem;
+  font-weight: bold;
+}
+
+.simpleMarkTable tbody tr:nth-child(even) td {
+  background: #f8f8f8;
+}
+
+.simpleTfootSubject {
+  font-family: var(--urdu-report-font);
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-align: right;
+  direction: rtl;
+  color: #000;
+  background: #ebebeb;
+  border-top: 2px solid #444 !important;
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.simpleTfootNum {
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.72rem;
+  color: #000;
+  background: #ebebeb;
+  border-top: 2px solid #444 !important;
+}
+
+/* Simple Subject Table — mirrors color report div-grid table */
+.simpleSubjectTableHeader,
+.simpleSubjectTableRow {
+  display: grid;
+  grid-template-columns: 38px 38px 38px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 4px;
+}
+
+.simpleSubjectTableHeader {
+  padding: 6px 10px;
+  background: #e8e8e8;
+  border-bottom: 1px solid #bbb;
+  color: #000;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-family: var(--urdu-report-font);
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.simpleSubjectTableHeader span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.simpleSubjectTableHeader span:last-child {
+  justify-content: flex-start;
+  text-align: right;
+  direction: rtl;
+}
+
+.simpleSubjectTableRow {
+  padding: 6px 10px;
+  border-bottom: 1px solid #ebebeb;
+}
+
+.simpleSubjectTableRow:last-child {
+  border-bottom: none;
+}
+
+.simpleSubjectTableRow:nth-child(even) {
+  background: #f5f5f5;
+}
+
+.simpleSubjectTableTotalRow {
+  display: grid;
+  grid-template-columns: 38px 38px 38px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 4px;
+  padding: 7px 10px;
+  background: #e0e0e0;
+  border-top: 2px solid #555;
+  border-radius: 0 0 6px 6px;
+}
+
+.simpleSubjectTotalValue,
+.simpleSubjectMarkValue {
+  min-height: 22px;
+  padding: 3px 4px;
+  border-radius: 6px;
+  background: #d8d8d8;
+  color: #000;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.simpleSubjectTableTotalRow .simpleSubjectMarkValue,
+.simpleSubjectTableTotalRow .simpleSubjectTotalValue {
+  background: #c8c8c8;
+  color: #000;
+}
+
+.simpleSubjectPercentValue {
+  min-height: 22px;
+  padding: 3px 4px;
+  border-radius: 6px;
+  background: #d8d8d8;
+  color: #000;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.simpleSubjectTableTotalRow .simpleSubjectPercentValue {
+  background: #c8c8c8;
+  color: #000;
+}
+
+.simpleSubjectTotalLabel {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  color: #000;
+  font-size: 1rem;
+  font-weight: 800;
+  font-family: var(--urdu-report-font);
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+  justify-content: space-between;
+}
+
+.simpleGradeInlineBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  font-family: var(--urdu-report-font);
+  font-variant-ligatures: normal;
+  text-rendering: optimizeLegibility;
+  white-space: nowrap;
+  vertical-align: middle;
+  border: 1.5px solid #555;
+  color: #000;
+  background: #d0d0d0;
 }
 
 /* Print Styles */
