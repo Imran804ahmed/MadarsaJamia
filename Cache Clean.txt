@@ -1,5 +1,7 @@
 Lite Speed Web Cache Alternate:
 
+Goto the cPanel Terminal then write these commands:
+
 //Phele check karain:
 1) ls -la ~/lscache
 

@@ -62,11 +62,13 @@ const getAdminSubjects = (cls, exam, session) => {
     return { subjects: names.map((n, i) => ({ field: `subj${starts[exam] + i}`, name: n })), defaultMax };
 };
 
+const ALL_ROLES = ['admin', 'editorMorn', 'editorEven', 'editorHifz', 'editorFin', 'editorNazra', 'editorApp', 'editorAlGhaffar'];
+
 const EMPTY_FORM = {
     user_name: '',
     email_id: '',
     password: '',
-    user_roll: 'editorMorn',
+    user_roll: '',
     session_status: '0',
 };
 
@@ -156,10 +158,30 @@ function AdminPanelInner() {
         setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
     };
 
+    const handleRoleToggle = (role) => {
+        setFormData(prev => {
+            const roles = prev.user_roll ? prev.user_roll.split(',').map(r => r.trim()).filter(Boolean) : [];
+            const next = roles.includes(role) ? roles.filter(r => r !== role) : [...roles, role];
+            return { ...prev, user_roll: next.join(',') };
+        });
+    };
+
+    const handleEditRoleToggle = (role) => {
+        setEditData(prev => {
+            const roles = prev.user_roll ? prev.user_roll.split(',').map(r => r.trim()).filter(Boolean) : [];
+            const next = roles.includes(role) ? roles.filter(r => r !== role) : [...roles, role];
+            return { ...prev, user_roll: next.join(',') };
+        });
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
         setSuccess('');
+        if (!formData.user_roll) {
+            setError('Please select at least one role.');
+            return;
+        }
         setSubmitting(true);
         try {
             const res = await fetch('/portal/api/admin/users', {
@@ -203,6 +225,10 @@ function AdminPanelInner() {
     const handleEditSubmit = async (e) => {
         e.preventDefault();
         setEditError('');
+        if (!editData.user_roll) {
+            setEditError('Please select at least one role.');
+            return;
+        }
         setEditSubmitting(true);
         try {
             const payload = {
@@ -400,7 +426,7 @@ function AdminPanelInner() {
                         <div className={styles.headerRight}>
                             <div className={styles.profileBlock}>
                                 <div className={styles.profileAvatar}>{userInitial}</div>
-                                <span className={styles.profileRole}>{userRoll}</span>
+                                <span className={styles.profileRole}>{userRoll.split(',').map(r => r.trim()).join(' · ')}</span>
                             </div>
                         </div>
                     </header>
@@ -624,16 +650,24 @@ function AdminPanelInner() {
                                                 </button>
                                             </div>
                                         </div>
-                                        <div className={styles.formGroup}>
-                                            <label className={styles.label}>Role</label>
-                                            <select name="user_roll" value={formData.user_roll} onChange={handleChange} className={styles.select} required>
-                                                <option value="admin">admin</option>
-                                                <option value="editorMorn">editorMorn</option>
-                                                <option value="editorEven">editorEven</option>
-                                                <option value="editorHifz">editorHifz</option>
-                                                <option value="editorFin">editorFin</option>
-                                                <option value="editorNazra">editorNazra</option>
-                                            </select>
+                                        <div className={styles.formGroup} style={{ gridColumn: '1 / -1' }}>
+                                            <label className={styles.label}>Roles (select one or more)</label>
+                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '6px' }}>
+                                                {ALL_ROLES.map(role => {
+                                                    const checked = formData.user_roll.split(',').map(r => r.trim()).includes(role);
+                                                    return (
+                                                        <label key={role} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', padding: '6px 12px', border: `2px solid ${checked ? '#4f46e5' : '#d1d5db'}`, borderRadius: '8px', background: checked ? '#eef2ff' : '#fff', fontWeight: checked ? '600' : '400', transition: 'all 0.15s' }}>
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={checked}
+                                                                onChange={() => handleRoleToggle(role)}
+                                                                style={{ accentColor: '#4f46e5' }}
+                                                            />
+                                                            {role}
+                                                        </label>
+                                                    );
+                                                })}
+                                            </div>
                                         </div>
                                         <div className={styles.formGroup}>
                                             <label className={styles.label}>Session Guard</label>
@@ -684,9 +718,13 @@ function AdminPanelInner() {
                                                         </td>
                                                         <td className={styles.td}>{u.email_id}</td>
                                                         <td className={styles.td}>
-                                                            <span className={`${styles.roleBadge} ${styles['role_' + u.user_roll]}`}>
-                                                                {u.user_roll}
-                                                            </span>
+                                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                                                                {(u.user_roll || '').split(',').map(r => r.trim()).filter(Boolean).map(role => (
+                                                                    <span key={role} className={`${styles.roleBadge} ${styles['role_' + role]}`}>
+                                                                        {role}
+                                                                    </span>
+                                                                ))}
+                                                            </div>
                                                         </td>
                                                         <td className={styles.td}>
                                                             <span className={u.session_status === 1 ? styles.badgeOn : styles.badgeOff}>
@@ -784,22 +822,24 @@ function AdminPanelInner() {
                                         </button>
                                     </div>
                                 </div>
-                                <div className={styles.formGroup}>
-                                    <label className={styles.label}>Role</label>
-                                    <select
-                                        name="user_roll"
-                                        value={editData.user_roll}
-                                        onChange={handleEditChange}
-                                        className={styles.select}
-                                        required
-                                    >
-                                        <option value="admin">admin</option>
-                                        <option value="editorMorn">editorMorn</option>
-                                        <option value="editorEven">editorEven</option>
-                                        <option value="editorHifz">editorHifz</option>
-                                        <option value="editorFin">editorFin</option>
-                                        <option value="editorNazra">editorNazra</option>
-                                    </select>
+                                <div className={styles.formGroup} style={{ gridColumn: '1 / -1' }}>
+                                    <label className={styles.label}>Roles (select one or more)</label>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '6px' }}>
+                                        {ALL_ROLES.map(role => {
+                                            const checked = editData.user_roll.split(',').map(r => r.trim()).includes(role);
+                                            return (
+                                                <label key={role} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', padding: '6px 12px', border: `2px solid ${checked ? '#4f46e5' : '#d1d5db'}`, borderRadius: '8px', background: checked ? '#eef2ff' : '#fff', fontWeight: checked ? '600' : '400', transition: 'all 0.15s' }}>
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={checked}
+                                                        onChange={() => handleEditRoleToggle(role)}
+                                                        style={{ accentColor: '#4f46e5' }}
+                                                    />
+                                                    {role}
+                                                </label>
+                                            );
+                                        })}
+                                    </div>
                                 </div>
                                 <div className={styles.formGroup}>
                                     <label className={styles.label}>Session Guard</label>

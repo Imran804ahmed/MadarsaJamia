@@ -3,7 +3,7 @@ import styles from '../dashboard/DashboardPage.module.css';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import SessionGuard from '../components/SessionGuard';
-import { ShowAdminPageTo } from '../utils/constants';
+import { ShowAdminPageTo, ShowAlGhaffarPageTo, hasRole } from '../utils/constants';
 
 export default function AlGhaffarPage() {
     const router = useRouter();
@@ -66,7 +66,7 @@ export default function AlGhaffarPage() {
     };
 
     return (
-        <SessionGuard>
+        <SessionGuard userRoll={ShowAlGhaffarPageTo}>
             <main className={styles.container}>
                 {sidebarOpen && (
                     <div
@@ -119,7 +119,7 @@ export default function AlGhaffarPage() {
                             <span className={styles.navIcon}>🕌</span>
                             <span className={styles.navText}>Al-Ghaffar Branch</span>
                         </a>
-                        {ShowAdminPageTo.includes(userRoll) && (
+                        {hasRole(userRoll, ShowAdminPageTo) && (
                             <a href="#Management" className={styles.navItem} onClick={GotoManagement}>
                                 <span className={styles.navIcon}>🛡️</span>
                                 <span className={styles.navText}>Admin Panel</span>
@@ -161,7 +161,7 @@ export default function AlGhaffarPage() {
                             <button className={styles.notificationBtn}>🔔</button>
                             <div className={styles.profileBlock}>
                                 <div className={styles.profileAvatar}>{userInitial}</div>
-                                <span className={styles.profileRole}>{userRoll}</span>
+                                <span className={styles.profileRole}>{userRoll.split(',').map(r => r.trim()).join(' · ')}</span>
                             </div>
                         </div>
                     </header>

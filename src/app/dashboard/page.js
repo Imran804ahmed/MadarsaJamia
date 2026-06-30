@@ -3,7 +3,7 @@ import styles from './DashboardPage.module.css';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import SessionGuard from "../components/SessionGuard";
-import { ShowAdminPageTo } from '../utils/constants';
+import { ShowAdminPageTo, hasRole } from '../utils/constants';
 
 export default function DashboardPage() {
     const router = useRouter();
@@ -182,7 +182,7 @@ export default function DashboardPage() {
                             <span className={styles.navIcon}>📩</span>
                             <span className={styles.navText}>Applications</span>
                         </a>
-                        {ShowAdminPageTo.includes(userRoll) && (
+                        {hasRole(userRoll, ShowAdminPageTo) && (
                             <a href="#Management" className={styles.navItem} onClick={(e) => { e.preventDefault(); GotoManagement(e); }}>
                                 <span className={styles.navIcon}>🛡️</span>
                                 <span className={styles.navText}>Admin Panel</span>
@@ -224,7 +224,7 @@ export default function DashboardPage() {
                             <button className={styles.notificationBtn}>🔔</button>
                             <div className={styles.profileBlock}>
                                 <div className={styles.profileAvatar}>{userInitial}</div>
-                                <span className={styles.profileRole}>{userRoll}</span>
+                                <span className={styles.profileRole}>{userRoll.split(',').map(r => r.trim()).join(' · ')}</span>
                             </div>
                         </div>
                     </header>
@@ -308,7 +308,7 @@ export default function DashboardPage() {
                                     <p className={styles.moduleDesc}>Manage Al-Ghaffar branch modules</p>
                                 </div>
 
-                                {ShowAdminPageTo.includes(userRoll) && (
+                                {hasRole(userRoll, ShowAdminPageTo) && (
                                     <div className={styles.moduleCard} onClick={GotoManagement}>
                                         <div className={styles.moduleIcon}>🛡️</div>
                                         <h3 className={styles.moduleTitle}>Admin Panel</h3>
