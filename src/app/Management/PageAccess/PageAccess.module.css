@@ -157,6 +157,29 @@
   50%       { opacity: 0.4; transform: scale(0.8); }
 }
 
+/* Result-type selector (MornStdResult card) */
+.resultTypeRow {
+  padding: 14px 24px;
+  border-top: 1px solid #f0f2f5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.resultTypeLabel { font-size: 0.78rem; font-weight: 600; color: #6b7c94; white-space: nowrap; }
+.resultTypeSelect {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid #dde3ec;
+  background: #f8fafc;
+  color: #0f3d66;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.resultTypeSelect:focus { outline: none; border-color: #1c7f62; }
+
 /* Toggle switch (same as AdminPanel) */
 .toggleSwitch { position: relative; display: inline-block; width: 48px; height: 26px; cursor: pointer; }
 .toggleSwitch input { opacity: 0; width: 0; height: 0; position: absolute; }

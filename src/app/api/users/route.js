@@ -204,20 +204,8 @@ export async function PUT(request) {
         return NextResponse.json({ success: false, error: 'roll_number is required for update' });
       }
 
-      // Create a new Date object in the Pakistan time zone (Asia/Karachi)
-      const pakistanTime = new Date().toLocaleString("en-US", { timeZone: "Asia/Karachi" });
-
-      // Convert it to a Date object
-      const dateInPakistan = new Date(pakistanTime);
-
-      // Format the date to 'YYYY-MM-DD HH:MM:SS' for MySQL
-      const formattedDate = dateInPakistan.toISOString().slice(0, 19).replace("T", " ");
-
-      console.log("formattedDate--->", formattedDate);
-
       payload = {
         roll_number,
-        std_lastupdate: formattedDate,
         std_Issue_date: get('std_Issue_date'),
         std_Exp_date: get('std_Exp_date'),
         std_name: get('std_name'),
@@ -245,6 +233,7 @@ export async function PUT(request) {
         std_daysofleave: get('std_daysofleave'),
         std_dayofabsence: get('std_dayofabsence'),
         std_absenceoflesson: get('std_absenceoflesson'),
+        std_completionofquran: get('std_completionofquran'),
         std_puntualstatus: get('std_puntualstatus'),
         std_condofoutfit: get('std_condofoutfit'),
         std_tutorfeedback: get('std_tutorfeedback'),
@@ -294,9 +283,10 @@ export async function PUT(request) {
 
     // Build dynamic update query
     const allowedFields = [
-      'std_lastupdate', 'std_Issue_date', 'std_Exp_date', 'std_name', 'std_name_urdu', 'std_fname_urdu', 'std_Address_urdu', 'std_fname', 'std_fphone', 'std_em_phone', 'std_class', 'std_age', 'std_resident', 'std_fcnic', 'std_foccupation', 'std_fcurrentaddress', 'std_tutorname', 'std_sponser',
+      'std_Issue_date', 'std_Exp_date', 'std_name', 'std_name_urdu', 'std_fname_urdu', 'std_Address_urdu', 'std_fname', 'std_fphone', 'std_em_phone', 'std_class', 'std_age', 'std_resident', 'std_fcnic', 'std_foccupation', 'std_fcurrentaddress', 'std_tutorname', 'std_sponser',
       'std_flom', 'std_floj', 'std_flov', 'std_llom', 'std_lloj', 'std_llov',
       'std_daysofeducation', 'std_daysofleave', 'std_dayofabsence', 'std_absenceoflesson',
+      'std_completionofquran',
       'std_puntualstatus', 'std_condofoutfit', 'std_tutorfeedback', 'std_supervisorfeedback',
       'std_picture'
     ];
@@ -314,6 +304,11 @@ export async function PUT(request) {
     if (setClauses.length === 0) {
       return NextResponse.json({ success: false, error: 'No updatable fields provided' });
     }
+
+    // Let MySQL stamp the update time itself (matches huffaz_schooling_stds' ON UPDATE
+    // CURRENT_TIMESTAMP behavior) instead of computing it in JS, which double-applied the
+    // Asia/Karachi offset and stored a time 5 hours off from the real update time.
+    setClauses.push('std_lastupdate = CURRENT_TIMESTAMP()');
 
     const sql = `UPDATE hifzstd SET ${setClauses.join(', ')} WHERE roll_number = ?`;
     values.push(roll_number);

@@ -34,6 +34,12 @@ const CLASS_SUBJECTS = {
 
 const RESIDENT_URDU = { Resident: 'رہائشی', 'Non-Resident': 'غیر رہائشی' };
 
+const EXAM_LABELS = {
+  yak: { title: 'یک ماہی نتیجہ', short: 'یک ماہی' },
+  sah: { title: 'سہ ماہی نتیجہ', short: 'سہ ماہی' },
+  shash: { title: 'ششماہی نتیجہ', short: 'ششماہی' },
+};
+
 const getGrade = (pct) => {
   if (pct === null || isNaN(pct)) return null;
   if (pct >= 80) return { label: 'ممتاز', color: '#15803d', bg: '#dcfce7' };
@@ -85,6 +91,7 @@ function PageUnavailableScreen() {
 
 export default function MornStdResultLayout() {
   const [pageActive, setPageActive] = useState(null);
+  const [examType, setExamType] = useState('yak');
 
   useEffect(() => {
     fetch('/portal/api/admin/page-settings')
@@ -93,6 +100,7 @@ export default function MornStdResultLayout() {
         if (data.success) {
           const p = data.data.find(pg => pg.page_name === 'MornStdResult');
           setPageActive(p ? p.is_active === 1 : true);
+          if (p?.result_exam_type) setExamType(p.result_exam_type);
         } else setPageActive(true);
       })
       .catch(() => setPageActive(true));
@@ -106,12 +114,12 @@ export default function MornStdResultLayout() {
   if (!pageActive) return <PageUnavailableScreen />;
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <MornStdResult />
+      <MornStdResult examType={examType} />
     </Suspense>
   );
 }
 
-function MornStdResult() {
+function MornStdResult({ examType }) {
   const [rollSuffix, setRollSuffix] = useState('');
   const [selectedClass, setSelectedClass] = useState('Oula');
   const [student, setStudent] = useState(null);
@@ -132,7 +140,7 @@ function MornStdResult() {
     try {
       const [stdRes, settRes] = await Promise.all([
         fetch(`/portal/api/morn_std_result?roll_number=${rollNumber}&std_class=${selectedClass}`),
-        fetch(`/portal/api/morn_class_settings?std_class=${selectedClass}&exam_type=yak`),
+        fetch(`/portal/api/morn_class_settings?std_class=${selectedClass}&exam_type=${examType}`),
       ]);
       const json = await stdRes.json();
       const settJson = await settRes.json();
@@ -311,7 +319,7 @@ function MornStdResult() {
                 <img src="/portal/jamia_ali_white_logo.png" alt="Logo" className={styles.reportLogo} />
               </div>
               <div className={styles.reportTitleRow}>
-                <span className={styles.reportTitle} lang="ur" dir="rtl">یک ماہی نتیجہ</span>
+                <span className={styles.reportTitle} lang="ur" dir="rtl">{EXAM_LABELS[examType]?.title || EXAM_LABELS.yak.title}</span>
                 <span className={styles.reportDept}>Morning Shift Student Result</span>
               </div>
             </div>
@@ -367,14 +375,14 @@ function MornStdResult() {
               </div>
             </div>
 
-            {/* Exam Table — یک ماہی only */}
+            {/* Exam Table — selected exam period only */}
             {(() => {
-              const set = examSets.yak.filter(([field]) => !skippedSubjs[field]);
+              const set = (examSets[examType] || examSets.yak).filter(([field]) => !skippedSubjs[field]);
               const { obtained, total, pct } = calcSetStats(set, student);
               const overallGrade = getGrade(pct);
               return (
                 <div className={styles.examCard}>
-                  <div className={styles.examCardHeader} lang="ur" dir="rtl">یک ماہی</div>
+                  <div className={styles.examCardHeader} lang="ur" dir="rtl">{EXAM_LABELS[examType]?.short || EXAM_LABELS.yak.short}</div>
                   <div className={styles.examTableHead} lang="ur" dir="rtl">
                     <span>مضمون</span>
                     <span>کل نمبر</span>

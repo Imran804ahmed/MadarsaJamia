@@ -73,6 +73,7 @@ function EditProfile() {
     std_daysofleave: '',
     std_dayofabsence: '',
     std_absenceoflesson: '',
+    std_completionofquran: '',
     std_puntualstatus: "",
     std_condofoutfit: "",
     std_tutorfeedback: "",
@@ -117,6 +118,7 @@ function EditProfile() {
             std_daysofleave: foundStudent.std_daysofleave || '',
             std_dayofabsence: foundStudent.std_dayofabsence || '',
             std_absenceoflesson: foundStudent.std_absenceoflesson || '',
+            std_completionofquran: foundStudent.std_completionofquran || '',
             std_puntualstatus: foundStudent.std_puntualstatus || '',
             std_condofoutfit: foundStudent.std_condofoutfit || '',
             std_tutorfeedback: foundStudent.std_tutorfeedback || '',
@@ -677,6 +679,21 @@ function EditProfile() {
                   <option value="0">Select</option>
                   {[...Array(31).keys()].map((i) => (
                     <option key={i} value={i}>{i}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label htmlFor="std_completionofquran" className={styles.inputLabel}>Compilation of Quran</label>
+                <select
+                  className={`${styles.inputField} ${styles.selectField}`}
+                  name="std_completionofquran"
+                  value={formData.std_completionofquran}
+                  onChange={handleChange}
+                >
+                  <option value="0">Select</option>
+                  {[...Array(100).keys()].map((i) => (
+                    <option key={i + 1} value={i + 1}>{i + 1}%</option>
                   ))}
                 </select>
               </div>

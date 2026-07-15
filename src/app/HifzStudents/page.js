@@ -19,6 +19,7 @@ export default function NazraStudents() {
     const [selectedYear, setSelectedYear] = useState('');
     const [selectedResident, setSelectedResident] = useState('');
     const [loading, setLoading] = useState(false);
+    const [sortConfig, setSortConfig] = useState({ key: 'roll_number', direction: 'desc' });
 
     // useEffect(() => {
     //     const fetchData = async () => {
@@ -186,12 +187,53 @@ export default function NazraStudents() {
         const lowerCaseQuery = searchQuery.toLowerCase();
         return (
             student.std_name.toLowerCase().includes(lowerCaseQuery) || // Search by name
-            student.roll_number.toLowerCase().includes(lowerCaseQuery) // Search by roll number
+            student.roll_number.toLowerCase().includes(lowerCaseQuery) || // Search by roll number
+            (student.std_sponser || '').toLowerCase().includes(lowerCaseQuery) // Search by sponsor name
         );
     });
 
-    const visibleStudents = [...filteredStudents].reverse();
+    const visibleStudents = [...filteredStudents].sort((a, b) => {
+        const direction = sortConfig.direction === 'asc' ? 1 : -1;
 
+        if (sortConfig.key === 'std_lastupdate') {
+            return (new Date(a.std_lastupdate || 0) - new Date(b.std_lastupdate || 0)) * direction;
+        }
+
+        const cmp = String(a[sortConfig.key] || '').localeCompare(String(b[sortConfig.key] || ''), undefined, { numeric: true });
+        return cmp * direction;
+    });
+
+    const handleSort = (key) => {
+        setSortConfig((current) => ({
+            key,
+            direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc',
+        }));
+    };
+
+    const getSortLabel = (key) => {
+        if (sortConfig.key !== key) {
+            return '';
+        }
+
+        return sortConfig.direction === 'asc' ? ' ↑' : ' ↓';
+    };
+
+    const formatLastUpdate = (value) => {
+        if (!value) return 'N/A';
+
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return 'N/A';
+
+        return new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Karachi',
+            hour12: true,
+            hour: '2-digit',
+            minute: '2-digit',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+        }).format(date);
+    };
 
     const handleYearChange = (e) => {
         setSelectedYear(e.target.value);
@@ -276,7 +318,7 @@ export default function NazraStudents() {
                                     id="searchInput"
                                     type="text"
                                     className={styles.filterInput}
-                                    placeholder="Name or roll number"
+                                    placeholder="Name, roll number, or sponsor name"
                                     value={searchQuery}
                                     onChange={(e) => handleSearchChange(e)}
                                 />
@@ -358,36 +400,42 @@ export default function NazraStudents() {
                                 <table className={styles.studentsTable}>
                                     <thead>
                                         <tr>
-                                            <th>Roll No.</th>
-                                            <th>Name</th>
+                                            <th>
+                                                <button type="button" className={styles.sortButton} onClick={() => handleSort('roll_number')}>
+                                                    Roll No.{getSortLabel('roll_number')}
+                                                </button>
+                                            </th>
+                                            <th>
+                                                <button type="button" className={styles.sortButton} onClick={() => handleSort('std_name')}>
+                                                    Name{getSortLabel('std_name')}
+                                                </button>
+                                            </th>
                                             <th>Father Name</th>
-                                            <th>Class</th>
+                                            <th>
+                                                <button type="button" className={styles.sortButton} onClick={() => handleSort('std_sponser')}>
+                                                    Sponsor Name{getSortLabel('std_sponser')}
+                                                </button>
+                                            </th>
                                             <th>Phone</th>
                                             <th>Age</th>
-                                            <th>Last Update</th>
+                                            <th>
+                                                <button type="button" className={styles.sortButton} onClick={() => handleSort('std_lastupdate')}>
+                                                    Last Update{getSortLabel('std_lastupdate')}
+                                                </button>
+                                            </th>
                                             <th colSpan="4" className={styles.actionsHeader}>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {visibleStudents.map((student) => {
-                                            const date = new Date(student.std_lastupdate);
-                                            const options = {
-                                                timeZone: 'Asia/Karachi',
-                                                hour12: true,
-                                                hour: '2-digit',
-                                                minute: '2-digit',
-                                                day: '2-digit',
-                                                month: '2-digit',
-                                                year: 'numeric',
-                                            };
-                                            const formattedDate = new Intl.DateTimeFormat('en-GB', options).format(date);
+                                            const formattedDate = formatLastUpdate(student.std_lastupdate);
 
                                             return (
                                                 <tr key={student.id} className={styles.tableRow}>
                                                     <td className={styles.rollNoCell}>{student.roll_number}</td>
                                                     <td className={styles.nameCell}>{student.std_name}</td>
                                                     <td>{student.std_fname}</td>
-                                                    <td>{student.std_class}</td>
+                                                    <td>{student.std_sponser}</td>
                                                     <td>{student.std_fphone}</td>
                                                     <td>{student.std_age}</td>
                                                     <td>{formattedDate}</td>
@@ -439,17 +487,7 @@ export default function NazraStudents() {
                             </div>
                             <div className={styles.cardList}>
                                 {visibleStudents.map((student) => {
-                                    const date = new Date(student.std_lastupdate);
-                                    const options = {
-                                        timeZone: 'Asia/Karachi',
-                                        hour12: true,
-                                        hour: '2-digit',
-                                        minute: '2-digit',
-                                        day: '2-digit',
-                                        month: '2-digit',
-                                        year: 'numeric',
-                                    };
-                                    const formattedDate = new Intl.DateTimeFormat('en-GB', options).format(date);
+                                    const formattedDate = formatLastUpdate(student.std_lastupdate);
 
                                     return (
                                         <article key={student.id} className={styles.studentCard}>

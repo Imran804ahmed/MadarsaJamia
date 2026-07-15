@@ -11,6 +11,14 @@ const PAGE_URLS = {
     EvenStdResult: '/portal/even_std_result',
 };
 
+// Exam periods available for MornStdResult / EvenStdResult — controls which result shows on the respective portal page
+const RESULT_TYPE_PAGES = ['MornStdResult', 'EvenStdResult'];
+const RESULT_EXAM_TYPES = [
+    { value: 'yak', label: 'یک ماہی' },
+    { value: 'sah', label: 'سہ ماہی' },
+    { value: 'shash', label: 'ششماہی' },
+];
+
 const PAGE_ICONS = {
     NazraStudents:    { icon: '📖', color: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)' },
     HifzStudents:     { icon: '✨', color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' },
@@ -79,6 +87,30 @@ export default function PageAccessPage() {
                 setError(data.error || 'Failed to update page.');
             }
         } catch {
+            setError('Network error. Please try again.');
+        }
+    };
+
+    const handleResultTypeChange = async (page_name, result_exam_type) => {
+        setError('');
+        setSuccess('');
+        const prevPages = pages;
+        setPages(prev => prev.map(p => p.page_name === page_name ? { ...p, result_exam_type } : p));
+        try {
+            const res = await fetch('/portal/api/admin/page-settings', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ page_name, result_exam_type }),
+            });
+            const data = await res.json();
+            if (data.success) {
+                setSuccess('Result type updated successfully.');
+            } else {
+                setPages(prevPages);
+                setError(data.error || 'Failed to update result type.');
+            }
+        } catch {
+            setPages(prevPages);
             setError('Network error. Please try again.');
         }
     };
@@ -160,6 +192,21 @@ export default function PageAccessPage() {
                                                 <h3 className={styles.cardTitle}>{p.display_name}</h3>
                                                 <span className={styles.cardUrl}>{PAGE_URLS[p.page_name]}</span>
                                             </div>
+                                            {RESULT_TYPE_PAGES.includes(p.page_name) && (
+                                                <div className={styles.resultTypeRow}>
+                                                    <span className={styles.resultTypeLabel}>Result:</span>
+                                                    <select
+                                                        className={styles.resultTypeSelect}
+                                                        value={p.result_exam_type || 'yak'}
+                                                        onChange={(e) => handleResultTypeChange(p.page_name, e.target.value)}
+                                                        dir="rtl"
+                                                    >
+                                                        {RESULT_EXAM_TYPES.map(t => (
+                                                            <option key={t.value} value={t.value}>{t.label}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                            )}
                                             <div className={styles.cardFooter}>
                                                 <span className={p.is_active === 1 ? styles.badgeActive : styles.badgeInactive}>
                                                     {p.is_active === 1 ? 'Active' : 'Inactive'}

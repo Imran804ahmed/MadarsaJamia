@@ -330,6 +330,18 @@
   font-weight: 600;
 }
 
+.sortButton {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
 /* ==================== TABLE ==================== */
 .tableWrapper {
   overflow-x: auto;
@@ -930,6 +942,7 @@
 .filterInput:focus-visible,
 .filterSelect:focus-visible,
 .clearBtn:focus-visible,
+.sortButton:focus-visible,
 .addNewBtn:focus-visible,
 .resetBtn:focus-visible {
   outline: 3px solid #0f3d66;

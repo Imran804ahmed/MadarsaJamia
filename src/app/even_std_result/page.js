@@ -35,6 +35,12 @@ const CLASS_SUBJECTS = {
 
 const RESIDENT_URDU = { Resident: 'رہائشی', 'Non-Resident': 'غیر رہائشی' };
 
+const EXAM_LABELS = {
+  yak: { title: 'یک ماہی نتیجہ', short: 'یک ماہی' },
+  sah: { title: 'سہ ماہی نتیجہ', short: 'سہ ماہی' },
+  shash: { title: 'ششماہی نتیجہ', short: 'ششماہی' },
+};
+
 const getGrade = (pct) => {
   if (pct === null || isNaN(pct)) return null;
   if (pct >= 80) return { label: 'ممتاز', color: '#15803d', bg: '#dcfce7' };
@@ -87,6 +93,7 @@ function PageUnavailableScreen() {
 
 export default function EvenStdResultLayout() {
   const [pageActive, setPageActive] = useState(null);
+  const [examType, setExamType] = useState('yak');
 
   useEffect(() => {
     const minDelay = new Promise(resolve => setTimeout(resolve, 1200));
@@ -97,6 +104,7 @@ export default function EvenStdResultLayout() {
       if (data && data.success) {
         const p = data.data.find(pg => pg.page_name === 'EvenStdResult');
         setPageActive(p ? p.is_active === 1 : true);
+        if (p?.result_exam_type) setExamType(p.result_exam_type);
       } else setPageActive(true);
     });
   }, []);
@@ -109,12 +117,12 @@ export default function EvenStdResultLayout() {
   if (!pageActive) return <PageUnavailableScreen />;
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <EvenStdResult />
+      <EvenStdResult examType={examType} />
     </Suspense>
   );
 }
 
-function EvenStdResult() {
+function EvenStdResult({ examType }) {
   const [rollSuffix, setRollSuffix] = useState('');
   const [selectedClass, setSelectedClass] = useState('Oula');
   const [student, setStudent] = useState(null);
@@ -136,7 +144,7 @@ function EvenStdResult() {
     try {
       const [stdRes, settRes] = await Promise.all([
         fetch(`/portal/api/even_std_result?roll_number=${rollNumber}&std_class=${selectedClass}`),
-        fetch(`/portal/api/even_class_settings?std_class=${selectedClass}&exam_type=yak`),
+        fetch(`/portal/api/even_class_settings?std_class=${selectedClass}&exam_type=${examType}`),
       ]);
       const json = await stdRes.json();
       const settJson = await settRes.json();
@@ -314,7 +322,7 @@ function EvenStdResult() {
                 <img src="/portal/jamia_ali_white_logo.png" alt="Logo" className={styles.reportLogo} />
               </div>
               <div className={styles.reportTitleRow}>
-                <span className={styles.reportTitle} lang="ur" dir="rtl">یک ماہی نتیجہ</span>
+                <span className={styles.reportTitle} lang="ur" dir="rtl">{EXAM_LABELS[examType]?.title || EXAM_LABELS.yak.title}</span>
                 <span className={styles.reportDept}>Evening Shift Student Result</span>
               </div>
             </div>
@@ -370,9 +378,9 @@ function EvenStdResult() {
               </div>
             </div>
 
-            {/* Exam Table — یک ماہی only */}
+            {/* Exam Table — selected exam period only */}
             {(() => {
-              const set = examSets.yak
+              const set = (examSets[examType] || examSets.yak)
                 .filter(([field]) => !skippedSubjs[field])
                 .map(([field, name, defaultMax]) => {
                   const custom = subjMaxMarks[field];
@@ -383,7 +391,7 @@ function EvenStdResult() {
               const overallGrade = getGrade(pct);
               return (
                 <div className={styles.examCard}>
-                  <div className={styles.examCardHeader} lang="ur" dir="rtl">یک ماہی</div>
+                  <div className={styles.examCardHeader} lang="ur" dir="rtl">{EXAM_LABELS[examType]?.short || EXAM_LABELS.yak.short}</div>
                   <div className={styles.examTableHead} lang="ur" dir="rtl">
                     <span>مضمون</span>
                     <span>کل نمبر</span>

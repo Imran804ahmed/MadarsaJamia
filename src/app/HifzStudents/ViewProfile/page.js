@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowHifzPageTo } from '../../utils/constants';
+import { getAuthHeaders } from '../../utils/getAuthHeaders.js';
 import styles from './ViewProfile.module.css';
 
 export default function ViewProfileLayout() {
@@ -22,6 +23,7 @@ function ViewProfile() {
   const id = std_Id;
 
   useEffect(() => {
+    // Show cached data immediately (if any) so the page isn't blank while fetching.
     const stored = sessionStorage.getItem('viewStudent');
     if (stored) {
       const parsed = JSON.parse(stored);
@@ -29,6 +31,25 @@ function ViewProfile() {
         setStudent(parsed);
       }
     }
+
+    // Always fetch the latest data from the server so edits made on the
+    // EditProfile page (e.g. via "back") are reflected here instead of
+    // showing the stale snapshot that was cached when "View" was clicked.
+    const fetchLatest = async () => {
+      try {
+        const res = await fetch('/portal/api/users', { headers: getAuthHeaders() });
+        const response = await res.json();
+        const fresh = (response.data || []).find((s) => String(s.id) == String(id));
+        if (fresh) {
+          setStudent(fresh);
+          sessionStorage.setItem('viewStudent', JSON.stringify(fresh));
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    fetchLatest();
   }, [id]);
 
   const handleBack = () => {
@@ -38,6 +59,51 @@ function ViewProfile() {
   const handleEdit = () => {
     router.push(`/HifzStudents/EditProfile?id=${student.roll_number}`);
   };
+
+  const tutorFeedbackOptions = [
+    { value: 'The performance is Good', label: 'Good', tone: 'good' },
+    { value: 'The performance is Average', label: 'Average', tone: 'neutral' },
+    { value: 'The performance needs Improvement', label: 'Needs Improvement', tone: 'bad' },
+  ];
+
+  const supervisorFeedbackOptions = [
+    { value: 'The overall condition is Good', label: 'Good', tone: 'good' },
+    { value: 'The overall condition is Satisfactory', label: 'Satisfactory', tone: 'neutral' },
+    { value: 'The overall condition is Unsatisfactory', label: 'Unsatisfactory', tone: 'bad' },
+  ];
+
+  const toneClass = {
+    good: styles.toneGood,
+    neutral: styles.toneNeutral,
+    bad: styles.toneBad,
+  };
+
+  const renderFeedbackOptions = (options, selectedValue) => (
+    <div className={styles.feedbackOptions}>
+      {options.map((option) => {
+        const active = selectedValue === option.value;
+        return (
+          <span
+            key={option.value}
+            className={`${styles.feedbackOption} ${active ? `${styles.feedbackOptionActive} ${toneClass[option.tone]}` : ''}`}
+          >
+            <span className={styles.feedbackOptionIcon}>
+              {active ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="12" cy="12" r="9" />
+                </svg>
+              )}
+            </span>
+            {option.label}
+          </span>
+        );
+      })}
+    </div>
+  );
 
   const phoneNumber = '03121170309';
   const message = 'Hello, I need some help!';
@@ -280,6 +346,10 @@ function ViewProfile() {
                   <span className={styles.infoLabel}>Absence of Lesson</span>
                   <span className={styles.infoValue}>{student.std_absenceoflesson || '0'}</span>
                 </div>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoLabel}>Compilation of Quran</span>
+                  <span className={styles.infoValue}>{student.std_completionofquran ? `${student.std_completionofquran}%` : '0%'}</span>
+                </div>
               </div>
             </div>
 
@@ -319,11 +389,11 @@ function ViewProfile() {
               <div className={styles.sectionContent}>
                 <div className={styles.feedbackRow}>
                   <span className={styles.feedbackLabel}>Tutor Feedback</span>
-                  <p className={styles.feedbackValue}>{student.std_tutorfeedback || 'No feedback provided'}</p>
+                  {renderFeedbackOptions(tutorFeedbackOptions, student.std_tutorfeedback)}
                 </div>
                 <div className={styles.feedbackRow}>
                   <span className={styles.feedbackLabel}>Supervisor Feedback</span>
-                  <p className={styles.feedbackValue}>{student.std_supervisorfeedback || 'No feedback provided'}</p>
+                  {renderFeedbackOptions(supervisorFeedbackOptions, student.std_supervisorfeedback)}
                 </div>
               </div>
             </div>
