@@ -9,6 +9,23 @@ import CustomDropdown from '../../components/CustomDropdown';
 import { ShowHifzPageTo } from '../../utils/constants';
 import { getAuthHeaders, getAuthHeadersFormData } from '../../utils/getAuthHeaders.js';
 
+// Surah number (1-114) at which each Juz (Para) 1-30 begins, as [surahNumber, ayahNumber]
+const JUZ_STARTS = [
+  [1, 1], [2, 142], [2, 253], [3, 93], [4, 24], [4, 148], [5, 82], [6, 111], [7, 88], [8, 41],
+  [9, 93], [11, 6], [12, 53], [15, 1], [17, 1], [18, 75], [21, 1], [23, 1], [25, 21], [27, 56],
+  [29, 46], [33, 31], [36, 28], [39, 32], [41, 47], [46, 1], [51, 31], [58, 1], [67, 1], [78, 1],
+];
+
+const getSurahRangeForJuz = (juzNumber) => {
+  const juz = Number(juzNumber);
+  if (!juz || juz < 1 || juz > 30) return null;
+
+  const [startSurah] = JUZ_STARTS[juz - 1];
+  const nextStart = juz < 30 ? JUZ_STARTS[juz] : [115, 1];
+  const endSurah = nextStart[1] === 1 ? nextStart[0] - 1 : nextStart[0];
+  return { startSurah, endSurah };
+};
+
 export default function EditProfileLayout() {
   return (
     <Suspense fallback={<div>Loading...</div>}>
@@ -127,8 +144,29 @@ function EditProfile() {
     );
   }
 
+  const getSurahsForJuz = (juzNumber) => {
+    const range = getSurahRangeForJuz(juzNumber);
+    if (!range) return surahNames;
+    return surahNames.filter((_, index) => index + 1 >= range.startSurah && index + 1 <= range.endSurah);
+  };
+
   const handleChange = async (e) => {
     const { name, value, type, files } = e.target;
+
+    if (name === 'std_floj' || name === 'std_lloj') {
+      const surahField = name === 'std_floj' ? 'std_flom' : 'std_llom';
+      const verseField = name === 'std_floj' ? 'std_flov' : 'std_llov';
+      const allowed = getSurahsForJuz(value);
+      setFormData(prev => {
+        const stillValid = allowed.some(s => s.name === prev[surahField]);
+        return {
+          ...prev,
+          [name]: value,
+          ...(stillValid ? {} : { [surahField]: '', [verseField]: '' }),
+        };
+      });
+      return;
+    }
 
     if (type !== "file") {
       setFormData(prev => ({ ...prev, [name]: value }));
@@ -237,7 +275,7 @@ function EditProfile() {
     { name: "Al-Hajj", ayat: 78 }, { name: "Al-Mu'minun", ayat: 118 }, { name: "An-Nur", ayat: 64 },
     { name: "Al-Furqan", ayat: 77 }, { name: "Ash-Shu'ara", ayat: 227 }, { name: "An-Naml", ayat: 93 },
     { name: "Al-Qasas", ayat: 88 }, { name: "Al-'Ankabut", ayat: 69 }, { name: "Ar-Rum", ayat: 60 },
-    { name: "Luqman", ayat: 34 }, { name: "As-Sajdah",ayat: 30}, { name: "Al-Ahzab", ayat: 73 },
+    { name: "Luqman", ayat: 34 }, { name: "As-Sajdah", ayat: 30 }, { name: "Al-Ahzab", ayat: 73 },
     { name: "Saba", ayat: 54 }, { name: "Fatir", ayat: 45 }, { name: "Ya-Sin", ayat: 83 },
     { name: "As-Saffat", ayat: 182 }, { name: "Sad", ayat: 88 }, { name: "Az-Zumar", ayat: 75 },
     { name: "Ghafir", ayat: 85 }, { name: "Fussilat", ayat: 54 }, { name: "Ash-Shuraa", ayat: 53 },
@@ -485,6 +523,7 @@ function EditProfile() {
                   <option value="">Select Tutor</option>
                   <option value="Qari Jabir">Qari Jabir</option>
                   <option value="Qari Shahnawaz">Qari Shahnawaz</option>
+                  <option value="Qari Abu Hurairah">Qari Abu Hurairah</option>
                 </select>
               </div>
 
@@ -535,7 +574,7 @@ function EditProfile() {
               <div className={styles.inputGroup}>
                 <label htmlFor="std_flom" className={styles.inputLabel}>First Lesson (Surah)</label>
                 <CustomDropdown
-                  surahNames={surahNames}
+                  surahNames={getSurahsForJuz(formData.std_floj)}
                   formData={formData.std_flom}
                   handleChange={handleChange}
                   fieldName="std_flom"
@@ -575,7 +614,7 @@ function EditProfile() {
               <div className={styles.inputGroup}>
                 <label htmlFor="std_llom" className={styles.inputLabel}>Last Lesson (Surah)</label>
                 <CustomDropdown
-                  surahNames={surahNames}
+                  surahNames={getSurahsForJuz(formData.std_lloj)}
                   formData={formData.std_llom}
                   handleChange={handleChange}
                   fieldName="std_llom"
@@ -728,7 +767,8 @@ function EditProfile() {
                 >
                   <option value="None">Select Feedback</option>
                   <option value="The performance is Good">The performance is Good</option>
-                  <option value="The performance is not Good">The performance is not Good</option>
+                  <option value="The performance is Average">The performance is Average</option>
+                  <option value="The performance needs Improvement">The performance needs Improvement</option>
                 </select>
               </div>
 
@@ -741,8 +781,9 @@ function EditProfile() {
                   onChange={handleChange}
                 >
                   <option value="None">Select Feedback</option>
-                  <option value="The overall condition is satisfactory">Satisfactory</option>
-                  <option value="The overall condition is not satisfactory">Not Satisfactory</option>
+                  <option value="The overall condition is Good">Good</option>
+                  <option value="The overall condition is Satisfactory">Satisfactory</option>
+                  <option value="The overall condition is Unsatisfactory">Unsatisfactory</option>
                 </select>
               </div>
             </div>

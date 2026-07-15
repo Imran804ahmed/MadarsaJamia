@@ -523,6 +523,17 @@
   height: 22px;
 }
 
+.editButton {
+  background: #0f3d66;
+  color: white;
+  box-shadow: 0 6px 20px rgba(15, 61, 102, 0.35);
+}
+
+.editButton:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(15, 61, 102, 0.45);
+}
+
 .pdfButton {
   background: #dc2626;
   color: white;

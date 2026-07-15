@@ -88,48 +88,42 @@ function GenerateCard() {
     const html2canvas = (await import('html2canvas')).default;
     const jsPDF = (await import('jspdf')).jsPDF;
 
-    const element = document.getElementById('marksheet');
-    const canvas = await html2canvas(element, {
-      scale: 2,
-      useCORS: true,
-    });
-    const imgData = canvas.toDataURL('image/jpeg');
+    const cardFormat = [85.6, 53.98]; // standard CR-80 card size (mm), landscape
 
-   const pdf = new jsPDF({
-      orientation: 'portrait',
+    const pdf = new jsPDF({
+      orientation: 'landscape',
       unit: 'mm',
-     format: [53.98, 85.6]
+      format: cardFormat,
     });
 
+    const addCardPage = async (elementId, isFirstPage) => {
+      const element = document.getElementById(elementId);
+      const canvas = await html2canvas(element, {
+        scale: 3,
+        useCORS: true,
+      });
+      const imgData = canvas.toDataURL('image/jpeg');
 
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    const imgHeight = (canvas.height * pageWidth) / canvas.width;
+      if (!isFirstPage) {
+        pdf.addPage(cardFormat, 'landscape');
+      }
 
-    pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, imgHeight);
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const imgHeight = (canvas.height * pageWidth) / canvas.width;
+      pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, imgHeight);
+    };
+
+    await addCardPage('cardFront', true);
+    await addCardPage('cardBack', false);
+
     pdf.save(`student_card_${formData.std_name}.pdf`);
   };
-
-  const getRowStyle = (index) => ({
-    backgroundColor: index % 2 === 0 ? '#f9f9f9' : '#ffffff',
-  });
 
   if (!student) return <p>Loading...</p>;
 
   const date = new Date();
   const options = { year: 'numeric', month: 'short' };
   const currentMonthYear = date.toLocaleDateString('en-US', options).toUpperCase();
-
-  const buttonStyle = (selectedLanguage) => ({
-    backgroundColor: language === selectedLanguage ? '#3498db' : '#7b8684ff', // Green for active, Blue for inactive
-    color: 'white',
-    padding: '10px 20px',
-    fontSize: '16px',
-    border: 'none',
-    borderRadius: '10px',
-    cursor: 'pointer',
-    marginTop: '30px',
-  });
 
   const toggleEdit = async (e) => {
     setIsEditing((prev) => !prev); // Toggle edit mode
@@ -266,35 +260,48 @@ function GenerateCard() {
         </div>
       )}
 
-      {/* Language toggle buttons */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
-        <button onClick={() => setLanguage('english')} style={buttonStyle('english')}>
-          English
-        </button>
-        <button onClick={() => setLanguage('urdu')} style={buttonStyle('urdu')}>
-          اردو
-        </button>
-      </div>
+      <div className={styles.pageWrap}>
 
-      <div id="marksheet" style={containerStyle}>
-        {language === 'english' ? (
-          <>
-            {/* <h3 style={sectionHeader}>ID Card In English</h3> */}
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <div style={{ flex: 1, padding: '10px', border: '2px solid #2980b9', marginRight: '20px' }}>
+        {/* Language toggle buttons */}
+        <div className={styles.langToggle}>
+          <div className={styles.langToggleInner}>
+            <button
+              onClick={() => setLanguage('english')}
+              className={`${styles.langBtn} ${language === 'english' ? styles.langBtnActive : ''}`}
+            >
+              🇬🇧 English
+            </button>
+            <button
+              onClick={() => setLanguage('urdu')}
+              className={`${styles.langBtn} ${language === 'urdu' ? styles.langBtnActive : ''}`}
+            >
+              اردو
+            </button>
+          </div>
+        </div>
+
+        <div id="marksheet" className={styles.cardsStack}>
+          {language === 'english' ? (
+            <>
+              <div id="cardFront" className={styles.idCard}>
                 <img
                   src="/portal/FormTopImg-01.jpg"
                   alt="Form Top"
-                  style={{ width: '100%', height: 'auto' }}
+                  className={styles.bannerImg}
                 />
-                <h3 style={sectionHeader}>Student ID Card</h3>
-                <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}>
-                  <img
-                    src={formData.std_picture ? `/portal${formData.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}
-                    alt="student"
-                    style={imageStyle}
-                  />
-                  <table style={fancyTableStyle}>
+                <h3 className={styles.cardTitle}>Student ID Card</h3>
+                <div className={styles.infoBlock}>
+                  <div className={styles.photoWrap}>
+                    <img
+                      src={formData.std_picture ? `/portal${formData.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}
+                      alt="student"
+                      className={styles.studentPhoto}
+                    />
+                    {formData.roll_number && (
+                      <span className={styles.rollBadge}>#{formData.roll_number}</span>
+                    )}
+                  </div>
+                  <table className={styles.infoTable}>
                     <tbody>
                       {[
                         ['Student Name:', 'std_name'],
@@ -302,9 +309,9 @@ function GenerateCard() {
                         ['Age:', 'std_age'],
                         ['Class:', 'std_class'],
                       ].map((row, i) => (
-                        <tr key={i} style={getRowStyle(i)}>
-                          <td style={cellLeftStyle}>{row[0]}</td>
-                          <td style={cellRightStyle}>
+                        <tr key={i} className={styles.infoRow}>
+                          <td className={styles.infoLabel}>{row[0]}</td>
+                          <td className={styles.infoValue}>
                             {isEditing ? (
                               <input
                                 type="text"
@@ -314,7 +321,7 @@ function GenerateCard() {
                                   setFormData(updatedFormData);
                                   console.log('Updated formData:', updatedFormData);
                                 }}
-                                style={{ height: '25px', padding: '5px', fontSize: '14px', width: '100%', borderRadius: '5px' }}
+                                className={styles.editInput}
                               />
                             ) : (
                               row[1] === 'std_age' ? `${formData[row[1]]} Years` : formData[row[1]] // Special case for age
@@ -328,8 +335,9 @@ function GenerateCard() {
                 </div>
               </div>
 
-              <div style={{ flex: 1, padding: '10px', border: '2px solid #2980b9' }}>
-                <table style={fancyTableStyle}>
+              <div id="cardBack" className={styles.idCard}>
+                <h3 className={styles.cardTitle}>Card Details</h3>
+                <table className={styles.infoTable}>
                   <tbody>
                     {[
                       ['Contact:', 'std_fphone'],
@@ -337,9 +345,9 @@ function GenerateCard() {
                       ['Issue Date:', 'std_Issue_date'],
                       ['Expire Date:', 'std_Exp_date'],
                     ].map((row, i) => (
-                      <tr key={i} style={getRowStyle(i)}>
-                        <td style={cellLeftStyle}>{row[0]}</td>
-                        <td style={cellRightStyle}>
+                      <tr key={i} className={styles.infoRow}>
+                        <td className={styles.infoLabel}>{row[0]}</td>
+                        <td className={styles.infoValue}>
                           {isEditing ? (
                             row[1] === 'std_Exp_date' ? (
                               <input
@@ -350,13 +358,7 @@ function GenerateCard() {
                                   setFormData(updatedFormData);
                                   console.log('Updated formData:', updatedFormData);
                                 }}
-                                style={{
-                                  height: '25px',
-                                  padding: '5px',
-                                  fontSize: '14px',
-                                  width: '100%',
-                                  borderRadius: '5px',
-                                }}
+                                className={styles.editInput}
                               />
                             ) :
                               row[1] === 'std_Issue_date' ? (
@@ -368,13 +370,7 @@ function GenerateCard() {
                                     setFormData(updatedFormData);
                                     console.log('Updated formData:', updatedFormData);
                                   }}
-                                  style={{
-                                    height: '25px',
-                                    padding: '5px',
-                                    fontSize: '14px',
-                                    width: '100%',
-                                    borderRadius: '5px',
-                                  }}
+                                  className={styles.editInput}
                                 />
                               )
                                 : (
@@ -386,13 +382,7 @@ function GenerateCard() {
                                       setFormData(updatedFormData);
                                       console.log('Updated formData:', updatedFormData);
                                     }}
-                                    style={{
-                                      height: '25px',
-                                      padding: '5px',
-                                      fontSize: '14px',
-                                      width: '100%',
-                                      borderRadius: '5px',
-                                    }}
+                                    className={styles.editInput}
                                   />
                                 )
                           ) : (
@@ -406,98 +396,18 @@ function GenerateCard() {
                 </table>
 
               </div>
-            </div>
-          </>
-        ) : (
-          <>
-            {/* <h3 style={sectionHeader}>ID Card In Urdu</h3> */}
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <div style={{ flex: 1, padding: '10px', border: '2px solid #2980b9' }}>
-                <table style={fancyTableStyleForUrdu}>
-                  <tbody>
-                    {[
-                      // ['ٹیوٹر کا نام', 'std_tutorname'],
-                      // ['طالب علم کا ID', id],
-                      ['رابطہ نمبر', 'std_fphone'],
-                      ['پتہ', 'std_Address_urdu'],
-                      ['میعاد شروع', 'std_Issue_date'],
-                      ['میعاد ختم', 'std_Exp_date'],
-                    ].map((row, i) => (
-                      <tr key={i} style={getRowStyle(i)}>
-                        <td style={cellRightStyle}>
-                          {/* {isEditing ? (
-                            <input
-                              type="text"
-                              value={formData[row[1]]} // Access student data by the key (row[1])
-                              onChange={(e) => {
-                                const updatedFormData = { ...formData, [row[1]]: e.target.value }; // Dynamically set field name
-                                setFormData(updatedFormData);
-                                console.log('Updated formData:', updatedFormData);
-                              }}
-                              style={{ height: '25px', padding: '5px', fontSize: '14px', width: '100%', borderRadius: '5px', textAlign: 'right' }}
-                            />
-                          ) : (
-                            row[1] === 'id' ? formData[row[1]] : formData[row[1]] // Handle student ID for display
-                          )} */}
-
-                          {isEditing ? (
-                            row[1] === 'std_Exp_date' ? (
-                              <input
-                                type="date"
-                                value={formData[row[1]]}
-                                onChange={(e) => {
-                                  const updatedFormData = { ...formData, [row[1]]: e.target.value };
-                                  setFormData(updatedFormData);
-                                  console.log('Updated formData:', updatedFormData);
-                                }}
-                                style={{ height: '25px', padding: '5px', fontSize: '14px', width: '100%', borderRadius: '5px', textAlign: 'right' }}
-                              />
-                            ) :
-                              row[1] === 'std_Issue_date' ? (
-                                <input
-                                  type="date"
-                                  value={formData[row[1]]}
-                                  onChange={(e) => {
-                                    const updatedFormData = { ...formData, [row[1]]: e.target.value };
-                                    setFormData(updatedFormData);
-                                    console.log('Updated formData:', updatedFormData);
-                                  }}
-                                  style={{ height: '25px', padding: '5px', fontSize: '14px', width: '100%', borderRadius: '5px', textAlign: 'right' }}
-                                />
-                              )
-
-                                : (
-                                  <input
-                                    type="text"
-                                    value={formData[row[1]]} // Access student data by the key (row[1])
-                                    onChange={(e) => {
-                                      const updatedFormData = { ...formData, [row[1]]: e.target.value }; // Dynamically set field name
-                                      setFormData(updatedFormData);
-                                      console.log('Updated formData:', updatedFormData);
-                                    }}
-                                    style={{ height: '25px', padding: '5px', fontSize: '14px', width: '100%', borderRadius: '5px', textAlign: 'right' }}
-                                  />
-                                )
-                          ) : (
-                            row[1] === 'id' ? formData[row[1]] : formData[row[1]] // Handle student ID for display
-                          )}
-                        </td>
-                     <td style={cellLeftStyle}><p> {':' + row[0]}</p></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <div style={{ flex: 1, padding: '10px', border: '2px solid #2980b9', marginLeft: '20px' }}>
+            </>
+          ) : (
+            <>
+              <div id="cardFront" className={styles.idCard}>
                 <img
                   src="/portal/FormTopImg-01.jpg"
                   alt="Form Top"
-                  style={{ width: '100%', height: 'auto' }}
+                  className={styles.bannerImg}
                 />
-                <h3 style={sectionHeader}>Student ID Card</h3>
-                <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}>
-                  <table style={fancyTableStyleForUrdu}>
+                <h3 className={styles.cardTitle}>Student ID Card</h3>
+                <div className={styles.infoBlock}>
+                  <table className={`${styles.infoTable} ${styles.infoTableRtl}`}>
                     <tbody>
                       {[
                         ['طالب علم کا نام', 'std_name_urdu'],
@@ -505,8 +415,8 @@ function GenerateCard() {
                         ['عمر', 'std_age'],
                         ['کلاس', 'std_class_urdu'],
                       ].map((row, i) => (
-                        <tr key={i} style={getRowStyle(i)}>
-                          <td style={cellRightStyle}>
+                        <tr key={i} className={styles.infoRow}>
+                          <td className={styles.infoValue}>
                             {isEditing ? (
                               <input
                                 type="text"
@@ -516,121 +426,118 @@ function GenerateCard() {
                                   setFormData(updatedFormData);
                                   console.log('Updated formData:', updatedFormData);
                                 }}
-                                style={{ height: '25px', padding: '5px', fontSize: '14px', width: '100%', borderRadius: '5px', textAlign: 'right' }}
+                                className={styles.editInput}
                               />
                             ) : (
 
                               formData[row[1]] // Default case for other fields
                             )}
                           </td>
-                         <td style={cellLeftStyle}><p> {':' + row[0]}</p></td>
+                          <td className={styles.infoLabel}><p>{':' + row[0]}</p></td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
 
-                  <img
-                    src={student.std_picture ? `/portal${student.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}
-                    alt="student"
-                    style={imageStyle}
-                  />
+                  <div className={styles.photoWrap}>
+                    <img
+                      src={student.std_picture ? `/portal${student.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}
+                      alt="student"
+                      className={styles.studentPhoto}
+                    />
+                    {formData.roll_number && (
+                      <span className={styles.rollBadge}>#{formData.roll_number}</span>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          </>
-        )}
 
+              <div id="cardBack" className={styles.idCard}>
+                <h3 className={styles.cardTitle}>تفصیلات</h3>
+                <table className={`${styles.infoTable} ${styles.infoTableRtl}`}>
+                  <tbody>
+                    {[
+                      // ['ٹیوٹر کا نام', 'std_tutorname'],
+                      // ['طالب علم کا ID', id],
+                      ['رابطہ نمبر', 'std_fphone'],
+                      ['پتہ', 'std_Address_urdu'],
+                      ['میعاد شروع', 'std_Issue_date'],
+                      ['میعاد ختم', 'std_Exp_date'],
+                    ].map((row, i) => (
+                      <tr key={i} className={styles.infoRow}>
+                        <td className={styles.infoValue}>
+                          {isEditing ? (
+                            row[1] === 'std_Exp_date' ? (
+                              <input
+                                type="date"
+                                value={formData[row[1]]}
+                                onChange={(e) => {
+                                  const updatedFormData = { ...formData, [row[1]]: e.target.value };
+                                  setFormData(updatedFormData);
+                                  console.log('Updated formData:', updatedFormData);
+                                }}
+                                className={styles.editInput}
+                              />
+                            ) :
+                              row[1] === 'std_Issue_date' ? (
+                                <input
+                                  type="date"
+                                  value={formData[row[1]]}
+                                  onChange={(e) => {
+                                    const updatedFormData = { ...formData, [row[1]]: e.target.value };
+                                    setFormData(updatedFormData);
+                                    console.log('Updated formData:', updatedFormData);
+                                  }}
+                                  className={styles.editInput}
+                                />
+                              )
 
-      </div>
-
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', margin: '20px' }}>
-        <button onClick={toggleEdit} style={btnStyle}>
-          {isEditing ? '💾 Save' : '✏️ Edit'}
-        </button>
-
-        {
-          isEditing ? (
-            <button onClick={() => setIsEditing(false)} style={{ ...btnStyle, backgroundColor: '#c71f0cff' }}>❌ Cancel</button>
-          ) : (
-            <>
-              <button onClick={handleSavePDF} style={{ ...btnStyle, backgroundColor: '#f39c12' }}>💾 Save as PDF</button>
-              <button onClick={() => window.print()} style={{ ...btnStyle, backgroundColor: '#16a085' }}>🖨️ Print</button>
+                                : (
+                                  <input
+                                    type="text"
+                                    value={formData[row[1]]} // Access student data by the key (row[1])
+                                    onChange={(e) => {
+                                      const updatedFormData = { ...formData, [row[1]]: e.target.value }; // Dynamically set field name
+                                      setFormData(updatedFormData);
+                                      console.log('Updated formData:', updatedFormData);
+                                    }}
+                                    className={styles.editInput}
+                                  />
+                                )
+                          ) : (
+                            row[1] === 'id' ? formData[row[1]] : formData[row[1]] // Handle student ID for display
+                          )}
+                        </td>
+                        <td className={styles.infoLabel}><p>{':' + row[0]}</p></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </>
-          )
-        }
+          )}
+
+
+        </div>
+
+        <div className={styles.actionsBar}>
+          <button onClick={toggleEdit} className={`${styles.actionBtn} ${isEditing ? styles.btnSave : styles.btnEdit}`}>
+            {isEditing ? '💾 Save' : '✏️ Edit'}
+          </button>
+
+          {
+            isEditing ? (
+              <button onClick={() => setIsEditing(false)} className={`${styles.actionBtn} ${styles.btnCancel}`}>❌ Cancel</button>
+            ) : (
+              <>
+                <button onClick={handleSavePDF} className={`${styles.actionBtn} ${styles.btnPdf}`}>💾 Save as PDF</button>
+                <button onClick={() => window.print()} className={`${styles.actionBtn} ${styles.btnPrint}`}>🖨️ Print</button>
+              </>
+            )
+          }
+        </div>
       </div>
     </Suspense>
     </SessionGuard>
   );
 }
-
-// Styles
-const containerStyle = {
-  width: '70%',
-  padding: '20px',
-  backgroundColor: 'white',
-  margin: '50px auto',
-  boxShadow: '0 10px 25px rgba(0,0,0,0.2)',
-  borderRadius: '6px',
-  fontFamily: 'Segoe UI, sans-serif',
-  fontSize: '14px',
-  boxSizing: 'border-box',
-};
-
-const sectionHeader = {
-  backgroundColor: '#2980b9',
-  color: 'white',
-  padding: '5px 10px',
-  margin: '5px 0 10px 0px',
-  fontWeight: 'bold',
-  borderRadius: '5px',
-  fontSize: '20px',
-  textAlign: 'center', // This will 
-  // fontFamily:'Arial'
-  //  font-family: Arial, sans-serif;
-};
-
-const imageStyle = {
-  width: '120px',
-  height: '130px',
-  width: 120,
-  height: 130,
-  objectFit: 'cover',
-  border: '3px solid #2980b9',
-  borderRadius: '10px',
-};
-
-const btnStyle = {
-  backgroundColor: '#3498db',
-  color: 'white',
-  padding: '10px 20px',
-  fontSize: '16px',
-  border: 'none',
-  borderRadius: '6px',
-  cursor: 'pointer',
-};
-
-const fancyTableStyle = {
-  width: '100%',
-  borderCollapse: 'collapse',
-  fontSize: '14px',
-  textAlign: 'left',
-};
-
-const fancyTableStyleForUrdu = {
-  width: '100%',
-  borderCollapse: 'collapse',
-  fontSize: '14px',
-  textAlign: 'right',
-};
-
-const cellLeftStyle = {
-  padding: '5px',
-  width: '50%',
-  fontWeight: 'bold',
-};
-
-const cellRightStyle = {
-  padding: '6px',
-  width: '50%',
-};
