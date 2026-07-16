@@ -5,7 +5,6 @@ import { verifyAdminSession } from "../../../../../lib/verifyAdminSession.js"
 // import { encryptValue } from "../../../../../encryption.js";
 import { writeFile } from 'fs/promises';
 import path from 'path';
-import { randomUUID } from 'crypto';
 const fs = require('fs');
 
 export async function GET(request) {

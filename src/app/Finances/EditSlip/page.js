@@ -10,6 +10,30 @@ import { getAuthHeaders } from '../../utils/getAuthHeaders.js';
 // import { decryptValue } from '../../../../encryption';
 import { decryptValue } from '../../../../lib/encryption';
 
+// Fixed width/viewport used only while capturing the receipt/voucher for PDF/JPG
+// export, so downloaded files stay full quality regardless of the actual
+// (possibly narrow, responsive) screen the export was triggered from.
+const RECEIPT_CAPTURE_WIDTH = 1300;
+
+// Each fund's own letterhead/branding color, reused to accent the receipt's
+// underlines and amount so the overlaid text feels designed for that specific
+// background image rather than one generic black-on-white overlay.
+const fundAccentColors = {
+  complex_jamia_ali: '#9f1239',
+  madarsa_jamia_ali: '#15803d',
+  fikreakhirat_welfare: '#a3195b',
+};
+
+// html2canvas can hang silently (e.g. a background-tab render, or a stuck
+// image load) instead of throwing — race it against a timeout so the user
+// always sees a clear failure instead of nothing happening.
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(`${label} timed out after ${ms / 1000}s`)), ms)),
+  ]);
+}
+
 export default function GenerateReceiptLayout() {
   return (
     // <Suspense fallback={<div>Loading...</div>}>
@@ -39,6 +63,7 @@ function GenerateReceipt() {
   const [formData, setFormData] = useState({
     id: std_Id,
     slip_method: "Complex Jamia Ali",
+    Pay_mode: "IN",
     receipt_no: "",
     book_no: "",
     slip_date: "",
@@ -70,6 +95,7 @@ function GenerateReceipt() {
           setFormData((prevFormData) => ({
             ...prevFormData,
             slip_method: foundStudent?.slip_method || "Complex Jamia Ali",
+            Pay_mode: foundStudent?.Pay_mode || "IN",
             receipt_no: foundStudent?.receipt_no || "",
             book_no: foundStudent?.book_no || "",
             slip_date: foundStudent?.slip_date ? new Date(new Date(foundStudent?.slip_date).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0] : "",
@@ -98,54 +124,99 @@ function GenerateReceipt() {
   const handleSavePDF = async () => {
     if (typeof window === 'undefined') return;
 
+    const element = document.getElementById('receiptSheet');
+    if (!element) {
+      console.error('Save as PDF: #receiptSheet not found — is the receipt preview open?');
+      setPopupMessage('Save as PDF failed: receipt preview is not open.');
+      setPopupType('error');
+      setPopupVisible(true);
+      setTimeout(() => setPopupVisible(false), 6000);
+      return;
+    }
+
     const html2canvas = (await import('html2canvas')).default;
     const jsPDF = (await import('jspdf')).jsPDF;
 
-    const element = document.getElementById('receiptSheet');
-    const canvas = await html2canvas(element, {
-      scale: 2,
-      useCORS: true,
-    });
-    const imgData = canvas.toDataURL('image/jpeg');
+    // Force a fixed desktop-size width during capture so the export stays full
+    // quality/consistent even when generated from a narrow phone screen (the
+    // on-screen preview is fluid/responsive, the exported file always isn't).
+    const prevWidth = element.style.width;
+    try {
+      element.style.width = `${RECEIPT_CAPTURE_WIDTH}px`;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
-    const pdf = new jsPDF({
-      orientation: 'landscape',
-      unit: 'mm',
-      format: [210, 90] // Custom size in mm (width x height for landscape A5)
-    });
+      const canvas = await withTimeout(html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+      }), 20000, 'Save as PDF');
 
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    const imgHeight = (canvas.height * pageWidth) / canvas.width;
+      const imgData = canvas.toDataURL('image/jpeg');
 
-    pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, imgHeight);
-    pdf.save(`${formData.sliper_name}-${formData.receipt_no}.pdf`);
+      const pdf = new jsPDF({
+        orientation: 'landscape',
+        unit: 'mm',
+        format: [210, 90] // Custom size in mm (width x height for landscape A5)
+      });
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const imgHeight = (canvas.height * pageWidth) / canvas.width;
+
+      pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, imgHeight);
+      pdf.save(`${formData.sliper_name}-${String(formData.receipt_no).replace(/[\\/]/g, '-')}.pdf`);
+    } catch (error) {
+      console.error('Save as PDF failed:', error);
+      setPopupMessage(`Save as PDF failed: ${error?.message || error}`);
+      setPopupType('error');
+      setPopupVisible(true);
+      setTimeout(() => setPopupVisible(false), 6000);
+    } finally {
+      element.style.width = prevWidth;
+    }
   };
 
   const handleSaveJPG = async () => {
     if (typeof window === 'undefined') return;
 
+    const element = document.getElementById('receiptSheet');
+    if (!element) {
+      console.error('Save as JPG: #receiptSheet not found — is the receipt preview open?');
+      setPopupMessage('Save as JPG failed: receipt preview is not open.');
+      setPopupType('error');
+      setPopupVisible(true);
+      setTimeout(() => setPopupVisible(false), 6000);
+      return;
+    }
+
     const html2canvas = (await import('html2canvas')).default;
 
-    const element = document.getElementById('receiptSheet');
+    const prevWidth = element.style.width;
+    try {
+      element.style.width = `${RECEIPT_CAPTURE_WIDTH}px`;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
-    // Ensure the full height is captured
-    const canvas = await html2canvas(element, {
-      scale: 2,
-      useCORS: true,
-      // scrollY: -window.scrollY,  // Adjust for page scrolling
-      // scrollX: -window.scrollX,  // Adjust for page scrolling
-      // height: element.scrollHeight, // Ensure the full height is captured
-    });
+      // Ensure the full height is captured
+      const canvas = await withTimeout(html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+      }), 20000, 'Save as JPG');
 
-    // Convert canvas to image and create a download link
-    const imgData = canvas.toDataURL('image/jpeg');
+      // Convert canvas to image and create a download link
+      const imgData = canvas.toDataURL('image/jpeg');
 
-    // Create an anchor tag to trigger download
-    const a = document.createElement('a');
-    a.href = imgData;
-    a.download = `${formData.sliper_name}-${formData.receipt_no}.jpg`;
-    a.click(); // Trigger the download
+      // Create an anchor tag to trigger download
+      const a = document.createElement('a');
+      a.href = imgData;
+      a.download = `${formData.sliper_name}-${String(formData.receipt_no).replace(/[\\/]/g, '-')}.jpg`;
+      a.click(); // Trigger the download
+    } catch (error) {
+      console.error('Save as JPG failed:', error);
+      setPopupMessage(`Save as JPG failed: ${error?.message || error}`);
+      setPopupType('error');
+      setPopupVisible(true);
+      setTimeout(() => setPopupVisible(false), 6000);
+    } finally {
+      element.style.width = prevWidth;
+    }
   };
 
   const handleAmountNumber = (e) => {
@@ -214,7 +285,11 @@ function GenerateReceipt() {
       setPopupType("success");
       setPopupVisible(true);
 
-      handleSaveJPG()
+      // The receipt preview may have been toggled hidden — #receiptSheet must
+      // be mounted before we can capture it, otherwise the download silently fails.
+      setShowReceipt(false);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await handleSaveJPG();
 
       setTimeout(() => {
         setPopupVisible(false);
@@ -321,6 +396,9 @@ function GenerateReceipt() {
   const slip_picture = selectedSlip ? selectedSlip.slipPicture : 'madarsa_jamia_ali'; // Default value if no match
   const slip_Receipt = selectedSlip ? selectedSlip.slipReceipt : '2072'; // Default value if no match
   const slip_Book = selectedSlip ? selectedSlip.slipBook : '23'; // Default value if no match
+
+  // Underline/highlight color on the receipt matches each fund's own branding color
+  const accentColor = fundAccentColors[slip_picture] || '#0f172a';
 
 
   return (
@@ -604,6 +682,7 @@ function GenerateReceipt() {
               />
             </div> */}
 
+              {formData.Pay_mode !== 'OUT' && (
               <div className={styles.DevInputField}>
                 <label htmlFor="Feedback" className={styles.InputLabel}>Feedback:</label>
                 <select
@@ -626,6 +705,7 @@ function GenerateReceipt() {
                   <option value="THANK YOU">THANK YOU</option>
                 </select>
               </div>
+              )}
             </div>
 
             <div className={styles.formFooter}>
@@ -654,12 +734,68 @@ function GenerateReceipt() {
             <section className={styles.previewSection}>
               <div className={styles.sectionHeader}>
                 <div>
-                  <p className={styles.sectionKicker}>Receipt Preview</p>
-                  <h2>Official Receipt</h2>
+                  <p className={styles.sectionKicker}>{formData.Pay_mode === 'OUT' ? 'Voucher Preview' : 'Receipt Preview'}</p>
+                  <h2>{formData.Pay_mode === 'OUT' ? 'Payment Voucher' : 'Official Receipt'}</h2>
                 </div>
                 <span className={styles.previewBadge}>{formData.receipt_no || 'Receipt'}</span>
               </div>
               <div className={styles.previewScroller}>
+              {formData.Pay_mode === 'OUT' ? (
+                <div id="receiptSheet" style={voucherContainerStyle}>
+                  <div style={voucherHeaderStyle}>
+                    <div style={voucherHeaderTopRowStyle}>
+                      <div>
+                        <h2 style={voucherInstNameStyle}>Jamia Ali Madarsa</h2>
+                        <p style={voucherInstSubStyle}>{formData.slip_method}</p>
+                      </div>
+                      <img src="/portal/jamia_ali_white_logo.png" alt="Jamia Ali Logo" style={voucherLogoStyle} />
+                    </div>
+                    <div style={voucherTitleRowStyle}>
+                      <h3 style={voucherTitleStyle}>PAYMENT VOUCHER</h3>
+                    </div>
+                  </div>
+
+                  <div style={voucherBodyStyle}>
+                    <div style={voucherRowStyle}>
+                      <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Voucher No.</span><span style={voucherValueStyle}>{formData.receipt_no || '─'}</span></div>
+                      <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Book No.</span><span style={voucherValueStyle}>{formData.book_no || '─'}</span></div>
+                      <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Date</span><span style={voucherValueStyle}>{formData.slip_date ? new Date(formData.slip_date).toLocaleDateString('en-GB') : '─'}</span></div>
+                    </div>
+
+                    <div style={voucherRowStyle}>
+                      <div style={{ ...voucherFieldStyle, flex: 2 }}><span style={voucherLabelStyle}>Paid To</span><span style={voucherValueStyle}>{formData.sliper_name ? `${formData.Person_gender} ${formData.sliper_name}` : '─'}</span></div>
+                      <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Phone</span><span style={voucherValueStyle}>{formData.sliper_phone || '─'}</span></div>
+                    </div>
+
+                    <div style={voucherRowStyle}>
+                      <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Amount</span><span style={voucherAmountValueStyle}>{formData.sliper_amount ? `Rs. ${formData.sliper_amount}/-` : '─'}</span></div>
+                      <div style={{ ...voucherFieldStyle, flex: 1.4 }}>
+                        <span style={voucherLabelStyle}>Payment Method</span>
+                        <span style={voucherBadgeStyle}>{formData.transac_method || '─'}</span>
+                      </div>
+                    </div>
+
+                    <div style={voucherRowStyle}>
+                      <div style={{ ...voucherFieldStyle, flex: 1 }}><span style={voucherLabelStyle}>Expense Head / Purpose</span><span style={voucherValueStyle}>{formData.amount_purpose || '─'}</span></div>
+                    </div>
+
+                    <div style={{ ...voucherRowStyle, marginTop: '10mm' }}>
+                      <div style={voucherSignStyle}>
+                        <span style={voucherValueStyle}>{formData.signature || '─'}</span>
+                        <span style={voucherSignLabelStyle}>Authorized By</span>
+                      </div>
+                      <div style={voucherSignStyle}>
+                        <span style={voucherValueStyle}>&nbsp;</span>
+                        <span style={voucherSignLabelStyle}>Received By (Signature)</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={voucherFooterStyle}>
+                    This is a computer generated payment voucher.
+                  </div>
+                </div>
+              ) : (
                 <div id="receiptSheet" style={{
                   ...containerStyle,
                   backgroundImage: `url(/portal/${slip_picture}.jpg)`,
@@ -694,21 +830,21 @@ function GenerateReceipt() {
 
                         <div style={{ display: 'flex', alignItems: 'center', width: '30%' }}>
                           <p style={{ ...CommanTextHeading }}>Receipt No.</p>
-                          <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
+                          <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '60%', textAlign: 'center' }}>
                             {formData.receipt_no ? formData.receipt_no : '─'}
                           </p>
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'center', width: '35%' }}>
                           <p style={{ ...CommanTextHeading }}>Book No.</p>
-                          <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
+                          <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '60%', textAlign: 'center' }}>
                             {formData.book_no ? formData.book_no : '─'}
                           </p>
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'center', width: '35%' }}>
                           <p style={{ ...CommanTextHeading }}>Date:</p>
-                          <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '80%', textAlign: 'center' }}>
+                          <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '80%', textAlign: 'center' }}>
                             {formData.slip_date ? new Date(formData.slip_date).toLocaleDateString('en-GB') : '─'}
                           </p>
                           <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'تاریخ'}</p>
@@ -719,7 +855,7 @@ function GenerateReceipt() {
 
                         <div style={{ display: 'flex', alignItems: 'center', width: '50%', }}>
                           <p style={{ ...CommanTextHeading }}>Name:</p>
-                          <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '90%', textAlign: 'center' }}>
+                          <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '90%', textAlign: 'center' }}>
                             {formData.sliper_name ? formData.Person_gender + ' ' + formData.sliper_name : '─'}
                             {/* {formData.sliper_name} */}
                           </p>
@@ -729,7 +865,7 @@ function GenerateReceipt() {
                         <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end', width: '45%', }}>
 
                           <p style={{ ...CommanTextHeading }}>Ph:</p>
-                          <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '75%', textAlign: 'center' }}>
+                          <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '75%', textAlign: 'center' }}>
                             {formData.sliper_phone ? formData.sliper_phone : '─'}
                           </p>
                           <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'فون نمبر'}</p>
@@ -740,7 +876,7 @@ function GenerateReceipt() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
                         <div style={{ display: 'flex', alignItems: 'center', width: '40%' }}>
                           <p style={{ ...CommanTextHeading }}>Amount:</p>
-                          <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
+                          <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '60%', textAlign: 'center', fontWeight: 800, color: accentColor }}>
                             {'Rs.' + formData.sliper_amount + '/-'}
                           </p>
                           <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'رقم'} </p>
@@ -748,7 +884,7 @@ function GenerateReceipt() {
 
                         <div style={{ display: 'flex', alignItems: 'center', width: '60%', justifyContent: 'flex-end', }}>
                           <p style={{ ...CommanTextHeading }}>Purpose:</p>
-                          <p style={{ ...CommanTextHeading, borderBottom: '2px solid black', width: '90%', textAlign: 'center' }}>
+                          <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '90%', textAlign: 'center' }}>
                             {formData.amount_purpose ? formData.amount_purpose : '─'}
                           </p>
                           <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'مقصد'}</p>
@@ -758,7 +894,7 @@ function GenerateReceipt() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm' }}>
                         <div style={{ display: isTermVisible ? 'flex' : 'none', alignItems: 'center', width: '50%', }}>
                           <p style={{ ...CommanTextHeading }}>Term: </p>
-                          <p style={{ ...CommanText, borderBottom: '2px solid black', width: '60%', textAlign: 'center' }}>
+                          <p style={{ ...CommanText, borderBottom: `2px solid ${accentColor}`, width: '60%', textAlign: 'center' }}>
                             {formData.amount_term ? formData.amount_term : '─'}
                           </p>
                           <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'مد'}</p>
@@ -766,7 +902,7 @@ function GenerateReceipt() {
 
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: isTermVisible ? '60%' : '100%', }}>
                           <p style={{ ...CommanTextHeading }}>Payment Mode:</p>
-                          <p style={{ ...CommanText, borderBottom: '2px solid black', width: isTermVisible ? '45%' : formData.slip_method == 'Complex Jamia Ali' ? '73%' : '79%', textAlign: 'center' }}>
+                          <p style={{ ...CommanText, borderBottom: `2px solid ${accentColor}`, width: isTermVisible ? '45%' : formData.slip_method == 'Complex Jamia Ali' ? '73%' : '79%', textAlign: 'center' }}>
                             {formData.transac_method ? formData.transac_method : '─'}
                           </p>
                           <p style={{ ...CommanTextHeadingUrdu }}> {':' + 'ادائیگی کا طریقہ'}</p>
@@ -780,7 +916,7 @@ function GenerateReceipt() {
                             display: 'flex',
                             alignItems: 'center',
                             width: '55%',
-                            borderBottom: formData.Feedback ? '2px solid black' : 'none'
+                            borderBottom: formData.Feedback ? `2px solid ${accentColor}` : 'none'
                           }}
                         >
                           <p style={{ ...CommanTextHeadingUrdu, width: '100%', textAlign: 'center' }}> {formData.Feedback} </p>
@@ -789,7 +925,7 @@ function GenerateReceipt() {
 
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: '40%' }}>
                           <p style={{ ...CommanTextHeading }}>Executor:</p>
-                          <p style={{ ...CommanText, borderBottom: '2px solid black', width: '45%', textAlign: 'center' }}>
+                          <p style={{ ...CommanText, borderBottom: `2px solid ${accentColor}`, width: '45%', textAlign: 'center' }}>
                             {formData.signature ? formData.signature : "─"}
                           </p>
                           <p style={{ ...CommanTextHeadingUrdu }}> {':' + 'اجراء کنندہ'}</p>
@@ -814,6 +950,7 @@ function GenerateReceipt() {
                     </div>
                   </div>
                 </div>
+              )}
               </div>
             </section>
           )}
@@ -840,11 +977,12 @@ const containerStyle = {
   height: 'auto', // Let the height adjust dynamically
   padding: '20px', // Adjust padding to make it look good
   margin: '20px auto', // Center the container
-  boxShadow: '0 10px 25px rgba(0,0,0,0.2)', // Keep the shadow
+  borderRadius: '14px',
+  boxShadow: '0 14px 34px rgba(15, 23, 42, 0.22)', // Deeper, softer shadow for a premium card feel
   fontFamily: 'Segoe UI, sans-serif',
   backgroundColor: 'white', // Clean background
   boxSizing: 'border-box', // Ensure padding doesn't overflow the container
-  overflow: 'hidden', // Hide overflow if content exceeds
+  overflow: 'visible', // Let the previewScroller handle horizontal scroll instead of silently clipping text
 };
 
 const btnStyle = {
@@ -858,18 +996,155 @@ const btnStyle = {
 };
 
 const CommanTextHeading = {
-  fontSize: '18px',
+  fontSize: 'clamp(11px, 4vw, 18px)',
   fontFamily: 'lora',
   // fontWeight: 'bold'
 };
 const CommanTextHeadingUrdu = {
-  fontSize: '20px',
+  fontSize: 'clamp(12px, 4.4vw, 20px)',
   // fontFamily: 'Jameel',
   // fontFamily: 'Faiz',
   fontFamily: 'Jameel Noori Nastaleeq Kasheeda',
   // fontWeight: 'bold'
 };
 const CommanText = {
-  fontSize: '16px',
+  fontSize: 'clamp(10px, 3.6vw, 16px)',
   fontWeight: 'bold'
+};
+
+const voucherContainerStyle = {
+  width: '90vw',
+  maxWidth: '350mm',
+  height: 'auto',
+  margin: '20px auto',
+  borderRadius: '14px',
+  overflow: 'hidden',
+  boxShadow: '0 10px 30px rgba(15, 23, 42, 0.18)',
+  fontFamily: 'Segoe UI, sans-serif',
+  backgroundColor: 'white',
+  boxSizing: 'border-box',
+};
+
+const voucherHeaderStyle = {
+  background: 'linear-gradient(135deg, #1e3a5f 0%, #2d4e80 100%)',
+  padding: '10mm 12mm 5mm',
+};
+
+const voucherHeaderTopRowStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '10mm',
+};
+
+const voucherInstNameStyle = {
+  margin: 0,
+  color: '#ffffff',
+  fontSize: '22px',
+  fontWeight: 700,
+  letterSpacing: '0.02em',
+};
+
+const voucherInstSubStyle = {
+  margin: '2px 0 0',
+  color: '#93c5fd',
+  fontSize: '13px',
+  fontWeight: 600,
+};
+
+const voucherLogoStyle = {
+  height: '54px',
+  width: 'auto',
+  objectFit: 'contain',
+};
+
+const voucherTitleRowStyle = {
+  borderTop: '1px solid rgba(255,255,255,0.25)',
+  marginTop: '4mm',
+  paddingTop: '3mm',
+  textAlign: 'center',
+};
+
+const voucherTitleStyle = {
+  margin: 0,
+  color: '#fbbf24',
+  letterSpacing: '3px',
+  fontSize: '17px',
+  fontWeight: 800,
+};
+
+const voucherBodyStyle = {
+  padding: '8mm 12mm 4mm',
+};
+
+const voucherRowStyle = {
+  display: 'flex',
+  gap: '10mm',
+  marginBottom: '5mm',
+};
+
+const voucherFieldStyle = {
+  flex: 1,
+  display: 'flex',
+  flexDirection: 'column',
+  borderBottom: '1px solid #cbd5e1',
+  paddingBottom: '2mm',
+};
+
+const voucherLabelStyle = {
+  fontSize: '11px',
+  fontWeight: 700,
+  letterSpacing: '0.5px',
+  color: '#64748b',
+  textTransform: 'uppercase',
+};
+
+const voucherValueStyle = {
+  fontSize: '15px',
+  color: '#0f172a',
+};
+
+const voucherAmountValueStyle = {
+  fontSize: '18px',
+  fontWeight: 800,
+  color: '#1e3a5f',
+};
+
+const voucherBadgeStyle = {
+  display: 'inline-flex',
+  marginTop: '2px',
+  padding: '2px 10px',
+  borderRadius: '999px',
+  background: '#eff6ff',
+  color: '#1d4ed8',
+  fontSize: '13px',
+  fontWeight: 700,
+  width: 'fit-content',
+};
+
+const voucherSignStyle = {
+  flex: 1,
+  display: 'flex',
+  flexDirection: 'column-reverse',
+  alignItems: 'center',
+  gap: '2mm',
+  borderTop: '1px solid #0f172a',
+  paddingTop: '2mm',
+  textAlign: 'center',
+};
+
+const voucherSignLabelStyle = {
+  fontSize: '11px',
+  fontWeight: 700,
+  color: '#475569',
+};
+
+const voucherFooterStyle = {
+  background: 'linear-gradient(135deg, #1e3a5f 0%, #2d4e80 100%)',
+  borderTop: '3px solid #fbbf24',
+  textAlign: 'center',
+  padding: '3mm 12mm',
+  color: '#bfdbfe',
+  fontSize: '12px',
+  fontWeight: 600,
 };
