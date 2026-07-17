@@ -18,6 +18,7 @@ export async function GET(request) {
     }
 
     const tableMap = {
+      AlRawza: 'alrawzastd_m0',
       Oula:    'oulastd_m1',
       Sania:   'saniastd_m2',
       Salisa:  'salisastd_m3',
@@ -69,6 +70,7 @@ export async function PUT(request) {
     // سہ ماہی:  subj8–14 (Dorah: subj9–16)
     // ششماہی:  subj15–21 (Dorah: subj17–24)
     const tableMap = {
+      AlRawza: { table: 'alrawzastd_m0', fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21'] },
       Oula:    { table: 'oulastd_m1',    fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21'] },
       Sania:   { table: 'saniastd_m2',   fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21'] },
       Salisa:  { table: 'salisastd_m3',  fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21'] },

@@ -19,7 +19,7 @@ function PageUnavailableScreen() {
     );
 }
 
-const CLASSES = ['Nazra', 'Hifz', 'Oula', 'Sania', 'Salisa', 'Rabia', 'Khamisa', 'Sadisa', 'Sabia', 'Dorah', 'Darasat'];
+const CLASSES = ['Nazra', 'Hifz', 'Al-Rawza Al-Arabiya', 'Oula', 'Sania', 'Salisa', 'Rabia', 'Khamisa', 'Sadisa', 'Sabia', 'Dorah', 'Darasat'];
 
 const ROLES = [
     { value: 'Student',         icon: '📖', urdu: 'Talib-ul-Ilm',    english: 'Student' },

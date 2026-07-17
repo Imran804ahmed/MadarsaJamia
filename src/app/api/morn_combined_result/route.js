@@ -3,6 +3,7 @@ import { NextResponse } from "next/server"
 import { verifyAdminSession } from "../../../../lib/verifyAdminSession.js"
 
 const tableMap = {
+  AlRawza: 'alrawzastd_m0',
   Oula:    'oulastd_m1',
   Sania:   'saniastd_m2',
   Salisa:  'salisastd_m3',

@@ -9,6 +9,7 @@ import { ShowMornPageTo } from '../../utils/constants';
 import { getAuthHeadersFormData } from '../../utils/getAuthHeaders.js';
 
 const DARJA_OPTIONS = [
+  { value: 'AlRawza', label: 'Al-Rawza Al-Arabiya' },
   { value: 'Oula', label: 'Oula (First Year)' },
   { value: 'Sania', label: 'Sania (Second Year)' },
   { value: 'Salisa', label: 'Salisa (Third Year)' },
