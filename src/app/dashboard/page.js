@@ -72,14 +72,6 @@ export default function DashboardPage() {
         loadUserRoll();
     }, []);
 
-    const GotoAdmissionForms = (e) => {
-        e.preventDefault();
-        router.push('/AdmissionForms');
-    };
-    const GotoNazraStudents = (e) => {
-        e.preventDefault();
-        router.push('/NazraStudents');
-    };
     const GotoHifzStudents = (e) => {
         e.preventDefault();
         router.push('/HifzStudents');
@@ -153,10 +145,6 @@ export default function DashboardPage() {
                         <a href="#Dashboard" className={`${styles.navItem} ${styles.active}`}>
                             <span className={styles.navIcon}>📊</span>
                             <span className={styles.navText}>Dashboard</span>
-                        </a>
-                        <a href="#Nazara" className={styles.navItem} onClick={(e) => { e.preventDefault(); GotoNazraStudents(e); }}>
-                            <span className={styles.navIcon}>📖</span>
-                            <span className={styles.navText}>Nazrah Student</span>
                         </a>
                         <a href="#Hifz" className={styles.navItem} onClick={(e) => { e.preventDefault(); GotoHifzStudents(e); }}>
                             <span className={styles.navIcon}>✨</span>
@@ -260,12 +248,6 @@ export default function DashboardPage() {
                         <section className={styles.modulesSection}>
                             <h2 className={styles.sectionTitle}>Modules</h2>
                             <div className={styles.modulesGrid}>
-                                <div className={styles.moduleCard} onClick={GotoNazraStudents}>
-                                    <div className={styles.moduleIcon}>📖</div>
-                                    <h3 className={styles.moduleTitle}>Nazrah Students</h3>
-                                    <p className={styles.moduleDesc}>Manage Quranic reading students</p>
-                                </div>
-
                                 <div className={styles.moduleCard} onClick={GotoHifzStudents}>
                                     <div className={styles.moduleIcon}>✨</div>
                                     <h3 className={styles.moduleTitle}>Hifz Students</h3>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const INACTIVITY_TIMEOUT = 10 * 60 * 1000;
+const SESSION_REVALIDATE_INTERVAL = 10 * 60 * 1000; // periodic re-check so a tab left open still catches the 12h server-side session expiry
 const SESSION_API_PATH = "/portal/api/session";
 const SESSION_GUARD_ON_STATUS = 1;
 const SESSION_GUARD_OFF_STATUS = 0;
@@ -199,6 +200,38 @@ export default function SessionGuard({ children, userRoll }) {
             clearInactivityTimer();
         };
     }, [checking, isAuthorized, isSessionGuardEnabled, resetInactivityTimer, clearInactivityTimer]);
+
+    // Periodic re-check so a tab left open the whole time still gets logged out
+    // once the server-side session lifetime (12h) elapses, without waiting for
+    // the next page load/navigation.
+    useEffect(() => {
+        if (checking || !isAuthorized || !isSessionGuardEnabled) return undefined;
+
+        const interval = setInterval(async () => {
+            try {
+                const localUserDetails = localStorage.getItem("userDetails");
+                if (!localUserDetails) { redirectToLogin(); return; }
+
+                const { email_id, session_id } = JSON.parse(localUserDetails);
+                if (!email_id || !session_id) { redirectToLogin(); return; }
+
+                const response = await fetch(SESSION_API_PATH, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email_id, session_id }),
+                });
+                const data = await response.json().catch(() => ({}));
+
+                if (!data.correct_user || data.timeout) {
+                    redirectToLogin("Session expired. Please login again.");
+                }
+            } catch (error) {
+                console.error("Error revalidating session:", error);
+            }
+        }, SESSION_REVALIDATE_INTERVAL);
+
+        return () => clearInterval(interval);
+    }, [checking, isAuthorized, isSessionGuardEnabled, redirectToLogin]);
 
     useEffect(() => {
         if (!checking) return undefined;

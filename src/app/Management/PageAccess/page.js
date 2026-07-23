@@ -20,7 +20,6 @@ const RESULT_EXAM_TYPES = [
 ];
 
 const PAGE_ICONS = {
-    NazraStudents:    { icon: '📖', color: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)' },
     HifzStudents:     { icon: '✨', color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' },
     MorningStudents:  { icon: '🌅', color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)' },
     EveningStudents:  { icon: '🌙', color: 'linear-gradient(135deg, #4facfe 0%, #0f3d66 100%)' },

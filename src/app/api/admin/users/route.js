@@ -1,5 +1,6 @@
 import { createConnection } from "../../../../../lib/db.js";
 import { NextResponse } from "next/server";
+import { hashPassword } from "../../../../../lib/password.js";
 
 export const dynamic = 'force-dynamic';
 
@@ -7,7 +8,7 @@ export async function GET() {
   try {
     const db = await createConnection();
     const [rows] = await db.query(
-      "SELECT id, user_name, email_id, password, user_roll, session_status, is_active FROM login ORDER BY id ASC"
+      "SELECT id, user_name, email_id, user_roll, session_status, is_active FROM login ORDER BY id ASC"
     );
     return NextResponse.json({ success: true, data: rows });
   } catch (error) {
@@ -39,10 +40,11 @@ export async function POST(request) {
     }
 
     const status = session_status !== undefined ? Number(session_status) : 0;
+    const hashedPassword = await hashPassword(password);
 
     const [result] = await db.execute(
       "INSERT INTO login (user_name, email_id, password, user_roll, session_status) VALUES (?, ?, ?, ?, ?)",
-      [user_name.trim(), email_id.trim(), password, user_roll, status]
+      [user_name.trim(), email_id.trim(), hashedPassword, user_roll, status]
     );
 
     return NextResponse.json({ success: true, insertId: result.insertId });
@@ -83,7 +85,7 @@ export async function PUT(request) {
     const values = [];
 
     if (email_id)           { fields.push("email_id = ?");        values.push(email_id.trim()); }
-    if (password)           { fields.push("password = ?");        values.push(password); }
+    if (password)           { fields.push("password = ?");        values.push(await hashPassword(password)); }
     if (user_roll)          { fields.push("user_roll = ?");       values.push(user_roll); }
     if (session_status !== undefined && session_status !== null) {
                               fields.push("session_status = ?");  values.push(Number(session_status));

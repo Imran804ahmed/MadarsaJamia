@@ -1,7 +1,7 @@
 import { createConnection } from "../../../../lib/db.js";
 import { NextResponse } from "next/server";
 
-const SESSION_LIFETIME_MS = 5 * 60 * 1000; // 1 minute
+const SESSION_LIFETIME_MS = 12 * 60 * 60 * 1000; // 12 hours
 
 export async function POST(request) {
   try {

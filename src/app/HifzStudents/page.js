@@ -7,7 +7,7 @@ import SessionGuard from '../components/SessionGuard';
 import { ShowHifzPageTo } from '../utils/constants'
 import { getAuthHeaders } from '../utils/getAuthHeaders.js';
 
-export default function NazraStudents() {
+export default function HifzStudents() {
     const router = useRouter();
 
     const [students, setStudents] = useState([])

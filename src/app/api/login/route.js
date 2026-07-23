@@ -2,6 +2,7 @@ import { createConnection } from "../../../../lib/db.js";
 import { NextResponse } from "next/server";
 import crypto from "crypto"; // Required for generating session ID
 import jwt from "jsonwebtoken";
+import { hashPassword, verifyPassword } from "../../../../lib/password.js";
 
 export async function POST(request) {
   try {
@@ -24,14 +25,20 @@ export async function POST(request) {
 
       const user = rows[0];
 
-      // Check if password matches
-      if (user.password !== password) {
+      // Check if password matches (supports legacy plaintext rows, upgraded to a hash below)
+      const { valid, needsRehash } = await verifyPassword(password, user.password);
+      if (!valid) {
         return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
       }
 
       // Block inactive users
       if (user.is_active === 0) {
         return NextResponse.json({ error: "Your account has been deactivated. Please contact the administrator." }, { status: 403 });
+      }
+
+      if (needsRehash) {
+        const upgradedHash = await hashPassword(password);
+        await connection.execute("UPDATE login SET password = ? WHERE id = ?", [upgradedHash, user.id]);
       }
 
       // Generate a unique session ID

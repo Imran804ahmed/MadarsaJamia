@@ -64,7 +64,7 @@ const getAdminSubjects = (cls, exam, session) => {
     return { subjects: names.map((n, i) => ({ field: `subj${starts[exam] + i}`, name: n })), defaultMax };
 };
 
-const ALL_ROLES = ['admin', 'editorMorn', 'editorEven', 'editorHifz', 'editorFin', 'editorNazra', 'editorApp', 'editorAlGhaffar'];
+const ALL_ROLES = ['admin', 'editorMorn', 'editorEven', 'editorHifz', 'editorFin', 'editorApp', 'editorAlGhaffar'];
 
 const EMPTY_FORM = {
     user_name: '',
@@ -212,7 +212,7 @@ function AdminPanelInner() {
             id: u.id,
             user_name: u.user_name,
             email_id: u.email_id,
-            password: u.password || '',
+            password: '',
             user_roll: u.user_roll,
             session_status: String(u.session_status),
         });
@@ -816,7 +816,7 @@ function AdminPanelInner() {
                                             name="password"
                                             value={editData.password}
                                             onChange={handleEditChange}
-                                            placeholder="Enter password"
+                                            placeholder="Leave blank to keep current password"
                                             className={styles.input}
                                         />
                                         <button type="button" className={styles.eyeBtn} onClick={() => setShowEditPassword(p => !p)} tabIndex={-1}>

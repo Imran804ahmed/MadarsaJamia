@@ -130,8 +130,7 @@ export async function POST(request) {
       });
     }
 
-    const phoneRequired = ['Parent/Guardian', 'Other'].includes(role);
-    if (!full_name || !role || !type || !subject || !message || (phoneRequired && !phone)) {
+    if (!full_name || !role || !type || !subject || !message || !phone) {
       return NextResponse.json({ success: false, error: 'Required fields are missing' });
     }
 

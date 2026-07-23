@@ -51,7 +51,6 @@ export default function AlGhaffarPage() {
         }
     }, []);
 
-    const GotoNazraStudents = (e) => { e.preventDefault(); router.push('/NazraStudents'); };
     const GotoHifzStudents = (e) => { e.preventDefault(); router.push('/HifzStudents'); };
     const GotoMorningStudents = (e) => { e.preventDefault(); router.push('/MorningStudents'); };
     const GotoEveningStudents = (e) => { e.preventDefault(); router.push('/EveningStudents'); };
@@ -86,10 +85,6 @@ export default function AlGhaffarPage() {
                         <a href="#Dashboard" className={styles.navItem} onClick={(e) => { e.preventDefault(); router.push('/dashboard'); }}>
                             <span className={styles.navIcon}>📊</span>
                             <span className={styles.navText}>Dashboard</span>
-                        </a>
-                        <a href="#Nazara" className={styles.navItem} onClick={GotoNazraStudents}>
-                            <span className={styles.navIcon}>📖</span>
-                            <span className={styles.navText}>Nazrah Student</span>
                         </a>
                         <a href="#Hifz" className={styles.navItem} onClick={GotoHifzStudents}>
                             <span className={styles.navIcon}>✨</span>

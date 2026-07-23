@@ -152,10 +152,6 @@ export default function ApplicationsPage() {
                             <span className={styles.navIcon}>📊</span>
                             <span className={styles.navText}>Dashboard</span>
                         </a>
-                        <a href="#Nazara" className={styles.navItem} onClick={(e) => { e.preventDefault(); router.push('/NazraStudents'); }}>
-                            <span className={styles.navIcon}>📖</span>
-                            <span className={styles.navText}>Nazrah Student</span>
-                        </a>
                         <a href="#Hifz" className={styles.navItem} onClick={(e) => { e.preventDefault(); router.push('/HifzStudents'); }}>
                             <span className={styles.navIcon}>✨</span>
                             <span className={styles.navText}>Hifz Student</span>
@@ -250,7 +246,7 @@ export default function ApplicationsPage() {
                                         <tr>
                                             <th>#</th>
                                             <th>Name</th>
-                                            <th>Phone</th>
+                                            <th>WhatsApp</th>
                                             <th>Type</th>
                                             <th>Subject</th>
                                             <th>Status</th>
@@ -331,6 +327,10 @@ export default function ApplicationsPage() {
                                 <span className={styles.modalFieldLabel}>Role / تعلق</span>
                                 <span className={styles.modalFieldValue}>{selected.role || '-'}</span>
                             </div>
+                            <div className={styles.modalField}>
+                                <span className={styles.modalFieldLabel}>WhatsApp / واٹس ایپ نمبر</span>
+                                <span className={styles.modalFieldValue}>{selected.phone || '-'}</span>
+                            </div>
 
                             {/* ── Student Fields ── */}
                             {selected.role === 'Student' && (<>
@@ -367,10 +367,6 @@ export default function ApplicationsPage() {
                             {/* ── Parent/Guardian Fields ── */}
                             {selected.role === 'Parent/Guardian' && (<>
                                 <div className={styles.modalField}>
-                                    <span className={styles.modalFieldLabel}>Phone / موبائل نمبر</span>
-                                    <span className={styles.modalFieldValue}>{selected.phone || '-'}</span>
-                                </div>
-                                <div className={styles.modalField}>
                                     <span className={styles.modalFieldLabel}>Relationship / رشتہ</span>
                                     <span className={styles.modalFieldValue}>{selected.relationship || '-'}</span>
                                 </div>
@@ -385,14 +381,6 @@ export default function ApplicationsPage() {
                                 <div className={styles.modalField}>
                                     <span className={styles.modalFieldLabel}>Child's Shift / بچے کی شفٹ</span>
                                     <span className={styles.modalFieldValue}>{selected.child_session || '-'}</span>
-                                </div>
-                            </>)}
-
-                            {/* ── Other Fields ── */}
-                            {selected.role === 'Other' && (<>
-                                <div className={styles.modalField}>
-                                    <span className={styles.modalFieldLabel}>Phone / موبائل نمبر</span>
-                                    <span className={styles.modalFieldValue}>{selected.phone || '-'}</span>
                                 </div>
                             </>)}
 

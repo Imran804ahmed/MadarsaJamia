@@ -273,17 +273,15 @@ export default function ApplyPage() {
                                 </div>
                             )}
 
-                            {/* Phone: Parent/Guardian + Other only — full width */}
-                            {(role === 'Parent/Guardian' || role === 'Other') && (
-                                <div className={styles.field}>
-                                    <label className={styles.label}>
-                                        Phone Number / موبائل نمبر <span className={styles.req}>*</span>
-                                    </label>
-                                    <input className={styles.input} type="tel" name="phone"
-                                        placeholder="e.g. 03001234567"
-                                        value={formData.phone} onChange={handleChange} required />
-                                </div>
-                            )}
+                            {/* WhatsApp Number: required for every role — full width */}
+                            <div className={styles.field}>
+                                <label className={styles.label}>
+                                    WhatsApp Number / واٹس ایپ نمبر <span className={styles.req}>*</span>
+                                </label>
+                                <input className={styles.input} type="tel" name="phone"
+                                    placeholder="e.g. 03001234567"
+                                    value={formData.phone} onChange={handleChange} required />
+                            </div>
 
                             {/* ── Student Fields ─────────────────────────────── */}
                             {role === 'Student' && (
