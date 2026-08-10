@@ -15,6 +15,14 @@ const YAK_MAHI_PLACEHOLDERS = {
   Salisa: { 5: "Riyaz-us-Salihin / ریاض الصالحین" },
 };
 
+// Extra subject added to some classes' سہ ماہی (sah) exam only, right after that class's
+// normal sah subjects — this pushes that class's ششماہی (shash) numbering one column later.
+const EXTRA_SAH_PLACEHOLDER = 'Mazmoon Nawisi / Urdu Imla / مضمون نویسی / اردو املا';
+const EXTRA_SAH_CLASSES = {
+  Sania: EXTRA_SAH_PLACEHOLDER, Salisa: EXTRA_SAH_PLACEHOLDER, Rabia: EXTRA_SAH_PLACEHOLDER,
+  Khamisa: EXTRA_SAH_PLACEHOLDER, Sadisa: EXTRA_SAH_PLACEHOLDER, Sabia: EXTRA_SAH_PLACEHOLDER, Dorah: EXTRA_SAH_PLACEHOLDER,
+};
+
 export default function EditProfileLayout() {
   return (
     <Suspense fallback={<div>Loading...</div>}>
@@ -278,11 +286,16 @@ function EditProfile() {
     .filter(s => !skippedByExam.yak[s.name]);
 
   const secondSetStart = student.std_class === 'Dorah' ? 9 : 8;
+  const extraSahPlaceholder = EXTRA_SAH_CLASSES[student.std_class];
+  const extraSahField = `subj${secondSetStart + baseSubjects.length}`;
   const secondSubjects = baseSubjects
     .map((subject, index) => ({ name: `subj${secondSetStart + index}`, placeholder: subject.placeholder }))
+    .concat(extraSahPlaceholder ? [{ name: extraSahField, placeholder: extraSahPlaceholder }] : [])
     .filter(s => !skippedByExam.sah[s.name]);
 
-  const thirdSetStart = student.std_class === 'Dorah' ? 17 : 15;
+  const thirdSetStart = extraSahPlaceholder
+    ? secondSetStart + baseSubjects.length + 1
+    : (student.std_class === 'Dorah' ? 17 : 15);
   const thirdSubjects = baseSubjects
     .map((subject, index) => ({ name: `subj${thirdSetStart + index}`, placeholder: subject.placeholder }))
     .filter(s => !skippedByExam.shash[s.name]);

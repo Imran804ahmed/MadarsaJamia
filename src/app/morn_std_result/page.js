@@ -34,6 +34,13 @@ const CLASS_SUBJECTS = {
   Dorah: [['subj1', 'ترمذی ثانی'], ['subj2', 'بخاری اول'], ['subj3', 'سنن نسائی و ابن ماجہ'], ['subj4', 'بخاری ثانی'], ['subj5', 'سنن ابو داؤد'], ['subj6', 'مسلم'], ['subj7', 'ترمذی اول'], ['subj8', 'طحاوی شریف']],
 };
 
+// Extra subject added to some classes' سہ ماہی (sah) exam only, right after that class's
+// normal sah subjects — this pushes that class's ششماہی (shash) numbering one column later.
+const EXTRA_SAH_SUBJECTS = {
+  Sania: 'مضمون نویسی / اردو املا', Salisa: 'مضمون نویسی / اردو املا', Rabia: 'مضمون نویسی / اردو املا',
+  Khamisa: 'مضمون نویسی / اردو املا', Sadisa: 'مضمون نویسی / اردو املا', Sabia: 'مضمون نویسی / اردو املا', Dorah: 'مضمون نویسی / اردو املا',
+};
+
 const RESIDENT_URDU = { Resident: 'رہائشی', 'Non-Resident': 'غیر رہائشی' };
 
 const EXAM_LABELS = {
@@ -55,10 +62,13 @@ const buildExamSets = (std_class) => {
   const base = CLASS_SUBJECTS[std_class] || [];
   const isDorah = std_class === 'Dorah';
   const sahStart = isDorah ? 9 : 8;
-  const shashStart = isDorah ? 17 : 15;
+  const extraSah = EXTRA_SAH_SUBJECTS[std_class];
+  const extraSahField = `subj${sahStart + base.length}`;
+  const shashStart = extraSah ? sahStart + base.length + 1 : (isDorah ? 17 : 15);
+  const sah = base.map(([, n], i) => [`subj${sahStart + i}`, n, 100]).concat(extraSah ? [[extraSahField, extraSah, 100]] : []);
   return {
     yak: base.map(([f, n]) => [f, n, 50]),
-    sah: base.map(([, n], i) => [`subj${sahStart + i}`, n, 100]),
+    sah,
     shash: base.map(([, n], i) => [`subj${shashStart + i}`, n, 100]),
   };
 };

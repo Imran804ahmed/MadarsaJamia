@@ -13,8 +13,8 @@ const CLASS_SUBJECTS = {
     ['subj2', 'Ilm-us-Sarf', 'علم الصرف'],
     ['subj3', 'Ilm-un-Nahw', 'علم النحو'],
     ['subj4', 'Maarif-ul-Hadith', 'معارف الحدیث'],
-    ['subj5', 'Al-Tariqat-ul-Asriyyah', 'الطریقۃ العصریہ'],
-    ['subj6', 'Taleem-ul-Islam', 'تعلیم الاسلام'],
+    ['subj5', 'Al-Tariqat-ul-Asriyyah', 'الطریقۃ العصریہ/تعلیم الاسلام'],
+    ['subj6', 'Beheshti Zewar', 'بہشتی زیور'],
   ],
   Oula: [
     ['subj1', 'Ilm-us-Sarf', 'علم الصرف'],

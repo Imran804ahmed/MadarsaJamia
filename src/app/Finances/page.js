@@ -125,6 +125,7 @@ export default function Finances() {
         'Madarsa Jamia Ali': [
             { value: "Food / راشن", label: "Food / راشن" },
             { value: "Student Fund / طلبہ فنڈ", label: "Student Fund / طلبہ فنڈ" },
+            { value: "Hifz Student Fund / حفظ طلبہ فنڈ", label: "Hifz Student Fund / حفظ طلبہ فنڈ" },
             { value: "Fitrah/Fidyah - فطرہ/فدیہ", label: "Fitrah/Fidyah - فطرہ/فدیہ" },
             { value: "Jamia Ali / مدرسہ اخراجات", label: "Jamia Ali / مدرسہ اخراجات" },
             { value: "Salaries / تنخواہیں", label: "Salaries / تنخواہیں" },

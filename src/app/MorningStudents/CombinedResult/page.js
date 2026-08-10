@@ -58,13 +58,28 @@ const YAK_SUBJECTS = {
   Salisa: ['تفسیر القرآن', 'قدوری ثانی', 'اصول الشاشی', 'کافیہ', 'نفحۃ العرب', 'ریاض الصالحین', 'شرح التہذیب'],
 };
 
+// Extra subject added to some classes' سہ ماہی (sah) exam only, right after that class's
+// normal sah subjects — this pushes that class's ششماہی (shash) numbering one column later.
+const EXTRA_SAH_SUBJECTS = {
+  Sania: 'مضمون نویسی / اردو املا', Salisa: 'مضمون نویسی / اردو املا', Rabia: 'مضمون نویسی / اردو املا',
+  Khamisa: 'مضمون نویسی / اردو املا', Sadisa: 'مضمون نویسی / اردو املا', Sabia: 'مضمون نویسی / اردو املا', Dorah: 'مضمون نویسی / اردو املا',
+};
+
 function getExamSubjects(std_class, examType) {
   const baseNames = (examType === 'yak' && YAK_SUBJECTS[std_class]) ? YAK_SUBJECTS[std_class] : (CLASS_SUBJECTS[std_class] || []);
   const isDorah = std_class === 'Dorah';
-  const starts = { yak: 1, sah: isDorah ? 9 : 8, shash: isDorah ? 17 : 15 };
+  const sahStart = isDorah ? 9 : 8;
+  const baseCount = (CLASS_SUBJECTS[std_class] || []).length;
+  const hasExtraSah = !!EXTRA_SAH_SUBJECTS[std_class];
+  const extraSahField = `subj${sahStart + baseCount}`;
+  const shashStart = hasExtraSah ? sahStart + baseCount + 1 : (isDorah ? 17 : 15);
+  const starts = { yak: 1, sah: sahStart, shash: shashStart };
   const maxMarks = examType === 'yak' ? 50 : 100;
   const start = starts[examType] ?? 1;
   const subjects = baseNames.map((urduName, i) => ({ field: `subj${start + i}`, urduName }));
+  if (examType === 'sah' && hasExtraSah) {
+    subjects.push({ field: extraSahField, urduName: EXTRA_SAH_SUBJECTS[std_class] });
+  }
   return { subjects, maxMarks };
 }
 
@@ -103,7 +118,7 @@ function CombinedResult() {
 
   const [selectedClass, setSelectedClass] = useState(searchParams.get('class') || 'Oula');
   const [selectedExam, setSelectedExam] = useState('yak');
-  const [lang, setLang] = useState('en'); // 'en' | 'ur'
+  const [lang, setLang] = useState('ur'); // 'en' | 'ur'
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [edits, setEdits] = useState({});
@@ -343,10 +358,10 @@ function CombinedResult() {
     const map = {};
     const mumtaz = [...rankedStudents]
       .filter(s => s._pct !== null && s._pct >= 80)
-      .sort((a, b) => b._pct - a._pct);
+      .sort((a, b) => b._total - a._total);
     let rank = 0;
     for (let i = 0; i < mumtaz.length; i++) {
-      if (i === 0 || mumtaz[i]._pct < mumtaz[i - 1]._pct) rank = i + 1;
+      if (i === 0 || mumtaz[i]._total < mumtaz[i - 1]._total) rank = i + 1;
       map[mumtaz[i].roll_number] = rank <= 3 ? POSITION_LABELS[rank - 1] : '-';
     }
     return map;

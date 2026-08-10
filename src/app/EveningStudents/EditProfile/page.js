@@ -151,8 +151,8 @@ function EditProfile() {
       { name: "subj2", placeholder: "Ilm-us-Sarf / علم الصرف" },
       { name: "subj3", placeholder: "Ilm-un-Nahw / علم النحو" },
       { name: "subj4", placeholder: "Maarif-ul-Hadith / معارف الحدیث" },
-      { name: "subj5", placeholder: "Al-Tariqat-ul-Asriyyah / الطریقۃ العصریہ" },
-      { name: "subj6", placeholder: "Taleem-ul-Islam / تعلیم الاسلام" },
+      { name: "subj5", placeholder: "Al-Tariqat-ul-Asriyyah / الطریقۃ العصریہ/تعلیم الاسلام" },
+      { name: "subj6", placeholder: "Beheshti Zewar / بہشتی زیور" },
     ],
     Oula: [
       { name: "subj1", placeholder: "Ilm-us-Sarf / علم الصرف" },

@@ -55,13 +55,29 @@ const CLASS_SUBJECTS_EVEN = {
     Sabia: ['تفسیر بیضاوی','ہدایہ جلد سوم','مشکوۃ جلد دوم','التبیان / آئینہ قادیانیت','نخبۃ الفکر / تیسیر مصطلح الحدیث','مشکوۃ جلد اول','ہدایہ جلد چہارم'],
     Dorah: ['بخاری اول','بخاری ثانی','ترمذی اول','ترمذی ثانی','مسلم','سنن نسائی و ابن ماجہ','سنن ابو داؤد','طحاوی شریف'],
 };
+// Extra subject added to some classes' سہ ماہی (sah) exam only, right after that class's
+// normal sah subjects — this pushes that class's ششماہی (shash) numbering one column later.
+const EXTRA_SAH_SUBJECTS_MORN = {
+    AlRawza: 'مضمون نویسی / اردو املا',
+    Sania: 'مضمون نویسی / اردو املا', Salisa: 'مضمون نویسی / اردو املا', Rabia: 'مضمون نویسی / اردو املا',
+    Khamisa: 'مضمون نویسی / اردو املا', Sadisa: 'مضمون نویسی / اردو املا', Sabia: 'مضمون نویسی / اردو املا', Dorah: 'مضمون نویسی / اردو املا',
+};
+
 const getAdminSubjects = (cls, exam, session) => {
     const map = session === 'evening' ? CLASS_SUBJECTS_EVEN : CLASS_SUBJECTS_MORN;
     const names = map[cls] || [];
     const isDorah = cls === 'Dorah';
-    const starts = { yak: 1, sah: isDorah ? 9 : 8, shash: isDorah ? 17 : 15 };
+    const sahStart = isDorah ? 9 : 8;
+    const hasExtraSah = session !== 'evening' && !!EXTRA_SAH_SUBJECTS_MORN[cls];
+    const extraSahField = `subj${sahStart + names.length}`;
+    const shashStart = hasExtraSah ? sahStart + names.length + 1 : (isDorah ? 17 : 15);
+    const starts = { yak: 1, sah: sahStart, shash: shashStart };
     const defaultMax = exam === 'yak' ? 50 : 100;
-    return { subjects: names.map((n, i) => ({ field: `subj${starts[exam] + i}`, name: n })), defaultMax };
+    const subjects = names.map((n, i) => ({ field: `subj${starts[exam] + i}`, name: n }));
+    if (hasExtraSah && exam === 'sah') {
+        subjects.push({ field: extraSahField, name: EXTRA_SAH_SUBJECTS_MORN[cls] });
+    }
+    return { subjects, defaultMax };
 };
 
 const ALL_ROLES = ['admin', 'editorMorn', 'editorEven', 'editorHifz', 'editorFin', 'editorApp', 'editorAlGhaffar'];

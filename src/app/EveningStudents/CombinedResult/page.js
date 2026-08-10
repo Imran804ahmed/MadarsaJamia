@@ -11,7 +11,7 @@ import styles from './CombinedResult.module.css';
 import { getAuthHeaders } from '../../utils/getAuthHeaders.js';
 
 const CLASS_SUBJECTS = {
-  Darasat: ['ترجمہ', 'علم الصرف', 'علم النحو', 'معارف الحدیث', 'الطریقۃ العصریہ', 'تعلیم الاسلام'],
+  Darasat: ['ترجمہ', 'علم الصرف', 'علم النحو', 'معارف الحدیث', 'الطریقۃ العصریہ/تعلیم الاسلام', 'بہشتی زیور'],
   Oula: ['علم الصرف', 'اجراء الصرف', 'تعلیم النحو', 'الطریقۃ العصریہ', 'تدریب النحو', 'الفقہ المیسر'],
   Sania: ['تفسیر القرآن', 'قدوری اول', 'فوائد مکیہ / تجوید / املا / خوشخطی', 'علم الصیغہ', 'ہدایۃ النحو', 'تیسیر المنطق', 'القراءة الراشدہ / معلم الانشاء'],
   Salisa: ['کافیہ', 'قدوری ثانی', 'اصول الشاشی', 'تفسیر القرآن', 'نفحۃ العرب', 'شرح التہذیب', 'شرح مائۃ عبد الرسول'],
@@ -102,7 +102,7 @@ function CombinedResult() {
 
   const [selectedClass, setSelectedClass] = useState(searchParams.get('class') || 'Oula');
   const [selectedExam, setSelectedExam] = useState('yak');
-  const [lang, setLang] = useState('en');
+  const [lang, setLang] = useState('ur');
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [edits, setEdits] = useState({});
@@ -326,10 +326,10 @@ function CombinedResult() {
     const map = {};
     const mumtaz = [...rankedStudents]
       .filter(s => s._pct !== null && s._pct >= 80)
-      .sort((a, b) => b._pct - a._pct);
+      .sort((a, b) => b._total - a._total);
     let rank = 0;
     for (let i = 0; i < mumtaz.length; i++) {
-      if (i === 0 || mumtaz[i]._pct < mumtaz[i - 1]._pct) rank = i + 1;
+      if (i === 0 || mumtaz[i]._total < mumtaz[i - 1]._total) rank = i + 1;
       map[mumtaz[i].roll_number] = rank <= 3 ? POSITION_LABELS[rank - 1] : '-';
     }
     return map;

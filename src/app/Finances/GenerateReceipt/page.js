@@ -281,6 +281,7 @@ function GenerateReceipt() {
     madarsa_jamia_ali: [
       { value: "Food / راشن", label: "Food / راشن" },
       { value: "Student Fund / طلبہ فنڈ", label: "Student Fund / طلبہ فنڈ" },
+       { value: "Hifz Student Fund / حفظ طلبہ فنڈ", label: "Hifz Student Fund / حفظ طلبہ فنڈ" },
       { value: "Fitrah/Fidyah - فطرہ/فدیہ", label: "Fitrah/Fidyah - فطرہ/فدیہ" },
       { value: "Jamia Ali / مدرسہ اخراجات", label: "Jamia Ali / مدرسہ اخراجات" },
       { value: "Salaries / تنخواہیں", label: "Salaries / تنخواہیں" },
@@ -918,7 +919,7 @@ function GenerateReceipt() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
                   <div style={{ display: 'flex', alignItems: 'center', width: '40%' }}>
                     <p style={{ ...CommanTextHeading }}>Amount:</p>
-                    <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '60%', textAlign: 'center', fontWeight: 800, color: accentColor }}>
+                    <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '60%', textAlign: 'center', fontWeight: 800, color: '#000' }}>
                       {'Rs.' + formData.sliper_amount + '/-'}
                     </p>
                     <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'رقم'} </p>

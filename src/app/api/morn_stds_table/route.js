@@ -72,13 +72,13 @@ export async function PUT(request) {
     const tableMap = {
       AlRawza: { table: 'alrawzastd_m0', fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21'] },
       Oula:    { table: 'oulastd_m1',    fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21'] },
-      Sania:   { table: 'saniastd_m2',   fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21'] },
-      Salisa:  { table: 'salisastd_m3',  fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21'] },
-      Rabia:   { table: 'rabiastd_m4',   fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21'] },
-      Khamisa: { table: 'khamisastd_m5', fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21'] },
-      Sadisa:  { table: 'sadisastd_m6',  fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21'] },
-      Sabia:   { table: 'sabiastd_m7',   fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21'] },
-      Dorah:   { table: 'dorahstd_m8',   fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21','subj22','subj23','subj24'] },
+      Sania:   { table: 'saniastd_m2',   fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21','subj22'] },
+      Salisa:  { table: 'salisastd_m3',  fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21','subj22'] },
+      Rabia:   { table: 'rabiastd_m4',   fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21','subj22'] },
+      Khamisa: { table: 'khamisastd_m5', fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21','subj22'] },
+      Sadisa:  { table: 'sadisastd_m6',  fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21','subj22'] },
+      Sabia:   { table: 'sabiastd_m7',   fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21','subj22'] },
+      Dorah:   { table: 'dorahstd_m8',   fields: ['subj1','subj2','subj3','subj4','subj5','subj6','subj7','subj8','subj9','subj10','subj11','subj12','subj13','subj14','subj15','subj16','subj17','subj18','subj19','subj20','subj21','subj22','subj23','subj24','subj25'] },
     };
 
     const entry = tableMap[std_class];

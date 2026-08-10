@@ -112,10 +112,22 @@ const YAK_MAHI_OVERRIDES = {
   Salisa: { 5: ['Riyaz-us-Salihin', 'ریاض الصالحین'] },
 };
 
+// Extra subject added to some classes' سہ ماہی (sah) exam only, right after that class's
+// normal sah subjects — this pushes that class's ششماہی (shash) numbering one column later.
+const EXTRA_SAH_LABEL = ['Mazmoon Nawisi / Urdu Imla', 'مضمون نویسی / اردو املا'];
+const EXTRA_SAH_CLASSES = {
+  Sania: EXTRA_SAH_LABEL, Salisa: EXTRA_SAH_LABEL, Rabia: EXTRA_SAH_LABEL,
+  Khamisa: EXTRA_SAH_LABEL, Sadisa: EXTRA_SAH_LABEL, Sabia: EXTRA_SAH_LABEL, Dorah: EXTRA_SAH_LABEL,
+};
+
 const buildSubjectSets = (studentClass) => {
   const baseSubjects = CLASS_SUBJECTS[studentClass] || [];
   const sahMahiStart = studentClass === 'Dorah' ? 9 : 8;
-  const shashMahiStart = studentClass === 'Dorah' ? 17 : 15;
+  const extraSahLabel = EXTRA_SAH_CLASSES[studentClass];
+  const extraSahField = `subj${sahMahiStart + baseSubjects.length}`;
+  const shashMahiStart = extraSahLabel
+    ? sahMahiStart + baseSubjects.length + 1
+    : (studentClass === 'Dorah' ? 17 : 15);
   const overrides = YAK_MAHI_OVERRIDES[studentClass] || {};
 
   const yakMahiSet = baseSubjects.map((entry, i) => {
@@ -127,7 +139,7 @@ const buildSubjectSets = (studentClass) => {
     `subj${sahMahiStart + index}`,
     englishName,
     urduName,
-  ]);
+  ]).concat(extraSahLabel ? [[extraSahField, extraSahLabel[0], extraSahLabel[1]]] : []);
 
   const shashMahiSet = baseSubjects.map(([, englishName, urduName], index) => [
     `subj${shashMahiStart + index}`,
