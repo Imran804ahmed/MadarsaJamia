@@ -281,6 +281,10 @@ function ViewProfile() {
                   <span className={styles.summaryValue}>#{student.roll_number}</span>
                 </div>
                 <div className={styles.summaryItem}>
+                  <span className={styles.summaryLabel}>Student Stage</span>
+                  <span className={styles.summaryValue}>{student.std_stage || 'N/A'}</span>
+                </div>
+                <div className={styles.summaryItem}>
                   <span className={styles.summaryLabel}>Tutor</span>
                   <span className={styles.summaryValue}>{student.std_tutorname || 'N/A'}</span>
                 </div>
