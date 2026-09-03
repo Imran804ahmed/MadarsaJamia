@@ -1460,29 +1460,24 @@ export default function Finances() {
                         </select>
 
                         <div className={styles.dateRangeField}>
-                            <div className={styles.dateField}>
-                                <span className={styles.dateLabel}>From</span>
-                                <input
-                                    type="date"
-                                    className={styles.dropdown}
-                                    aria-label="From date"
-                                    value={fromDate}
-                                    max={toDate || undefined}
-                                    onChange={handleFromDateChange}
-                                />
-                            </div>
-
-                            <div className={styles.dateField}>
-                                <span className={styles.dateLabel}>To</span>
-                                <input
-                                    type="date"
-                                    className={styles.dropdown}
-                                    aria-label="To date"
-                                    value={toDate}
-                                    min={fromDate || undefined}
-                                    onChange={handleToDateChange}
-                                />
-                            </div>
+                            <input
+                                type="date"
+                                className={styles.dropdown}
+                                aria-label="From date"
+                                title="From date"
+                                value={fromDate}
+                                max={toDate || undefined}
+                                onChange={handleFromDateChange}
+                            />
+                            <input
+                                type="date"
+                                className={styles.dropdown}
+                                aria-label="To date"
+                                title="To date"
+                                value={toDate}
+                                min={fromDate || undefined}
+                                onChange={handleToDateChange}
+                            />
                         </div>
 
                         <div>
