@@ -22,6 +22,8 @@ export async function GET(request) {
     const yearFilter = url.searchParams.get('year');
     const bankFilter = url.searchParams.get('bank');
     const purposeFilter = url.searchParams.get('purpose');
+    const fromDateFilter = url.searchParams.get('fromDate');
+    const toDateFilter = url.searchParams.get('toDate');
 
     console.log("deptFilter--->", deptFilter);
     console.log("paytermFilter--->", paytermFilter);
@@ -29,6 +31,8 @@ export async function GET(request) {
     console.log("payModeFilter--->", payModeFilter);
     console.log("bankFilter--->", bankFilter);
     console.log("purposeFilter--->", purposeFilter);
+    console.log("fromDateFilter--->", fromDateFilter);
+    console.log("toDateFilter--->", toDateFilter);
 
     // Start building the SQL query with JOIN
     let sql = `SELECT * FROM finances_slip f WHERE 1=1`;  // Start with WHERE 1=1
@@ -66,6 +70,18 @@ export async function GET(request) {
       const endDate = `${parseInt(yearFilter) + 1}-01-01`;
       sql += " AND f.slip_date BETWEEN ? AND ?";
       queryParams.push(startDate, endDate);
+    }
+
+    if (fromDateFilter) {
+      sql += " AND f.slip_date >= ?";
+      queryParams.push(fromDateFilter);
+    }
+
+    if (toDateFilter) {
+      // Use an exclusive upper bound so records on the "to" day itself are included
+      // even when slip_date carries a time component.
+      sql += " AND f.slip_date < DATE_ADD(?, INTERVAL 1 DAY)";
+      queryParams.push(toDateFilter);
     }
 
     // Execute the query with dynamic filters

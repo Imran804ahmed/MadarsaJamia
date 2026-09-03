@@ -22,6 +22,8 @@ export default function Finances() {
     const [selectedPayTerm, setSelectedPayTerm] = useState('');
     const [selectedBank, setSelectedBank] = useState('');
     const [selectedPurpose, setSelectedPurpose] = useState('');
+    const [fromDate, setFromDate] = useState('');
+    const [toDate, setToDate] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const [sortConfig, setSortConfig] = useState({ key: 'slip_date', direction: 'desc' });
@@ -200,7 +202,7 @@ export default function Finances() {
 
         fetchFiltered();
 
-    }, [selectedMethod, selectedDept, selectedPayTerm, selectedYear, selectedBank, selectedPurpose]);
+    }, [selectedMethod, selectedDept, selectedPayTerm, selectedYear, selectedBank, selectedPurpose, fromDate, toDate]);
 
     useEffect(() => {
         // initial load (all students)
@@ -426,6 +428,8 @@ export default function Finances() {
             if (selectedYear) params.set('year', selectedYear);
             if (selectedBank) params.set('bank', selectedBank);
             if (selectedPurpose) params.set('purpose', selectedPurpose);
+            if (fromDate) params.set('fromDate', fromDate);
+            if (toDate) params.set('toDate', toDate);
             console.log('selectedDept--->', selectedDept)
             console.log("params.toString()--->", params.toString())
             setLoading(true);
@@ -541,6 +545,8 @@ export default function Finances() {
         setSelectedPurpose('')
         setSelectedBank('')
         setSelectedYear('');
+        setFromDate('');
+        setToDate('');
 
         // Trigger fetch with the cleared filters
         setTimeout(async () => {
@@ -663,6 +669,12 @@ export default function Finances() {
     const handlePurposeChange = (e) => {
         setSelectedPurpose(e.target.value);
     };
+    const handleFromDateChange = (e) => {
+        setFromDate(e.target.value);
+    };
+    const handleToDateChange = (e) => {
+        setToDate(e.target.value);
+    };
     const handlePayTermChange = (e) => {
         setSelectedPayTerm(e.target.value);
     };
@@ -744,7 +756,7 @@ export default function Finances() {
 
     useEffect(() => {
         setCurrentPage(1);
-    }, [searchTerm, selectedMethod, selectedDept, selectedPayTerm, selectedYear, selectedBank, selectedPurpose]);
+    }, [searchTerm, selectedMethod, selectedDept, selectedPayTerm, selectedYear, selectedBank, selectedPurpose, fromDate, toDate]);
 
     useEffect(() => {
         if (currentPage > totalPages) {
@@ -1447,6 +1459,29 @@ export default function Finances() {
                             ))}
                         </select>
 
+                        <div className={styles.dateField}>
+                            <span className={styles.dateLabel}>From</span>
+                            <input
+                                type="date"
+                                className={styles.dropdown}
+                                aria-label="From date"
+                                value={fromDate}
+                                max={toDate || undefined}
+                                onChange={handleFromDateChange}
+                            />
+                        </div>
+
+                        <div className={styles.dateField}>
+                            <span className={styles.dateLabel}>To</span>
+                            <input
+                                type="date"
+                                className={styles.dropdown}
+                                aria-label="To date"
+                                value={toDate}
+                                min={fromDate || undefined}
+                                onChange={handleToDateChange}
+                            />
+                        </div>
 
                         <div>
 
