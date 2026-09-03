@@ -690,8 +690,15 @@
   box-shadow: 0 14px 34px rgba(15, 23, 42, 0.07);
 }
 
+.dateRangeField {
+  display: flex;
+  gap: 8px;
+}
+
 .dateField {
   display: flex;
+  flex: 1;
+  min-width: 0;
   flex-direction: column;
   gap: 4px;
 }
