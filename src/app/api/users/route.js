@@ -218,6 +218,7 @@ export async function PUT(request) {
         std_class: get('std_class'),
         std_age: get('std_age'),
         std_resident: get('std_resident'),
+        std_stage: get('std_stage'),
         std_fcnic: get('std_fcnic'),
         std_foccupation: get('std_foccupation'),
         std_fcurrentaddress: get('std_fcurrentaddress'),
@@ -283,7 +284,7 @@ export async function PUT(request) {
 
     // Build dynamic update query
     const allowedFields = [
-      'std_Issue_date', 'std_Exp_date', 'std_name', 'std_name_urdu', 'std_fname_urdu', 'std_Address_urdu', 'std_fname', 'std_fphone', 'std_em_phone', 'std_class', 'std_age', 'std_resident', 'std_fcnic', 'std_foccupation', 'std_fcurrentaddress', 'std_tutorname', 'std_sponser',
+      'std_Issue_date', 'std_Exp_date', 'std_name', 'std_name_urdu', 'std_fname_urdu', 'std_Address_urdu', 'std_fname', 'std_fphone', 'std_em_phone', 'std_class', 'std_age', 'std_resident', 'std_stage', 'std_fcnic', 'std_foccupation', 'std_fcurrentaddress', 'std_tutorname', 'std_sponser',
       'std_flom', 'std_floj', 'std_flov', 'std_llom', 'std_lloj', 'std_llov',
       'std_daysofeducation', 'std_daysofleave', 'std_dayofabsence', 'std_absenceoflesson',
       'std_completionofquran',

@@ -57,6 +57,7 @@ function EditProfile() {
     std_status: 1,
     std_age: '',
     std_resident: '',
+    std_stage: '',
     std_fcnic: '',
     std_foccupation: '',
     std_fcurrentaddress: '',
@@ -103,6 +104,7 @@ function EditProfile() {
             std_status: foundStudent.std_status || 1,
             std_age: foundStudent.std_age || '',
             std_resident: foundStudent.std_resident || '',
+            std_stage: foundStudent.std_stage || '',
             std_fcnic: foundStudent.std_fcnic || '',
             std_foccupation: foundStudent.std_foccupation || '',
             std_fcurrentaddress: foundStudent.std_fcurrentaddress || '',
@@ -451,6 +453,20 @@ function EditProfile() {
                   <option value="">Select Status</option>
                   <option value="Resident">Resident</option>
                   <option value="Non-Resident">Non-Resident</option>
+                </select>
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label htmlFor="std_stage" className={styles.inputLabel}>Student Stages</label>
+                <select
+                  className={`${styles.inputField} ${styles.selectField}`}
+                  name="std_stage"
+                  value={formData.std_stage}
+                  onChange={handleChange}
+                >
+                  <option value="">Select Stage</option>
+                  <option value="HIFZ">HIFZ</option>
+                  <option value="GIRDAN">GIRDAN</option>
                 </select>
               </div>
 
