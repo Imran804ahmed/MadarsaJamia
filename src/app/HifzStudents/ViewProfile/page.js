@@ -212,6 +212,8 @@ function ViewProfile() {
   }
 
   const date = new Date();
+  date.setDate(1); // pin to day 1 first so subtracting a month can't overflow into the wrong month
+  date.setMonth(date.getMonth() - 1);
   const options = { year: 'numeric', month: 'long' };
   const currentMonthYear = date.toLocaleDateString('en-US', options);
 
