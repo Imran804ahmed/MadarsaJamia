@@ -159,7 +159,7 @@ function ViewProfile() {
     const fittedHeight = Math.min(imageHeight, pageHeight);
 
     pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, fittedHeight, undefined, 'NONE');
-    pdf.save(`monthly_report_${student.std_name}_${student.std_fname}.pdf`);
+    pdf.save(`monthly_report_${student.std_name}_${student.std_fname}_${student.std_sponser || 'NoSponsor'}.pdf`);
   };
 
   const handleSaveJPG = async () => {
@@ -195,7 +195,7 @@ function ViewProfile() {
     const imageData = canvas.toDataURL('image/jpeg', 0.98);
     const link = document.createElement('a');
     link.href = imageData;
-    link.download = `monthly_report_${student.std_name}_${student.std_fname}.jpg`;
+    link.download = `monthly_report_${student.std_name}_${student.std_fname}_${student.std_sponser || 'NoSponsor'}.jpg`;
     link.click();
   };
 
