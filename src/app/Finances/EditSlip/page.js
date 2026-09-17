@@ -320,13 +320,14 @@ function GenerateReceipt() {
     madarsa_jamia_ali: [
       { value: "Food / راشن", label: "Food / راشن" },
       { value: "Student Fund / طلبہ فنڈ", label: "Student Fund / طلبہ فنڈ" },
-       { value: "Hifz Student Fund / حفظ طلبہ فنڈ", label: "Hifz Student Fund / حفظ طلبہ فنڈ" },
+      { value: "Hifz Student Fund / حفظ طلبہ فنڈ", label: "Hifz Student Fund / حفظ طلبہ فنڈ" },
       { value: "Fitrah/Fidyah - فطرہ/فدیہ", label: "Fitrah/Fidyah - فطرہ/فدیہ" },
       { value: "Jamia Ali / مدرسہ اخراجات", label: "Jamia Ali / مدرسہ اخراجات" },
       { value: "Salaries / تنخواہیں", label: "Salaries / تنخواہیں" },
       { value: "Sadqa Bakra /بکرا صدقہ", label: "Sadqa Bakra /بکرا صدقہ" },
       { value: "Jamia Branch (Al Ghaffar) / الغفار", label: "Jamia Branch (Al Ghaffar) / الغفار" },
       { value: "Qurbani khalin / قربانی کی کھالیں", label: "Qurbani khalin / قربانی کی کھالیں" },
+      { value: "Muhazarat / محاضرات", label: "Muhazarat / محاضرات" },
       { value: "Takmeel Bukari / تکمیل بخآری شریف", label: "Takmeel Bukari / تکمیل بخآری شریف" },
       { value: "Col Box / چندہ باکس", label: "Col Box / چندہ باکس" },
       { value: "Aitakaf / عطیہ برائے معتکفین", label: "Aitakaf / عطیہ برائے معتکفین" },
@@ -684,28 +685,28 @@ function GenerateReceipt() {
             </div> */}
 
               {formData.Pay_mode !== 'OUT' && (
-              <div className={styles.DevInputField}>
-                <label htmlFor="Feedback" className={styles.InputLabel}>Feedback:</label>
-                <select
-                  className={styles.InputField}
-                  name="Feedback"
-                  value={formData.Feedback}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="" disabled>Select</option>
-                  <option style={{ ...CommanTextHeadingUrdu }} value="اللہ تبارک تعالیٰ قبول فرمائیں">اللہ تبارک تعالیٰ قبول فرمائیں</option>
-                  <option style={{ ...CommanTextHeadingUrdu }} value="جزاکم اللہ خیرا">جزاکم اللہ خیرا</option>
-                  <option style={{ ...CommanTextHeadingUrdu }} value="دین دنیا کی ترقیاں عطا ہوں">دین دنیا کی ترقیاں عطا ہوں</option>
-                  <option style={{ ...CommanTextHeadingUrdu }} value="اولاد میں رزق میں برکتیں عطا ہوں">اولاد میں رزق میں برکتیں عطا ہوں</option>
-                  <option style={{ ...CommanTextHeadingUrdu }} value="آخرت میں نجات کا ذریعہ بنائیں">آخرت میں نجات کا ذریعہ بنائیں</option>
-                  <option style={{ ...CommanTextHeadingUrdu }} value="عطیات آخرت میں نجات کا ذریعہ بنیں">عطیات آخرت میں نجات کا ذریعہ بنیں</option>
-                  <option style={{ ...CommanTextHeadingUrdu }} value="آپکا / آپکے اپنوں کے حق میں صدقہ جاریہ قبول ہو">آپکا / آپکے اپنوں کے حق میں صدقہ جاریہ قبول ہو</option>
-                  <option value="JAZAKALLAH">JAZAKALLAH</option>
-                  <option value="SHUKRIA">SHUKRIA</option>
-                  <option value="THANK YOU">THANK YOU</option>
-                </select>
-              </div>
+                <div className={styles.DevInputField}>
+                  <label htmlFor="Feedback" className={styles.InputLabel}>Feedback:</label>
+                  <select
+                    className={styles.InputField}
+                    name="Feedback"
+                    value={formData.Feedback}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="" disabled>Select</option>
+                    <option style={{ ...CommanTextHeadingUrdu }} value="اللہ تبارک تعالیٰ قبول فرمائیں">اللہ تبارک تعالیٰ قبول فرمائیں</option>
+                    <option style={{ ...CommanTextHeadingUrdu }} value="جزاکم اللہ خیرا">جزاکم اللہ خیرا</option>
+                    <option style={{ ...CommanTextHeadingUrdu }} value="دین دنیا کی ترقیاں عطا ہوں">دین دنیا کی ترقیاں عطا ہوں</option>
+                    <option style={{ ...CommanTextHeadingUrdu }} value="اولاد میں رزق میں برکتیں عطا ہوں">اولاد میں رزق میں برکتیں عطا ہوں</option>
+                    <option style={{ ...CommanTextHeadingUrdu }} value="آخرت میں نجات کا ذریعہ بنائیں">آخرت میں نجات کا ذریعہ بنائیں</option>
+                    <option style={{ ...CommanTextHeadingUrdu }} value="عطیات آخرت میں نجات کا ذریعہ بنیں">عطیات آخرت میں نجات کا ذریعہ بنیں</option>
+                    <option style={{ ...CommanTextHeadingUrdu }} value="آپکا / آپکے اپنوں کے حق میں صدقہ جاریہ قبول ہو">آپکا / آپکے اپنوں کے حق میں صدقہ جاریہ قبول ہو</option>
+                    <option value="JAZAKALLAH">JAZAKALLAH</option>
+                    <option value="SHUKRIA">SHUKRIA</option>
+                    <option value="THANK YOU">THANK YOU</option>
+                  </select>
+                </div>
               )}
             </div>
 
@@ -741,217 +742,217 @@ function GenerateReceipt() {
                 <span className={styles.previewBadge}>{formData.receipt_no || 'Receipt'}</span>
               </div>
               <div className={styles.previewScroller}>
-              {formData.Pay_mode === 'OUT' ? (
-                <div id="receiptSheet" style={voucherContainerStyle}>
-                  <div style={voucherHeaderStyle}>
-                    <div style={voucherHeaderTopRowStyle}>
-                      <div>
-                        <h2 style={voucherInstNameStyle}>Jamia Ali Madarsa</h2>
-                        <p style={voucherInstSubStyle}>{formData.slip_method}</p>
+                {formData.Pay_mode === 'OUT' ? (
+                  <div id="receiptSheet" style={voucherContainerStyle}>
+                    <div style={voucherHeaderStyle}>
+                      <div style={voucherHeaderTopRowStyle}>
+                        <div>
+                          <h2 style={voucherInstNameStyle}>Jamia Ali Madarsa</h2>
+                          <p style={voucherInstSubStyle}>{formData.slip_method}</p>
+                        </div>
+                        <img src="/portal/jamia_ali_white_logo.png" alt="Jamia Ali Logo" style={voucherLogoStyle} />
                       </div>
-                      <img src="/portal/jamia_ali_white_logo.png" alt="Jamia Ali Logo" style={voucherLogoStyle} />
+                      <div style={voucherTitleRowStyle}>
+                        <h3 style={voucherTitleStyle}>PAYMENT VOUCHER</h3>
+                      </div>
                     </div>
-                    <div style={voucherTitleRowStyle}>
-                      <h3 style={voucherTitleStyle}>PAYMENT VOUCHER</h3>
+
+                    <div style={voucherBodyStyle}>
+                      <div style={voucherRowStyle}>
+                        <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Voucher No.</span><span style={voucherValueStyle}>{formData.receipt_no || '─'}</span></div>
+                        <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Book No.</span><span style={voucherValueStyle}>{formData.book_no || '─'}</span></div>
+                        <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Date</span><span style={voucherValueStyle}>{formData.slip_date ? new Date(formData.slip_date).toLocaleDateString('en-GB') : '─'}</span></div>
+                      </div>
+
+                      <div style={voucherRowStyle}>
+                        <div style={{ ...voucherFieldStyle, flex: 2 }}><span style={voucherLabelStyle}>Paid To</span><span style={voucherValueStyle}>{formData.sliper_name ? `${formData.Person_gender} ${formData.sliper_name}` : '─'}</span></div>
+                        <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Phone</span><span style={voucherValueStyle}>{formData.sliper_phone || '─'}</span></div>
+                      </div>
+
+                      <div style={voucherRowStyle}>
+                        <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Amount</span><span style={voucherAmountValueStyle}>{formData.sliper_amount ? `Rs. ${formData.sliper_amount}/-` : '─'}</span></div>
+                        <div style={{ ...voucherFieldStyle, flex: 1.4 }}>
+                          <span style={voucherLabelStyle}>Payment Method</span>
+                          <span style={voucherBadgeStyle}>{formData.transac_method || '─'}</span>
+                        </div>
+                      </div>
+
+                      <div style={voucherRowStyle}>
+                        <div style={{ ...voucherFieldStyle, flex: 1 }}><span style={voucherLabelStyle}>Expense Head / Purpose</span><span style={voucherValueStyle}>{formData.amount_purpose || '─'}</span></div>
+                      </div>
+
+                      <div style={{ ...voucherRowStyle, marginTop: '10mm' }}>
+                        <div style={voucherSignStyle}>
+                          <span style={voucherValueStyle}>{formData.signature || '─'}</span>
+                          <span style={voucherSignLabelStyle}>Authorized By</span>
+                        </div>
+                        <div style={voucherSignStyle}>
+                          <span style={voucherValueStyle}>&nbsp;</span>
+                          <span style={voucherSignLabelStyle}>Received By (Signature)</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={voucherFooterStyle}>
+                      This is a computer generated payment voucher.
                     </div>
                   </div>
+                ) : (
+                  <div id="receiptSheet" style={{
+                    ...containerStyle,
+                    backgroundImage: `url(/portal/${slip_picture}.jpg)`,
+                    backgroundRepeat: 'no-repeat',
+                    // backgroundSize: 'cover',
+                    backgroundSize: '100%',
+                    // width: '80%',
+                    // height:'400px',
+                    // height: '550px',
+                    // margin:'30px',
+                    // padding: '45mm 10mm 5mm 10mm',
+                    padding: '13% 3% 1% 3%',
 
-                  <div style={voucherBodyStyle}>
-                    <div style={voucherRowStyle}>
-                      <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Voucher No.</span><span style={voucherValueStyle}>{formData.receipt_no || '─'}</span></div>
-                      <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Book No.</span><span style={voucherValueStyle}>{formData.book_no || '─'}</span></div>
-                      <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Date</span><span style={voucherValueStyle}>{formData.slip_date ? new Date(formData.slip_date).toLocaleDateString('en-GB') : '─'}</span></div>
-                    </div>
-
-                    <div style={voucherRowStyle}>
-                      <div style={{ ...voucherFieldStyle, flex: 2 }}><span style={voucherLabelStyle}>Paid To</span><span style={voucherValueStyle}>{formData.sliper_name ? `${formData.Person_gender} ${formData.sliper_name}` : '─'}</span></div>
-                      <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Phone</span><span style={voucherValueStyle}>{formData.sliper_phone || '─'}</span></div>
-                    </div>
-
-                    <div style={voucherRowStyle}>
-                      <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Amount</span><span style={voucherAmountValueStyle}>{formData.sliper_amount ? `Rs. ${formData.sliper_amount}/-` : '─'}</span></div>
-                      <div style={{ ...voucherFieldStyle, flex: 1.4 }}>
-                        <span style={voucherLabelStyle}>Payment Method</span>
-                        <span style={voucherBadgeStyle}>{formData.transac_method || '─'}</span>
-                      </div>
-                    </div>
-
-                    <div style={voucherRowStyle}>
-                      <div style={{ ...voucherFieldStyle, flex: 1 }}><span style={voucherLabelStyle}>Expense Head / Purpose</span><span style={voucherValueStyle}>{formData.amount_purpose || '─'}</span></div>
-                    </div>
-
-                    <div style={{ ...voucherRowStyle, marginTop: '10mm' }}>
-                      <div style={voucherSignStyle}>
-                        <span style={voucherValueStyle}>{formData.signature || '─'}</span>
-                        <span style={voucherSignLabelStyle}>Authorized By</span>
-                      </div>
-                      <div style={voucherSignStyle}>
-                        <span style={voucherValueStyle}>&nbsp;</span>
-                        <span style={voucherSignLabelStyle}>Received By (Signature)</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div style={voucherFooterStyle}>
-                    This is a computer generated payment voucher.
-                  </div>
-                </div>
-              ) : (
-                <div id="receiptSheet" style={{
-                  ...containerStyle,
-                  backgroundImage: `url(/portal/${slip_picture}.jpg)`,
-                  backgroundRepeat: 'no-repeat',
-                  // backgroundSize: 'cover',
-                  backgroundSize: '100%',
-                  // width: '80%',
-                  // height:'400px',
-                  // height: '550px',
-                  // margin:'30px',
-                  // padding: '45mm 10mm 5mm 10mm',
-                  padding: '13% 3% 1% 3%',
-
-                }}>
-
-                  <div style={{
-                    width: formData.slip_method == 'Complex Jamia Ali' ? '80%' : '100%'
-                    // backgroundPosition: 'center',
-                    // border: borderColor,
-                    // backgroundColor: 'red',
-                    // width: '100%', // Set width explicitly
                   }}>
 
                     <div style={{
-                      // backgroundColor: 'yellow',
-                      // margin: '150px 10px 0px 10px',
-                      // width: formData.slip_method == 'complex_jamia_ali' ? '80%' : '100%'
-
+                      width: formData.slip_method == 'Complex Jamia Ali' ? '80%' : '100%'
+                      // backgroundPosition: 'center',
+                      // border: borderColor,
+                      // backgroundColor: 'red',
+                      // width: '100%', // Set width explicitly
                     }}>
 
-                      <div style={{ display: 'flex', justifyContent: 'space-around' }}>
+                      <div style={{
+                        // backgroundColor: 'yellow',
+                        // margin: '150px 10px 0px 10px',
+                        // width: formData.slip_method == 'complex_jamia_ali' ? '80%' : '100%'
 
-                        <div style={{ display: 'flex', alignItems: 'center', width: '30%' }}>
-                          <p style={{ ...CommanTextHeading }}>Receipt No.</p>
-                          <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '60%', textAlign: 'center' }}>
-                            {formData.receipt_no ? formData.receipt_no : '─'}
-                          </p>
+                      }}>
+
+                        <div style={{ display: 'flex', justifyContent: 'space-around' }}>
+
+                          <div style={{ display: 'flex', alignItems: 'center', width: '30%' }}>
+                            <p style={{ ...CommanTextHeading }}>Receipt No.</p>
+                            <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '60%', textAlign: 'center' }}>
+                              {formData.receipt_no ? formData.receipt_no : '─'}
+                            </p>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', width: '35%' }}>
+                            <p style={{ ...CommanTextHeading }}>Book No.</p>
+                            <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '60%', textAlign: 'center' }}>
+                              {formData.book_no ? formData.book_no : '─'}
+                            </p>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', width: '35%' }}>
+                            <p style={{ ...CommanTextHeading }}>Date:</p>
+                            <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '80%', textAlign: 'center' }}>
+                              {formData.slip_date ? new Date(formData.slip_date).toLocaleDateString('en-GB') : '─'}
+                            </p>
+                            <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'تاریخ'}</p>
+                          </div>
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', width: '35%' }}>
-                          <p style={{ ...CommanTextHeading }}>Book No.</p>
-                          <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '60%', textAlign: 'center' }}>
-                            {formData.book_no ? formData.book_no : '─'}
-                          </p>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
+
+                          <div style={{ display: 'flex', alignItems: 'center', width: '50%', }}>
+                            <p style={{ ...CommanTextHeading }}>Name:</p>
+                            <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '90%', textAlign: 'center' }}>
+                              {formData.sliper_name ? formData.Person_gender + ' ' + formData.sliper_name : '─'}
+                              {/* {formData.sliper_name} */}
+                            </p>
+                            <p style={{ ...CommanTextHeadingUrdu }} >{':' + 'نام'}</p>
+                          </div>
+
+                          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end', width: '45%', }}>
+
+                            <p style={{ ...CommanTextHeading }}>Ph:</p>
+                            <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '75%', textAlign: 'center' }}>
+                              {formData.sliper_phone ? formData.sliper_phone : '─'}
+                            </p>
+                            <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'فون نمبر'}</p>
+                          </div>
+
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', width: '35%' }}>
-                          <p style={{ ...CommanTextHeading }}>Date:</p>
-                          <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '80%', textAlign: 'center' }}>
-                            {formData.slip_date ? new Date(formData.slip_date).toLocaleDateString('en-GB') : '─'}
-                          </p>
-                          <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'تاریخ'}</p>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
+                          <div style={{ display: 'flex', alignItems: 'center', width: '40%' }}>
+                            <p style={{ ...CommanTextHeading }}>Amount:</p>
+                            <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '60%', textAlign: 'center', fontWeight: 800, color: '#000' }}>
+                              {'Rs.' + formData.sliper_amount + '/-'}
+                            </p>
+                            <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'رقم'} </p>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', width: '60%', justifyContent: 'flex-end', }}>
+                            <p style={{ ...CommanTextHeading }}>Purpose:</p>
+                            <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '90%', textAlign: 'center' }}>
+                              {formData.amount_purpose ? formData.amount_purpose : '─'}
+                            </p>
+                            <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'مقصد'}</p>
+                          </div>
                         </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm' }}>
+                          <div style={{ display: isTermVisible ? 'flex' : 'none', alignItems: 'center', width: '50%', }}>
+                            <p style={{ ...CommanTextHeading }}>Term: </p>
+                            <p style={{ ...CommanText, borderBottom: `2px solid ${accentColor}`, width: '60%', textAlign: 'center' }}>
+                              {formData.amount_term ? formData.amount_term : '─'}
+                            </p>
+                            <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'مد'}</p>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: isTermVisible ? '60%' : '100%', }}>
+                            <p style={{ ...CommanTextHeading }}>Payment Mode:</p>
+                            <p style={{ ...CommanText, borderBottom: `2px solid ${accentColor}`, width: isTermVisible ? '45%' : formData.slip_method == 'Complex Jamia Ali' ? '73%' : '79%', textAlign: 'center' }}>
+                              {formData.transac_method ? formData.transac_method : '─'}
+                            </p>
+                            <p style={{ ...CommanTextHeadingUrdu }}> {':' + 'ادائیگی کا طریقہ'}</p>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
+
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              width: '55%',
+                              borderBottom: formData.Feedback ? `2px solid ${accentColor}` : 'none'
+                            }}
+                          >
+                            <p style={{ ...CommanTextHeadingUrdu, width: '100%', textAlign: 'center' }}> {formData.Feedback} </p>
+
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: '40%' }}>
+                            <p style={{ ...CommanTextHeading }}>Executor:</p>
+                            <p style={{ ...CommanText, borderBottom: `2px solid ${accentColor}`, width: '45%', textAlign: 'center' }}>
+                              {formData.signature ? formData.signature : "─"}
+                            </p>
+                            <p style={{ ...CommanTextHeadingUrdu }}> {':' + 'اجراء کنندہ'}</p>
+
+                          </div>
+
+                        </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '5mm' }}>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              width: '100%',
+                            }}
+                          >
+                            <p style={{ fontSize: '14px', width: '100%', textAlign: 'center' }}> This is computer generated receipt, therefore, no signature is required. </p>
+
+                          </div>
+                        </div>
+
                       </div>
-
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
-
-                        <div style={{ display: 'flex', alignItems: 'center', width: '50%', }}>
-                          <p style={{ ...CommanTextHeading }}>Name:</p>
-                          <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '90%', textAlign: 'center' }}>
-                            {formData.sliper_name ? formData.Person_gender + ' ' + formData.sliper_name : '─'}
-                            {/* {formData.sliper_name} */}
-                          </p>
-                          <p style={{ ...CommanTextHeadingUrdu }} >{':' + 'نام'}</p>
-                        </div>
-
-                        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end', width: '45%', }}>
-
-                          <p style={{ ...CommanTextHeading }}>Ph:</p>
-                          <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '75%', textAlign: 'center' }}>
-                            {formData.sliper_phone ? formData.sliper_phone : '─'}
-                          </p>
-                          <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'فون نمبر'}</p>
-                        </div>
-
-                      </div>
-
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
-                        <div style={{ display: 'flex', alignItems: 'center', width: '40%' }}>
-                          <p style={{ ...CommanTextHeading }}>Amount:</p>
-                          <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '60%', textAlign: 'center', fontWeight: 800, color: '#000' }}>
-                            {'Rs.' + formData.sliper_amount + '/-'}
-                          </p>
-                          <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'رقم'} </p>
-                        </div>
-
-                        <div style={{ display: 'flex', alignItems: 'center', width: '60%', justifyContent: 'flex-end', }}>
-                          <p style={{ ...CommanTextHeading }}>Purpose:</p>
-                          <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '90%', textAlign: 'center' }}>
-                            {formData.amount_purpose ? formData.amount_purpose : '─'}
-                          </p>
-                          <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'مقصد'}</p>
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm' }}>
-                        <div style={{ display: isTermVisible ? 'flex' : 'none', alignItems: 'center', width: '50%', }}>
-                          <p style={{ ...CommanTextHeading }}>Term: </p>
-                          <p style={{ ...CommanText, borderBottom: `2px solid ${accentColor}`, width: '60%', textAlign: 'center' }}>
-                            {formData.amount_term ? formData.amount_term : '─'}
-                          </p>
-                          <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'مد'}</p>
-                        </div>
-
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: isTermVisible ? '60%' : '100%', }}>
-                          <p style={{ ...CommanTextHeading }}>Payment Mode:</p>
-                          <p style={{ ...CommanText, borderBottom: `2px solid ${accentColor}`, width: isTermVisible ? '45%' : formData.slip_method == 'Complex Jamia Ali' ? '73%' : '79%', textAlign: 'center' }}>
-                            {formData.transac_method ? formData.transac_method : '─'}
-                          </p>
-                          <p style={{ ...CommanTextHeadingUrdu }}> {':' + 'ادائیگی کا طریقہ'}</p>
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm', }}>
-
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            width: '55%',
-                            borderBottom: formData.Feedback ? `2px solid ${accentColor}` : 'none'
-                          }}
-                        >
-                          <p style={{ ...CommanTextHeadingUrdu, width: '100%', textAlign: 'center' }}> {formData.Feedback} </p>
-
-                        </div>
-
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: '40%' }}>
-                          <p style={{ ...CommanTextHeading }}>Executor:</p>
-                          <p style={{ ...CommanText, borderBottom: `2px solid ${accentColor}`, width: '45%', textAlign: 'center' }}>
-                            {formData.signature ? formData.signature : "─"}
-                          </p>
-                          <p style={{ ...CommanTextHeadingUrdu }}> {':' + 'اجراء کنندہ'}</p>
-
-                        </div>
-
-                      </div>
-
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '5mm' }}>
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            width: '100%',
-                          }}
-                        >
-                          <p style={{ fontSize: '14px', width: '100%', textAlign: 'center' }}> This is computer generated receipt, therefore, no signature is required. </p>
-
-                        </div>
-                      </div>
-
                     </div>
                   </div>
-                </div>
-              )}
+                )}
               </div>
             </section>
           )}
