@@ -17,10 +17,33 @@ const ensureResultExamTypeColumn = async (db) => {
   }
 };
 
+// Seeds rows for public pages added after the table was first populated, so
+// they show up in Management → Page Access without a manual INSERT.
+const PUBLIC_PAGES = [
+  { page_name: 'EvenStdCard', display_name: 'Evening Student ID Card' },
+];
+
+const ensurePublicPageRows = async (db) => {
+  for (const { page_name, display_name } of PUBLIC_PAGES) {
+    try {
+      await db.execute(
+        `INSERT INTO access_portal_pages (page_name, display_name, is_active)
+         SELECT ?, ?, 1 FROM DUAL
+         WHERE NOT EXISTS (SELECT 1 FROM access_portal_pages WHERE page_name = ?)`,
+        [page_name, display_name, page_name]
+      );
+    } catch (error) {
+      // Never block page-settings reads over a seed failure; the page defaults to active.
+      console.error(`ensurePublicPageRows(${page_name}) failed:`, error);
+    }
+  }
+};
+
 export async function GET() {
   try {
     const db = await createConnection();
     await ensureResultExamTypeColumn(db);
+    await ensurePublicPageRows(db);
     const [rows] = await db.query(
       "SELECT page_name, display_name, is_active, result_exam_type FROM access_portal_pages ORDER BY page_name ASC"
     );

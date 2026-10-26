@@ -1,0 +1,291 @@
+/* ── Simple, mobile-first layout ────────────────── */
+.page {
+  --blue: #1c5f8c;
+  --blue-dark: #154a6e;
+  --ink: #1e293b;
+  --muted: #64748b;
+  --line: #d6dee8;
+
+  min-height: 100vh;
+  background: #f1f5f9;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  color: var(--ink);
+  padding: 16px 16px 32px;
+  box-sizing: border-box;
+}
+
+.page *,
+.page *::before,
+.page *::after {
+  box-sizing: border-box;
+}
+
+/* ── Search panel ───────────────────────────────── */
+.panel {
+  max-width: 480px;
+  margin: 0 auto 20px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px 16px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.logo {
+  height: 48px;
+  max-width: 70%;
+  width: auto;
+  object-fit: contain;
+}
+
+.title {
+  margin: 10px 0 4px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* 16px font keeps iOS Safari from zooming in when a field is focused */
+.select,
+.rollInput {
+  width: 100%;
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 16px;
+  color: var(--ink);
+  background: #ffffff;
+  outline: none;
+}
+
+.select:focus,
+.rollGroup:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(28, 95, 140, 0.15);
+}
+
+.rollGroup {
+  display: flex;
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.rollPrefix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  background: #f1f5f9;
+  border-right: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.rollGroup .rollInput {
+  border: none;
+  border-radius: 0;
+  height: 100%;
+  min-width: 0;
+  box-shadow: none;
+}
+
+.submitBtn {
+  width: 100%;
+  height: 48px;
+  border: none;
+  border-radius: 8px;
+  background: var(--blue);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.submitBtn:hover:not(:disabled) {
+  background: var(--blue-dark);
+}
+
+.submitBtn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Card area ──────────────────────────────────── */
+.cardArea {
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.langToggle {
+  display: flex;
+  max-width: 260px;
+  margin: 0 auto 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.langBtn {
+  flex: 1;
+  height: 40px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.langBtnActive {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+/* ID cards are a fixed 480px wide; on narrow phones page.js scales them
+   down to fit (cardScale) and sets cardFit's height to the scaled size. */
+.cardFit {
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+
+.cardScale {
+  flex: none;
+  transform-origin: top center;
+}
+
+.cardsCapture {
+  width: max-content;
+  padding: 12px;
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+.cardsCapture > div {
+  margin: 0;
+}
+
+.downloadRow {
+  display: flex;
+  gap: 10px;
+  max-width: 480px;
+  margin: 16px auto 10px;
+}
+
+.dlBtn {
+  flex: 1;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--blue);
+  background: #ffffff;
+  color: var(--blue);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dlBtnPrimary {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.dlBtn:not(.dlBtnPrimary) .spinner {
+  border-color: rgba(28, 95, 140, 0.25);
+  border-top-color: var(--blue);
+}
+
+.dlBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.hint {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+/* Very small phones: stack the download buttons */
+@media (max-width: 360px) {
+  .downloadRow { flex-direction: column; }
+  .dlBtn { flex: none; width: 100%; }
+}
+
+@media (min-width: 600px) {
+  .page { padding-top: 40px; }
+  .panel { padding: 28px 28px 24px; }
+}
+
+@media print {
+  .noPrint {
+    display: none !important;
+  }
+}
