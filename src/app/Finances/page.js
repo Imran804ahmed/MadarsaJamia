@@ -906,6 +906,9 @@ export default function Finances() {
                             <p>Manage income, expenses, receipts, and payment records</p>
                         </div>
                         <div className={styles.headerTools}>
+                            <button className={styles.primaryButton} onClick={handleAddNewStudent}>
+                                Create New Slip
+                            </button>
                             <input
                                 className={styles.headerSearch}
                                 type="search"
@@ -913,9 +916,6 @@ export default function Finances() {
                                 value={searchTerm}
                                 onChange={(event) => setSearchTerm(event.target.value)}
                             />
-                            <button className={styles.primaryButton} onClick={handleAddNewStudent}>
-                                Create New Slip
-                            </button>
                           
                             <div className={styles.adminProfile} aria-label="Admin profile">
                                 <span>{userRoll}</span>

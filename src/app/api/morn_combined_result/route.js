@@ -29,9 +29,9 @@ export async function GET(request) {
 
     const table = tableMap[std_class];
 
-    // t.* returns all subject fields; t.roll_number is same value as m.roll_number (safe to overwrite)
+    // m.* comes last so student profile fields (incl. std_picture, roll_number) win over result-table columns
     const [rows] = await db.execute(
-      `SELECT m.roll_number, m.std_name, m.std_name_urdu, m.std_fname, m.std_fname_urdu, m.std_resident, t.*
+      `SELECT t.*, m.*
        FROM morningstd2 m
        LEFT JOIN ${table} t ON m.roll_number = t.roll_number
        WHERE m.std_class = ?

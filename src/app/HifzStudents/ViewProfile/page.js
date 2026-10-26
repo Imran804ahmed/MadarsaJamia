@@ -230,16 +230,18 @@ function ViewProfile() {
         </button>
 
         <div id="marksheet" className={styles.reportContainer}>
+          <div className={styles.logoTopBanner}>
+            <div className={styles.logoTopTextBlock}>
+              <span className={styles.logoTopInstName}>Jamia Ali Madarsa</span>
+              <span className={styles.logoTopInstSub}>Islamic Educational Institution</span>
+            </div>
+            <img src="/portal/jamia_ali_logo.png" alt="Jamia Ali Logo" className={styles.logoTopImage} />
+          </div>
           {/* Header */}
           <div className={styles.reportHeader}>
             <div className={styles.headerDecoration}></div>
             <div className={styles.headerContent}>
               <div className={styles.headerLeft}>
-                <div className={styles.headerLogo}>
-                  
-                  <span className={styles.logoText}>Jamia Ali Madarsa</span>
-                </div>
-                <p className={styles.branchText}>Islamic Educational Institution</p>
                 <p className={styles.deptText}>Hifz Student</p>
               </div>
               <div className={styles.headerRight}>

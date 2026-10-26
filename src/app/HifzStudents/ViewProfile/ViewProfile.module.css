@@ -63,6 +63,47 @@
   z-index: 1;
 }
 
+.logoTopBanner {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 28px;
+  background: #ffffff;
+  border-bottom: 2px solid #0f3d66;
+}
+
+.logoTopImage {
+  height: 70px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
+.logoTopTextBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.logoTopInstName {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #0f3d66;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.logoTopInstSub {
+  font-size: 0.75rem;
+  color: #64748b;
+  font-style: italic;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
 /* Header */
 .reportHeader {
   background: #0f3d66;

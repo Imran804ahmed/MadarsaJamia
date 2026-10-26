@@ -30,7 +30,7 @@ export async function GET(request) {
     const table = tableMap[std_class];
 
     const [rows] = await db.execute(
-      `SELECT m.roll_number, m.std_name, m.std_name_urdu, m.std_fname, m.std_fname_urdu, m.std_resident, t.*
+      `SELECT t.*, m.*
        FROM eveningstd m
        LEFT JOIN ${table} t ON m.roll_number = t.roll_number
        WHERE m.std_class = ?

@@ -78,8 +78,26 @@ function GenerateReceipt() {
     Feedback: "",
   });
 
+  // Currency shown alongside the amount on screen/printout only — never sent to the backend.
+  const [currency, setCurrency] = useState('Rs.');
+
   const [showReceipt, setShowReceipt] = useState(false); // New state to control when to display the receipt
 
+  useEffect(() => {
+    // Signature is always the name of whoever is currently logged in —
+    // not the slip's original creator — so pull it from the session set at login.
+    try {
+      const { user_name } = JSON.parse(localStorage.getItem('userDetails') || '{}');
+      if (user_name) {
+        setFormData((prev) => ({
+          ...prev,
+          signature: user_name,
+        }));
+      }
+    } catch {
+      // ignore malformed/missing userDetails
+    }
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -108,7 +126,8 @@ function GenerateReceipt() {
             amount_purpose: foundStudent?.amount_purpose || "",
             amount_term: foundStudent?.amount_term || "",
             transac_method: foundStudent?.transac_method || "",
-            signature: foundStudent?.signature || "",
+            // signature intentionally not loaded from the saved slip — it always reflects
+            // whoever is currently logged in editing it, set by the effect above.
             Feedback: foundStudent?.Feedback || "",
           }));
         }
@@ -558,6 +577,23 @@ function GenerateReceipt() {
                 />
               </div>
 
+              <div className={styles.DevInputField}>
+                <label htmlFor="currency" className={styles.InputLabel}>Currency:</label>
+                <select
+                  className={styles.InputField}
+                  name="currency"
+                  value={currency}
+                  onChange={(e) => setCurrency(e.target.value)}
+                >
+                  <option value="Rs.">Rs.</option>
+                  <option value="USD">USD</option>
+                  <option value="AED">AED</option>
+                  <option value="SAR">SAR</option>
+                  <option value="GBP">GBP</option>
+                  <option value="EUR">EUR</option>
+                </select>
+              </div>
+
               {/* <div className={styles.DevInputField}>
               <label htmlFor="amount_purpose" className={styles.InputLabel}>Amount Purpose:</label>
               <input
@@ -656,19 +692,14 @@ function GenerateReceipt() {
               </div>
 
               <div className={styles.DevInputField}>
-                <label htmlFor="signature" className={styles.InputLabel}>signature:</label>
-                <select
+                <label htmlFor="signature" className={styles.InputLabel}>Signature:</label>
+                <input
                   className={styles.InputField}
+                  type="text"
                   name="signature"
                   value={formData.signature}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="" disabled>Select</option>
-                  <option value="Aqeel Ahmed">Aqeel Ahmed</option>
-                  <option value="Manzoor Ahmed">Manzoor Ahmed</option>
-                  <option value="Imran Ahmed">Imran Ahmed</option>
-                </select>
+                  readOnly
+                />
               </div>
 
               {/* <div className={styles.DevInputField}>
@@ -770,7 +801,7 @@ function GenerateReceipt() {
                       </div>
 
                       <div style={voucherRowStyle}>
-                        <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Amount</span><span style={voucherAmountValueStyle}>{formData.sliper_amount ? `Rs. ${formData.sliper_amount}/-` : '─'}</span></div>
+                        <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Amount</span><span style={voucherAmountValueStyle}>{formData.sliper_amount ? `${currency} ${formData.sliper_amount}/-` : '─'}</span></div>
                         <div style={{ ...voucherFieldStyle, flex: 1.4 }}>
                           <span style={voucherLabelStyle}>Payment Method</span>
                           <span style={voucherBadgeStyle}>{formData.transac_method || '─'}</span>
@@ -879,7 +910,7 @@ function GenerateReceipt() {
                           <div style={{ display: 'flex', alignItems: 'center', width: '40%' }}>
                             <p style={{ ...CommanTextHeading }}>Amount:</p>
                             <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '60%', textAlign: 'center', fontWeight: 800, color: '#000' }}>
-                              {'Rs.' + formData.sliper_amount + '/-'}
+                              {currency + ' ' + formData.sliper_amount + '/-'}
                             </p>
                             <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'رقم'} </p>
                           </div>

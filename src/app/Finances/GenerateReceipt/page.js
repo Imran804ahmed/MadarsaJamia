@@ -33,6 +33,50 @@ function withTimeout(promise, ms, label) {
   ]);
 }
 
+const ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+  'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+const SCALES = ['', 'Thousand', 'Million', 'Billion', 'Trillion'];
+
+function threeDigitsToWords(n) {
+  let str = '';
+  if (n >= 100) {
+    str += `${ONES[Math.floor(n / 100)]} Hundred`;
+    n %= 100;
+    if (n) str += ' ';
+  }
+  if (n >= 20) {
+    str += TENS[Math.floor(n / 10)];
+    if (n % 10) str += `-${ONES[n % 10]}`;
+  } else if (n > 0) {
+    str += ONES[n];
+  }
+  return str;
+}
+
+// Converts a whole number (or a digit string like "12,345") into English words —
+// used to show the amount in words alongside the numeric amount on the slip.
+function numberToWords(value) {
+  const num = Math.floor(Number(String(value).replace(/,/g, '')));
+  if (!Number.isFinite(num) || num < 0) return '';
+  if (num === 0) return 'Zero';
+
+  const groups = [];
+  let remaining = num;
+  while (remaining > 0) {
+    groups.push(remaining % 1000);
+    remaining = Math.floor(remaining / 1000);
+  }
+
+  const parts = [];
+  for (let i = groups.length - 1; i >= 0; i--) {
+    if (groups[i] > 0) {
+      parts.push(threeDigitsToWords(groups[i]) + (SCALES[i] ? ` ${SCALES[i]}` : ''));
+    }
+  }
+  return parts.join(' ');
+}
+
 export default function GenerateReceiptLayout() {
   return (
     // <Suspense fallback={<div>Loading...</div>}>
@@ -74,6 +118,9 @@ function GenerateReceipt() {
     signature: "",
     Feedback: "",
   });
+
+  // Currency shown alongside the amount on screen/printout only — never sent to the backend.
+  const [currency, setCurrency] = useState('Rs.');
 
   const [showReceipt, setShowReceipt] = useState(false); // New state to control when to display the receipt
 
@@ -371,6 +418,10 @@ function GenerateReceipt() {
   // Underline/highlight color on the receipt matches each fund's own branding color
   const accentColor = fundAccentColors[slip_picture] || '#0f172a';
 
+  const amountInWords = formData.sliper_amount
+    ? `${currency} ${numberToWords(formData.sliper_amount)} Only`
+    : '';
+
   const pay_mode_Array = [
     { value: "IN", label: "IN" },
     { value: "OUT", label: "OUT" }
@@ -415,6 +466,22 @@ function GenerateReceipt() {
       ...prev,
       slip_date: new Date().toISOString().split('T')[0],
     }));
+  }, []);
+
+  useEffect(() => {
+    // Signature is always the name of whoever is currently logged in —
+    // not a free choice — so pull it from the session set at login.
+    try {
+      const { user_name } = JSON.parse(localStorage.getItem('userDetails') || '{}');
+      if (user_name) {
+        setFormData((prev) => ({
+          ...prev,
+          signature: user_name,
+        }));
+      }
+    } catch {
+      // ignore malformed/missing userDetails
+    }
   }, []);
 
 
@@ -648,6 +715,23 @@ function GenerateReceipt() {
               />
             </div>
 
+            <div className={styles.DevInputField}>
+              <label htmlFor="currency" className={styles.InputLabel}>Currency:</label>
+              <select
+                className={styles.InputField}
+                name="currency"
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+              >
+                <option value="Rs.">Rs.</option>
+                <option value="USD.">USD.</option>
+                <option value="AED.">AED.</option>
+                <option value="SAR.">SAR.</option>
+                <option value="GBP.">GBP.</option>
+                <option value="EUR.">EUR.</option>
+              </select>
+            </div>
+
 
 
             <div className={styles.DevInputField}>
@@ -723,20 +807,13 @@ function GenerateReceipt() {
 
             <div className={styles.DevInputField}>
               <label htmlFor="signature" className={styles.InputLabel}>Signature:</label>
-              <select
+              <input
                 className={styles.InputField}
+                type="text"
                 name="signature"
                 value={formData.signature}
-                onChange={handleChange}
-                required
-              >
-                <option value="" disabled>Select</option>
-                <option value="Aqeel Ahmed">Aqeel Ahmed</option>
-                <option value="Manzoor Ahmed">Manzoor Ahmed</option>
-                <option value="Imran Ahmed">Imran Ahmed</option>
-
-                {/* <option value="Ubaid Ur Rehman">Ubaid Ur Rehman</option> */}
-              </select>
+                readOnly
+              />
             </div>
 
             {formData.Pay_Mode !== 'OUT' && (
@@ -827,12 +904,21 @@ function GenerateReceipt() {
               </div>
 
               <div style={voucherRowStyle}>
-                <div style={voucherFieldStyle}><span style={voucherLabelStyle}>Amount</span><span style={voucherAmountValueStyle}>{formData.sliper_amount ? `Rs. ${formData.sliper_amount}/-` : '─'}</span></div>
+                <div style={voucherFieldStyle}>
+                  <span style={voucherLabelStyle}>Amount</span>
+                  <span style={voucherAmountValueStyle}>{formData.sliper_amount ? `${currency} ${formData.sliper_amount}/-` : '─'}</span>
+                </div>
                 <div style={{ ...voucherFieldStyle, flex: 1.4 }}>
                   <span style={voucherLabelStyle}>Payment Method</span>
                   <span style={voucherBadgeStyle}>{formData.transac_method || '─'}</span>
                 </div>
               </div>
+
+              {amountInWords && (
+                <div style={{ display: 'flex', justifyContent: 'flex-start', marginTop: '-3mm', marginBottom: '2mm' }}>
+                  <span style={voucherAmountWordsStyle}>{amountInWords}</span>
+                </div>
+              )}
 
               <div style={voucherRowStyle}>
                 <div style={{ ...voucherFieldStyle, flex: 1 }}><span style={voucherLabelStyle}>Expense Head / Purpose</span><span style={voucherValueStyle}>{formData.amount_purpose || '─'}</span></div>
@@ -921,7 +1007,7 @@ function GenerateReceipt() {
                   <div style={{ display: 'flex', alignItems: 'center', width: '40%' }}>
                     <p style={{ ...CommanTextHeading }}>Amount:</p>
                     <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '60%', textAlign: 'center', fontWeight: 800, color: '#000' }}>
-                      {'Rs.' + formData.sliper_amount + '/-'}
+                      {currency + ' ' + formData.sliper_amount + '/-'}
                     </p>
                     <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'رقم'} </p>
                   </div>
@@ -934,6 +1020,14 @@ function GenerateReceipt() {
                     <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'مقصد'}</p>
                   </div>
                 </div>
+
+                {amountInWords && (
+                  <div style={{ display: 'flex', justifyContent: 'flex-start',  }}>
+                    <p style={{marginLeft: '13%', fontSize: '12px', fontStyle: 'italic', color: '#64748b', textAlign: 'left' }}>
+                      {amountInWords}
+                    </p>
+                  </div>
+                )}
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4mm' }}>
                   <div style={{ display: isTermVisible ? 'flex' : 'none', alignItems: 'center', width: '50%', }}>
@@ -1148,6 +1242,13 @@ const voucherAmountValueStyle = {
   fontSize: '18px',
   fontWeight: 800,
   color: '#1e3a5f',
+};
+
+const voucherAmountWordsStyle = {
+  fontSize: '13px',
+  fontStyle: 'italic',
+  color: '#64748b',
+  marginTop: '2px',
 };
 
 const voucherBadgeStyle = {
