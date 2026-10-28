@@ -31,6 +31,7 @@ export default function MorningStudents() {
     const [selectedClass, setSelectedClass] = useState('');
     const [selectedYear, setSelectedYear] = useState('');
     const [selectedResident, setSelectedResident] = useState('');
+    const [selectedPicture, setSelectedPicture] = useState('');
     const [loading, setLoading] = useState(false);
 
     const fetchFiltered = async () => {
@@ -60,13 +61,21 @@ export default function MorningStudents() {
         setSearchQuery(event.target.value);
     };
 
+    const hasPicture = (student) => Boolean(String(student.std_picture || '').trim());
+
     const filteredStudents = students.filter((student) => {
         const query = searchQuery.toLowerCase();
         const name = String(student.std_name || '').toLowerCase();
         const rollNumber = String(student.roll_number || '').toLowerCase();
 
+        if (selectedPicture === 'Uploaded' && !hasPicture(student)) return false;
+        if (selectedPicture === 'Not Uploaded' && hasPicture(student)) return false;
+
         return name.includes(query) || rollNumber.includes(query);
     });
+
+    const uploadedCount = filteredStudents.filter(hasPicture).length;
+    const notUploadedCount = filteredStudents.length - uploadedCount;
 
     const visibleStudents = [...filteredStudents].reverse();
 
@@ -74,6 +83,7 @@ export default function MorningStudents() {
         setSelectedClass('');
         setSelectedYear('');
         setSelectedResident('');
+        setSelectedPicture('');
         setSearchQuery('');
 
         try {
@@ -289,6 +299,20 @@ export default function MorningStudents() {
                         </div>
 
                         <div className={styles.filterGroup}>
+                            <label htmlFor="pictureSelect" className={styles.filterLabel}>Picture</label>
+                            <select
+                                id="pictureSelect"
+                                className={styles.filterSelect}
+                                value={selectedPicture}
+                                onChange={(event) => setSelectedPicture(event.target.value)}
+                            >
+                                <option value="">All</option>
+                                <option value="Uploaded">Uploaded</option>
+                                <option value="Not Uploaded">Not Uploaded</option>
+                            </select>
+                        </div>
+
+                        <div className={styles.filterGroup}>
                             <label htmlFor="yearSelect" className={styles.filterLabel}>Year</label>
                             <select
                                 id="yearSelect"
@@ -322,11 +346,11 @@ export default function MorningStudents() {
                             <div className={styles.emptyIcon}>No Data</div>
                             <h3 className={styles.emptyTitle}>No Students Found</h3>
                             <p className={styles.emptyDescription}>
-                                {searchQuery || selectedClass || selectedResident || selectedYear
+                                {searchQuery || selectedClass || selectedResident || selectedYear || selectedPicture
                                     ? 'Try adjusting your filters to find what you are looking for.'
                                     : 'No morning students have been added yet. Click "Add New Student" to get started.'}
                             </p>
-                            {(searchQuery || selectedClass || selectedResident || selectedYear) && (
+                            {(searchQuery || selectedClass || selectedResident || selectedYear || selectedPicture) && (
                                 <button className={styles.resetBtn} onClick={clearFilters}>
                                     Reset Filters
                                 </button>
@@ -336,6 +360,7 @@ export default function MorningStudents() {
                         <>
                             <div className={styles.resultInfo}>
                                 Showing <strong>{filteredStudents.length}</strong> of <strong>{students.length}</strong> students
+                                {' '}· Picture uploaded: <strong>{uploadedCount}</strong> · Not uploaded: <strong>{notUploadedCount}</strong>
                             </div>
 
                             <div className={styles.tableWrapper}>
@@ -350,6 +375,7 @@ export default function MorningStudents() {
                                             <th>Age</th>
                                             <th>Residential</th>
                                             <th>Year</th>
+                                            <th>Picture</th>
                                             {/* <th>Status</th> */}
                                             <th colSpan="4" className={styles.actionsHeader}>Actions</th>
                                         </tr>
@@ -365,6 +391,11 @@ export default function MorningStudents() {
                                                 <td>{student.std_age}</td>
                                                 <td>{student.std_resident}</td>
                                                 <td>{getAdmissionYear(student.std_Adm_date)}</td>
+                                                <td>
+                                                    <span className={`${styles.pictureBadge} ${hasPicture(student) ? styles.pictureUploaded : styles.pictureMissing}`}>
+                                                        {hasPicture(student) ? 'Uploaded' : 'Not Uploaded'}
+                                                    </span>
+                                                </td>
                                                 {/* <td>{student.std_status == 1 ? 'Active' : 'Inactive'}</td> */}
                                                 <td className={styles.actionCell}>
                                                     <button className={`${styles.actionBtn} ${styles.viewBtn}`} onClick={() => handleView(student)} title="View student details" aria-label={`View ${student.std_name}`}>
@@ -389,6 +420,15 @@ export default function MorningStudents() {
                                             </tr>
                                         ))}
                                     </tbody>
+                                    <tfoot>
+                                        <tr className={styles.summaryRow}>
+                                            <td colSpan="13">
+                                                Total: <strong>{filteredStudents.length}</strong>
+                                                <span className={`${styles.pictureBadge} ${styles.pictureUploaded}`}>Picture Uploaded: {uploadedCount}</span>
+                                                <span className={`${styles.pictureBadge} ${styles.pictureMissing}`}>Picture Not Uploaded: {notUploadedCount}</span>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
                                 </table>
                             </div>
 
@@ -430,6 +470,12 @@ export default function MorningStudents() {
                                                     <span className={styles.cardLabel}>Status</span>
                                                     <span className={styles.cardValue}>{student.std_status == 1 ? 'Active' : 'Inactive'}</span>
                                                 </div>
+                                            </div>
+                                            <div className={styles.cardField}>
+                                                <span className={styles.cardLabel}>Picture</span>
+                                                <span className={`${styles.pictureBadge} ${hasPicture(student) ? styles.pictureUploaded : styles.pictureMissing}`}>
+                                                    {hasPicture(student) ? 'Uploaded' : 'Not Uploaded'}
+                                                </span>
                                             </div>
                                             <div className={styles.cardField}>
                                                 <span className={styles.cardLabel}>Last Update</span>

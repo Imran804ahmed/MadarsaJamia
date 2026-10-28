@@ -10,6 +10,7 @@ const PAGE_URLS = {
     MornStdResult: '/portal/morn_std_result',
     EvenStdResult: '/portal/even_std_result',
     EvenStdCard:   '/portal/even_std_card',
+    MornStdCard:   '/portal/morn_std_card',
 };
 
 // Exam periods available for MornStdResult / EvenStdResult — controls which result shows on the respective portal page
@@ -29,6 +30,7 @@ const PAGE_ICONS = {
     MornStdResult:    { icon: '🌄', color: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)' },
     EvenStdResult:    { icon: '🌃', color: 'linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)' },
     EvenStdCard:      { icon: '🪪', color: 'linear-gradient(135deg, #2980b9 0%, #1c5f8c 100%)' },
+    MornStdCard:      { icon: '🪪', color: 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)' },
 };
 
 export default function PageAccessPage() {
@@ -58,7 +60,7 @@ export default function PageAccessPage() {
         try {
             const res = await fetch('/portal/api/admin/page-settings');
             const data = await res.json();
-            const ALLOWED = ['RequestForm', 'MornStdResult', 'EvenStdResult', 'EvenStdCard'];
+            const ALLOWED = ['RequestForm', 'MornStdResult', 'EvenStdResult', 'EvenStdCard', 'MornStdCard'];
             if (data.success) setPages(data.data.filter(p => ALLOWED.includes(p.page_name)));
             else setError('Failed to load page settings.');
         } catch {

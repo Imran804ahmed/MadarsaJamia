@@ -5,7 +5,7 @@ import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowEvennPageTo } from '../../utils/constants'
-import { getAuthHeadersFormData } from '../../utils/getAuthHeaders.js';
+import { getAuthHeaders, getAuthHeadersFormData } from '../../utils/getAuthHeaders.js';
 
 export default function GenerateCardLayout() {
   return (
@@ -48,38 +48,57 @@ function GenerateCard() {
 
   });
 
+  // Map a student record to form fields. Urdu fields do not fall back to the English
+  // value, otherwise English text shows on the Urdu card and gets saved into the Urdu column.
+  const toFormData = (parsed) => ({
+    id: id,
+    roll_number: parsed.roll_number,
+    std_name_urdu: parsed.std_name_urdu || "",
+    std_fname_urdu: parsed.std_fname_urdu || "",
+    std_class_urdu: parsed.std_class_urdu || "",
+    std_name: parsed.std_name || "",
+    std_fname: parsed.std_fname || "",
+    std_fphone: parsed.std_fphone || '',
+    std_class: parsed.std_class || "",
+    std_status: parsed.std_status || 1,
+    std_age: parsed.std_age || '',
+    std_tutorname: parsed.std_tutorname || "",
+    std_sponser: parsed.std_sponser || "",
+    std_Address_urdu: parsed.std_Address_urdu || "",
+    std_fcurrentaddress: parsed.std_fcurrentaddress || "",
+    std_Issue_date: parsed.std_Issue_date ? new Date(new Date(parsed.std_Issue_date).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0] : "",
+    std_Exp_date: parsed.std_Exp_date ? new Date(new Date(parsed.std_Exp_date).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0] : "",
+    std_picture: parsed.std_picture || "",
+  });
+
   useEffect(() => {
+    // Show the cached copy from the list page immediately
     const stored = sessionStorage.getItem('viewStudent');
     if (stored) {
       const parsed = JSON.parse(stored);
       if (parsed.id == id) {
-        console.log("parsed--->", parsed)
         setStudent(parsed);
-        // setFormData(parsed);
-        setFormData({
-          id: id,
-          roll_number: parsed.roll_number,
-          std_name_urdu: parsed.std_name_urdu || parsed.std_name,
-          std_fname_urdu: parsed.std_fname_urdu || parsed.std_fname,
-          std_class_urdu: parsed.std_class_urdu || parsed.std_class,
-          std_name: parsed.std_name || "",
-          std_fname: parsed.std_fname || "",
-          std_fphone: parsed.std_fphone || '',
-          std_class: parsed.std_class || "",
-          std_status: parsed.std_status || 1,
-          std_age: parsed.std_age || '',
-          std_tutorname: parsed.std_tutorname || "",
-          std_sponser: parsed.std_sponser || "",
-          std_Address_urdu: parsed.std_Address_urdu || parsed.std_fcurrentaddress,
-          std_fcurrentaddress: parsed.std_fcurrentaddress || "",
-          // std_Issue_date: parsed.std_Issue_date || "",
-          std_Issue_date: parsed.std_Issue_date ? new Date(new Date(parsed.std_Issue_date).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0] : "",
-          std_Exp_date: parsed.std_Exp_date ? new Date(new Date(parsed.std_Exp_date).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0] : "",
-          std_picture: parsed.std_picture || "",
-
-        });
+        setFormData(toFormData(parsed));
       }
     }
+
+    // Then load the latest record from the database so DB changes are reflected
+    if (!id) return;
+    const loadStudent = async () => {
+      try {
+        const res = await fetch(`/portal/api/even_stds?id=${encodeURIComponent(id)}`, { headers: getAuthHeaders() });
+        const result = await res.json();
+        const fresh = result.data && result.data[0];
+        if (fresh) {
+          sessionStorage.setItem('viewStudent', JSON.stringify(fresh));
+          setStudent(fresh);
+          setFormData(toFormData(fresh));
+        }
+      } catch (error) {
+        console.log("error loading student--->", error);
+      }
+    };
+    loadStudent();
   }, [id]);
 
   const handleSavePDF = async () => {
@@ -197,32 +216,8 @@ function GenerateCard() {
             if (stored) {
               const parsed = JSON.parse(stored);
               if (parsed.id == id) {
-                console.log("parsed--->", parsed)
                 setStudent(parsed);
-                // setFormData(parsed);
-                setFormData({
-                  id: id,
-                  roll_number: parsed.roll_number,
-                  std_name_urdu: parsed.std_name_urdu || parsed.std_name,
-                  std_fname_urdu: parsed.std_fname_urdu || parsed.std_fname,
-                  std_class_urdu: parsed.std_class_urdu || parsed.std_class,
-                  std_name: parsed.std_name || "",
-                  std_fname: parsed.std_fname || "",
-                  std_fphone: parsed.std_fphone || '',
-                  std_class: parsed.std_class || "",
-                  std_status: parsed.std_status || 1,
-                  std_age: parsed.std_age || '',
-                  std_tutorname: parsed.std_tutorname || "",
-                  std_sponser: parsed.std_sponser || "",
-                  std_Address_urdu: parsed.std_Address_urdu || parsed.std_fcurrentaddress,
-                  std_fcurrentaddress: parsed.std_fcurrentaddress || "",
-                  // std_Issue_date: parsed.std_Issue_date || "",
-                  std_Issue_date: parsed.std_Issue_date ? new Date(new Date(parsed.std_Issue_date).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0] : "",
-                  std_Exp_date: parsed.std_Exp_date ? new Date(new Date(parsed.std_Exp_date).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0] : "",
-                  // std_Exp_date: parsed.std_Exp_date ? new Date(parsed.std_Exp_date).toISOString().split('T')[0] : "",
-                  std_picture: parsed.std_picture || "",
-
-                });
+                setFormData(toFormData(parsed));
               }
             }
           }, 2000); // 1000ms = 1 second
@@ -292,10 +287,11 @@ function GenerateCard() {
                 <h3 className={styles.cardTitle}>Student ID Card</h3>
                 <div className={styles.infoBlock}>
                   <div className={styles.photoWrap}>
-                    <img
-                      src={formData.std_picture ? `/portal${formData.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}
-                      alt="student"
+                    <div
+                      role="img"
+                      aria-label="student"
                       className={styles.studentPhoto}
+                      style={{ backgroundImage: `url("${formData.std_picture ? `/portal${formData.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}")` }}
                     />
                     {formData.roll_number && (
                       <span className={styles.rollBadge}>#{formData.roll_number}</span>
@@ -441,10 +437,11 @@ function GenerateCard() {
                   </table>
 
                   <div className={styles.photoWrap}>
-                    <img
-                      src={student.std_picture ? `/portal${student.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}
-                      alt="student"
+                    <div
+                      role="img"
+                      aria-label="student"
                       className={styles.studentPhoto}
+                      style={{ backgroundImage: `url("${student.std_picture ? `/portal${student.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}")` }}
                     />
                     {formData.roll_number && (
                       <span className={styles.rollBadge}>#{formData.roll_number}</span>
@@ -454,7 +451,7 @@ function GenerateCard() {
               </div>
 
               <div id="cardBack" className={styles.idCard}>
-                <h3 className={styles.cardTitle}>تفصیلات</h3>
+                <h3 className={styles.cardTitle} dir="rtl">تفصیلات</h3>
                 <table className={`${styles.infoTable} ${styles.infoTableRtl}`}>
                   <tbody>
                     {[

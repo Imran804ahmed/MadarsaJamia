@@ -19,6 +19,7 @@ export async function GET(request) {
     const classFilter = url.searchParams.get('class');
     const residentFilter = url.searchParams.get('resident');
     const yearFilter = url.searchParams.get('year');
+    const idFilter = url.searchParams.get('id');
 
     console.log("classFilter--->", classFilter)
     console.log("residentFilter--->", residentFilter)
@@ -30,6 +31,11 @@ export async function GET(request) {
     const queryParams = [];
 
     // Add filter conditions based on parameters
+    if (idFilter) {
+      sql += " AND m.id = ?";
+      queryParams.push(idFilter);
+    }
+
     if (classFilter) {
       sql += " AND m.std_class = ?";
       queryParams.push(classFilter);

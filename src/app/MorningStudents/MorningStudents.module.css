@@ -573,6 +573,36 @@
   border-bottom: none;
 }
 
+/* ==================== PICTURE STATUS ==================== */
+.pictureBadge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pictureUploaded {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.pictureMissing {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.studentsTable tfoot .summaryRow td {
+  background: #f3f6fa;
+  border-top: 2px solid #0f3d66;
+  font-weight: 500;
+}
+
+.summaryRow .pictureBadge {
+  margin-left: 12px;
+}
+
 /* ==================== LOADING STATE ==================== */
 .loadingContainer {
   display: flex;

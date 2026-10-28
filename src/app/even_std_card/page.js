@@ -91,7 +91,6 @@ function EvenStdCard() {
   const [rollSuffix, setRollSuffix] = useState('');
   const [selectedClass, setSelectedClass] = useState('Oula');
   const [student, setStudent] = useState(null);
-  const [language, setLanguage] = useState('english');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [exporting, setExporting] = useState('');
@@ -115,7 +114,7 @@ function EvenStdCard() {
     ro.observe(outer);
     ro.observe(inner);
     return () => ro.disconnect();
-  }, [student, language]);
+  }, [student]);
 
   // Downloads must capture the cards at full size, so lift the fit-to-screen scale while capturing
   const atFullSize = async (fn) => {
@@ -206,45 +205,32 @@ function EvenStdCard() {
   const photoSrc = student?.std_picture && !photoError ? `/portal${student.std_picture}` : getPhotoPlaceholder();
   const card = student ? {
     roll_number: student.roll_number,
-    std_name: student.std_name || '',
-    std_fname: student.std_fname || '',
-    std_name_urdu: student.std_name_urdu || student.std_name || '',
-    std_fname_urdu: student.std_fname_urdu || student.std_fname || '',
+    std_name_urdu: student.std_name_urdu || '',
+    std_fname_urdu: student.std_fname_urdu || '',
     std_age: student.std_age || '',
-    std_class: student.std_class || '',
-    std_class_urdu: student.std_class_urdu || classEntry?.urdu || student.std_class || '',
+    std_class_urdu: student.std_class_urdu || classEntry?.urdu || '',
     std_fphone: student.std_fphone || '',
-    std_fcurrentaddress: student.std_fcurrentaddress || '',
-    std_Address_urdu: student.std_Address_urdu || student.std_fcurrentaddress || '',
+    std_Address_urdu: student.std_Address_urdu || '',
     std_Issue_date: toLocalDate(student.std_Issue_date),
     std_Exp_date: toLocalDate(student.std_Exp_date),
   } : null;
 
   const photo = (
     <div className={cardStyles.photoWrap}>
-      <img src={photoSrc} alt="student" className={cardStyles.studentPhoto} onError={() => setPhotoError(true)} />
+      {/* Background image, not <img>: html2canvas ignores object-fit and would stretch the photo in downloads */}
+      <div role="img" aria-label="student" className={cardStyles.studentPhoto} style={{ backgroundImage: `url("${photoSrc}")` }} />
+      <img src={photoSrc} alt="" hidden onError={() => setPhotoError(true)} />
       {card?.roll_number && <span className={cardStyles.rollBadge}>#{card.roll_number}</span>}
     </div>
   );
 
-  const infoRows = (rows, rtl) => (
-    <table className={`${cardStyles.infoTable} ${rtl ? cardStyles.infoTableRtl : ''}`}>
+  const infoRows = (rows) => (
+    <table className={`${cardStyles.infoTable} ${cardStyles.infoTableRtl}`}>
       <tbody>
         {rows.map(([label, field]) => (
           <tr key={field} className={cardStyles.infoRow}>
-            {rtl ? (
-              <>
-                <td className={cardStyles.infoValue}>{card[field]}</td>
-                <td className={cardStyles.infoLabel}><p>{':' + label}</p></td>
-              </>
-            ) : (
-              <>
-                <td className={cardStyles.infoLabel}>{label}</td>
-                <td className={cardStyles.infoValue}>
-                  {field === 'std_age' && card[field] ? `${card[field]} Years` : card[field]}
-                </td>
-              </>
-            )}
+            <td className={cardStyles.infoValue}>{card[field]}</td>
+            <td className={cardStyles.infoLabel}><p>{':' + label}</p></td>
           </tr>
         ))}
       </tbody>
@@ -303,80 +289,34 @@ function EvenStdCard() {
       {/* ── ID Card ──────────────────────────────────────────── */}
       {card && (
         <div className={styles.cardArea}>
-          <div className={`${styles.langToggle} ${styles.noPrint}`}>
-            <button
-              onClick={() => setLanguage('english')}
-              className={`${styles.langBtn} ${language === 'english' ? styles.langBtnActive : ''}`}
-            >
-              English
-            </button>
-            <button
-              onClick={() => setLanguage('urdu')}
-              className={`${styles.langBtn} ${language === 'urdu' ? styles.langBtnActive : ''}`}
-            >
-              اردو
-            </button>
-          </div>
-
           <div ref={fitRef} className={styles.cardFit} style={{ height: fit.height }}>
             <div ref={scaleRef} className={styles.cardScale} style={{ transform: `scale(${fit.scale})` }}>
             <div ref={captureRef} className={styles.cardsCapture}>
               <div className={cardStyles.cardsStack}>
-                {language === 'english' ? (
-                  <>
-                    <div data-card className={cardStyles.idCard}>
-                      <img src="/portal/FormTopImg-01.jpg" alt="Form Top" className={cardStyles.bannerImg} />
-                      <h3 className={cardStyles.cardTitle}>Student ID Card</h3>
-                      <div className={cardStyles.infoBlock}>
-                        {photo}
-                        {infoRows([
-                          ['Student Name:', 'std_name'],
-                          ['Father/Gurdian:', 'std_fname'],
-                          ['Age:', 'std_age'],
-                          ['Class:', 'std_class'],
-                        ], false)}
-                      </div>
-                    </div>
+                <div data-card className={cardStyles.idCard}>
+                  <img src="/portal/FormTopImg-01.jpg" alt="Form Top" className={cardStyles.bannerImg} />
+                  <h3 className={cardStyles.cardTitle}>Student ID Card</h3>
+                  <div className={cardStyles.infoBlock}>
+                    {infoRows([
+                      ['طالب علم کا نام', 'std_name_urdu'],
+                      ['والد کا نام', 'std_fname_urdu'],
+                      ['عمر', 'std_age'],
+                      ['کلاس', 'std_class_urdu'],
+                    ])}
+                    {photo}
+                  </div>
+                </div>
 
-                    <div data-card className={cardStyles.idCard}>
-                      <h3 className={cardStyles.cardTitle}>Card Details</h3>
-                      {infoRows([
-                        ['Roll Number:', 'roll_number'],
-                        ['Contact:', 'std_fphone'],
-                        ['Address:', 'std_fcurrentaddress'],
-                        ['Issue Date:', 'std_Issue_date'],
-                        ['Expire Date:', 'std_Exp_date'],
-                      ], false)}
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div data-card className={cardStyles.idCard}>
-                      <img src="/portal/FormTopImg-01.jpg" alt="Form Top" className={cardStyles.bannerImg} />
-                      <h3 className={cardStyles.cardTitle}>Student ID Card</h3>
-                      <div className={cardStyles.infoBlock}>
-                        {infoRows([
-                          ['طالب علم کا نام', 'std_name_urdu'],
-                          ['والد کا نام', 'std_fname_urdu'],
-                          ['عمر', 'std_age'],
-                          ['کلاس', 'std_class_urdu'],
-                        ], true)}
-                        {photo}
-                      </div>
-                    </div>
-
-                    <div data-card className={cardStyles.idCard}>
-                      <h3 className={cardStyles.cardTitle}>تفصیلات</h3>
-                      {infoRows([
-                        ['رول نمبر', 'roll_number'],
-                        ['رابطہ نمبر', 'std_fphone'],
-                        ['پتہ', 'std_Address_urdu'],
-                        ['میعاد شروع', 'std_Issue_date'],
-                        ['میعاد ختم', 'std_Exp_date'],
-                      ], true)}
-                    </div>
-                  </>
-                )}
+                <div data-card className={cardStyles.idCard}>
+                  <h3 className={cardStyles.cardTitle} dir="rtl">تفصیلات</h3>
+                  {infoRows([
+                    ['رول نمبر', 'roll_number'],
+                    ['رابطہ نمبر', 'std_fphone'],
+                    ['پتہ', 'std_Address_urdu'],
+                    ['میعاد شروع', 'std_Issue_date'],
+                    ['میعاد ختم', 'std_Exp_date'],
+                  ])}
+                </div>
               </div>
             </div>
             </div>

@@ -21,6 +21,7 @@ const ensureResultExamTypeColumn = async (db) => {
 // they show up in Management → Page Access without a manual INSERT.
 const PUBLIC_PAGES = [
   { page_name: 'EvenStdCard', display_name: 'Evening Student ID Card' },
+  { page_name: 'MornStdCard', display_name: 'Morning Student ID Card' },
 ];
 
 const ensurePublicPageRows = async (db) => {

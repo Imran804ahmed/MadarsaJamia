@@ -201,6 +201,11 @@
   box-shadow: 0 4px 10px rgba(41, 128, 185, 0.28);
 }
 
+/* Letter-spacing makes html2canvas draw Urdu letters one by one, so they lose their joins */
+.cardTitle[dir="rtl"] {
+  letter-spacing: normal;
+}
+
 .infoBlock {
   display: flex;
   gap: 14px;
@@ -212,14 +217,22 @@
   flex-shrink: 0;
 }
 
+/* Rendered as a background image (html2canvas ignores object-fit, so an <img> gets
+   stretched in downloads). Cropped from the top so the face stays in frame.
+   Frame uses border, not outline — html2canvas does not draw outlines. */
 .studentPhoto {
-  width: 93px;
-  height: 99px;
+  width: 100px;
+  height: 120px;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
   object-fit: cover;
-  border-radius: 11px;
-  border: 3px solid #ffffff;
-  outline: 3px solid #2980b9;
-  box-shadow: 0 6px 14px rgba(20, 50, 80, 0.22);
+  object-position: center top;
+  border-radius: 10px;
+  border: 3px solid #2980b9;
+  box-shadow: 0 4px 10px rgba(20, 50, 80, 0.2);
   display: block;
 }
 

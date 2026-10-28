@@ -292,10 +292,11 @@ function GenerateCard() {
                 <h3 className={styles.cardTitle}>Student ID Card</h3>
                 <div className={styles.infoBlock}>
                   <div className={styles.photoWrap}>
-                    <img
-                      src={formData.std_picture ? `/portal${formData.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}
-                      alt="student"
+                    <div
+                      role="img"
+                      aria-label="student"
                       className={styles.studentPhoto}
+                      style={{ backgroundImage: `url("${formData.std_picture ? `/portal${formData.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}")` }}
                     />
                     {formData.roll_number && (
                       <span className={styles.rollBadge}>#{formData.roll_number}</span>
@@ -441,10 +442,11 @@ function GenerateCard() {
                   </table>
 
                   <div className={styles.photoWrap}>
-                    <img
-                      src={student.std_picture ? `/portal${student.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}
-                      alt="student"
+                    <div
+                      role="img"
+                      aria-label="student"
                       className={styles.studentPhoto}
+                      style={{ backgroundImage: `url("${student.std_picture ? `/portal${student.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}")` }}
                     />
                     {formData.roll_number && (
                       <span className={styles.rollBadge}>#{formData.roll_number}</span>
@@ -454,7 +456,7 @@ function GenerateCard() {
               </div>
 
               <div id="cardBack" className={styles.idCard}>
-                <h3 className={styles.cardTitle}>تفصیلات</h3>
+                <h3 className={styles.cardTitle} dir="rtl">تفصیلات</h3>
                 <table className={`${styles.infoTable} ${styles.infoTableRtl}`}>
                   <tbody>
                     {[

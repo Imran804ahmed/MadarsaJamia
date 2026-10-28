@@ -178,32 +178,6 @@
   margin: 0 auto;
 }
 
-.langToggle {
-  display: flex;
-  max-width: 260px;
-  margin: 0 auto 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-  background: #ffffff;
-}
-
-.langBtn {
-  flex: 1;
-  height: 40px;
-  border: none;
-  background: transparent;
-  color: var(--muted);
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.langBtnActive {
-  background: var(--blue);
-  color: #ffffff;
-}
-
 /* ID cards are a fixed 480px wide; on narrow phones page.js scales them
    down to fit (cardScale) and sets cardFit's height to the scaled size. */
 .cardFit {
