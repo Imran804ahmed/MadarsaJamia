@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef, Suspense } from 'react';
+import { sharpCardPhotos } from '../../utils/sharpCardPhotos';
 
 let _html2canvas = null;
 let _jsPDF = null;
@@ -8,6 +9,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowMornPageTo } from '../../utils/constants';
 import styles from './CombinedResult.module.css';
+import cardStyles from '../GenerateCard/GenerateCard.module.css';
 import { getAuthHeaders } from '../../utils/getAuthHeaders.js';
 
 const CLASS_SUBJECTS = {
@@ -103,6 +105,44 @@ const calcTotal = (student, subjects, edits) => {
   return hasAny ? sum : null;
 };
 
+// Placeholder photo drawn as a PNG data URL — html2canvas can't paint SVG images
+// and a remote placeholder would taint the canvas, so neither works for downloads.
+let placeholderCache = '';
+const getPhotoPlaceholder = () => {
+  if (placeholderCache || typeof document === 'undefined') return placeholderCache;
+  const c = document.createElement('canvas');
+  c.width = 200; c.height = 240;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(0, 0, 200, 240);
+  ctx.fillStyle = '#94a3b8';
+  ctx.beginPath(); ctx.arc(100, 90, 40, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(100, 240, 70, 80, 0, Math.PI, 0); ctx.fill();
+  placeholderCache = c.toDataURL('image/png');
+  return placeholderCache;
+};
+
+// Resolves to the photo URL if it loads, otherwise to the placeholder
+const resolvePhoto = (picture) => new Promise((resolve) => {
+  if (!picture) return resolve(getPhotoPlaceholder());
+  const src = `/portal${picture}`;
+  const img = new Image();
+  img.onload = () => resolve(src);
+  img.onerror = () => resolve(getPhotoPlaceholder());
+  img.src = src;
+});
+
+// DB dates arrive as UTC ISO strings — shift to local time before taking the date part
+const toLocalDate = (value) => {
+  if (!value) return '';
+  const d = new Date(value);
+  if (isNaN(d)) return '';
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+};
+
+const CARD_W = 85.6, CARD_H = 53.98; // standard CR-80 card size (mm)
+const CARDS_PER_PAGE = 4;            // students per A4 page — one row (front + back) each
+
 export default function CombinedResultLayout() {
   return (
     <Suspense fallback={<div>Loading...</div>}>
@@ -132,8 +172,10 @@ function CombinedResult() {
   const [skippedSubjs, setSkippedSubjs] = useState({});
   const [colPickerOpen, setColPickerOpen] = useState(false);
   const [exporting, setExporting] = useState(null); // null | 'pdf' | 'jpg'
+  const [cardBatch, setCardBatch] = useState(null);
 
   const exportRef = useRef(null);
+  const cardBatchRef = useRef(null);
   const exportMode = exporting !== null;
   const isUrdu = lang === 'ur';
 
@@ -252,6 +294,59 @@ function CombinedResult() {
       a.href = canvas.toDataURL('image/jpeg', 0.95);
       a.click();
     } finally {
+      setExporting(null);
+    }
+  };
+
+  const handleDownloadCards = async () => {
+    if (students.length === 0) return;
+    setExporting('cards');
+    try {
+      await loadUrduFonts();
+      const classUrdu = CLASSES.find(c => c.value === selectedClass)?.urdu ?? '';
+      // students already arrive ordered by roll number from the API
+      const [photos] = await Promise.all([
+        Promise.all(students.map(s => resolvePhoto(s.std_picture))),
+        resolvePhoto('/FormTopImg-01.jpg'), // warm the banner so it is painted before capture
+      ]);
+      setCardBatch(students.map((s, i) => ({
+        roll_number: s.roll_number,
+        std_name_urdu: s.std_name_urdu || '',
+        std_fname_urdu: s.std_fname_urdu || '',
+        std_age: s.std_age || '',
+        std_class_urdu: s.std_class_urdu || classUrdu,
+        std_fphone: s.std_fphone || '',
+        std_Address_urdu: s.std_Address_urdu || '',
+        std_Issue_date: toLocalDate(s.std_Issue_date),
+        std_Exp_date: toLocalDate(s.std_Exp_date),
+        photo: photos[i],
+      })));
+      // Let React mount the off-screen cards before capturing them
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+      if (!_html2canvas) _html2canvas = (await import('html2canvas')).default;
+      if (!_jsPDF) _jsPDF = (await import('jspdf')).jsPDF;
+      const pdf = new _jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pgW = pdf.internal.pageSize.getWidth();
+      const pgH = pdf.internal.pageSize.getHeight();
+      const gapX = 8, gapY = 10;
+      const left = (pgW - (CARD_W * 2 + gapX)) / 2;
+      const top = (pgH - (CARD_H * CARDS_PER_PAGE + gapY * (CARDS_PER_PAGE - 1))) / 2;
+
+      const pairs = cardBatchRef.current.querySelectorAll('[data-card-pair]');
+      for (let i = 0; i < pairs.length; i++) {
+        const slot = i % CARDS_PER_PAGE;
+        if (i > 0 && slot === 0) pdf.addPage('a4', 'portrait');
+        const y = top + slot * (CARD_H + gapY);
+        const faces = pairs[i].querySelectorAll('[data-card]');
+        for (let f = 0; f < faces.length; f++) {
+          const canvas = await _html2canvas(faces[f], { onclone: sharpCardPhotos, scale: 2.5, useCORS: true, backgroundColor: '#ffffff', logging: false });
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', left + f * (CARD_W + gapX), y, CARD_W, CARD_H);
+        }
+      }
+      pdf.save(`id-cards-${selectedClass}.pdf`);
+    } finally {
+      setCardBatch(null);
       setExporting(null);
     }
   };
@@ -586,6 +681,24 @@ function CombinedResult() {
                 )}
                 {exporting === 'jpg' ? 'Saving...' : 'Save as JPG'}
               </button>
+              <button
+                className={styles.idCardsBtn}
+                onClick={handleDownloadCards}
+                disabled={exportMode || loading || students.length === 0}
+                title={`Download ID cards of all ${selectedClass} students (A4, 4 per page)`}
+              >
+                {exporting === 'cards' ? (
+                  <span className={styles.btnSpinner} />
+                ) : (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                    <circle cx="8" cy="12" r="2" />
+                    <line x1="13" y1="10" x2="18" y2="10" />
+                    <line x1="13" y1="14" x2="18" y2="14" />
+                  </svg>
+                )}
+                {exporting === 'cards' ? 'Generating...' : 'ID Cards'}
+              </button>
               <button className={styles.stdResultBtn} onClick={() => router.push('/morn_std_result')}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -832,6 +945,55 @@ function CombinedResult() {
             </div>
           )}
         </div>{/* end exportContent */}
+
+        {cardBatch && (
+          <div ref={cardBatchRef} className={styles.cardBatch} aria-hidden="true">
+            {cardBatch.map((card) => {
+              const infoRows = (rows) => (
+                <table className={`${cardStyles.infoTable} ${cardStyles.infoTableRtl}`}>
+                  <tbody>
+                    {rows.map(([label, field]) => (
+                      <tr key={field} className={cardStyles.infoRow}>
+                        <td className={cardStyles.infoValue}>{card[field]}</td>
+                        <td className={cardStyles.infoLabel}><p>{':' + label}</p></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              );
+              return (
+                <div key={card.roll_number} data-card-pair style={{ display: 'flex', gap: '20px' }}>
+                  <div data-card className={cardStyles.idCard}>
+                    <img src="/portal/FormTopImg-01.jpg" alt="" className={cardStyles.bannerImg} />
+                    <h3 className={cardStyles.cardTitle}>Student ID Card</h3>
+                    <div className={cardStyles.infoBlock}>
+                      {infoRows([
+                        ['طالب علم کا نام', 'std_name_urdu'],
+                        ['والد کا نام', 'std_fname_urdu'],
+                        ['عمر', 'std_age'],
+                        ['کلاس', 'std_class_urdu'],
+                      ])}
+                      <div className={cardStyles.photoWrap}>
+                        <div className={cardStyles.studentPhoto} data-card-photo style={{ backgroundImage: `url("${card.photo}")` }} />
+                        {card.roll_number && <span className={cardStyles.rollBadge}>#{card.roll_number}</span>}
+                      </div>
+                    </div>
+                  </div>
+                  <div data-card className={cardStyles.idCard}>
+                    <h3 className={cardStyles.cardTitle} dir="rtl">تفصیلات</h3>
+                    {infoRows([
+                      ['رول نمبر', 'roll_number'],
+                      ['رابطہ نمبر', 'std_fphone'],
+                      ['پتہ', 'std_Address_urdu'],
+                      ['میعاد شروع', 'std_Issue_date'],
+                      ['میعاد ختم', 'std_Exp_date'],
+                    ])}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </SessionGuard>
   );

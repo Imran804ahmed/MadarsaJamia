@@ -3,6 +3,7 @@
 import { useRef, useState, useEffect, Suspense } from 'react';
 import cardStyles from '../MorningStudents/GenerateCard/GenerateCard.module.css';
 import styles from './MornStdCard.module.css';
+import { sharpCardPhotos } from '../utils/sharpCardPhotos';
 
 const CLASSES = [
   { value: 'AlRawza', label: 'Al-Rawza Al-Arabiya', urdu: 'الروضة العربية' },
@@ -190,7 +191,7 @@ function MornStdCard() {
 
   const captureCard = async (el, scale) => {
     const html2canvas = (await import('html2canvas')).default;
-    return html2canvas(el, { scale, useCORS: true, backgroundColor: '#ffffff', logging: false });
+    return html2canvas(el, { onclone: sharpCardPhotos, scale, useCORS: true, backgroundColor: '#ffffff', logging: false });
   };
 
   const handleDownloadPDF = async () => {
@@ -220,7 +221,7 @@ function MornStdCard() {
   const handleDownloadJPG = async () => {
     setExporting('jpg');
     try {
-      const canvas = await atFullSize(() => captureCard(captureRef.current, 2));
+      const canvas = await atFullSize(() => captureCard(captureRef.current, 4));
       await new Promise(resolve => canvas.toBlob(blob => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -231,7 +232,7 @@ function MornStdCard() {
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 5000);
         resolve();
-      }, 'image/jpeg', 0.95));
+      }, 'image/jpeg', 1));
     } finally {
       setExporting('');
     }
@@ -254,7 +255,7 @@ function MornStdCard() {
   const photo = (
     <div className={cardStyles.photoWrap}>
       {/* Background image, not <img>: html2canvas ignores object-fit and would stretch the photo in downloads */}
-      <div role="img" aria-label="student" className={cardStyles.studentPhoto} style={{ backgroundImage: `url("${photoSrc}")` }} />
+      <div role="img" aria-label="student" className={cardStyles.studentPhoto} data-card-photo style={{ backgroundImage: `url("${photoSrc}")` }} />
       <img src={photoSrc} alt="" hidden onError={() => setPhotoError(true)} />
       {card?.roll_number && <span className={cardStyles.rollBadge}>#{card.roll_number}</span>}
     </div>

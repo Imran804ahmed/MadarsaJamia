@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowHifzPageTo } from '../../utils/constants';
 import { getAuthHeadersFormData } from '../../utils/getAuthHeaders.js';
+import { sharpCardPhotos } from '../../utils/sharpCardPhotos';
 
 export default function GenerateCardLayout() {
   return (
@@ -99,6 +100,7 @@ function GenerateCard() {
     const addCardPage = async (elementId, isFirstPage) => {
       const element = document.getElementById(elementId);
       const canvas = await html2canvas(element, {
+        onclone: sharpCardPhotos,
         scale: 3,
         useCORS: true,
       });
@@ -296,6 +298,7 @@ function GenerateCard() {
                       role="img"
                       aria-label="student"
                       className={styles.studentPhoto}
+                      data-card-photo
                       style={{ backgroundImage: `url("${formData.std_picture ? `/portal${formData.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}")` }}
                     />
                     {formData.roll_number && (
@@ -445,6 +448,7 @@ function GenerateCard() {
                       role="img"
                       aria-label="student"
                       className={styles.studentPhoto}
+                      data-card-photo
                       style={{ backgroundImage: `url("${student.std_picture ? `/portal${student.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}")` }}
                     />
                     {formData.roll_number && (
