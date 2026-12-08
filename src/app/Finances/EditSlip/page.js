@@ -78,7 +78,7 @@ function GenerateReceipt() {
     Feedback: "",
   });
 
-  // Currency shown alongside the amount on screen/printout only — never sent to the backend.
+  // Currency shown alongside the amount and stored with the slip (older slips have none and show Rs.).
   const [currency, setCurrency] = useState('Rs.');
 
   const [showReceipt, setShowReceipt] = useState(false); // New state to control when to display the receipt
@@ -110,6 +110,7 @@ function GenerateReceipt() {
         console.log('foundStudent------>', foundStudent);
         // setStudent(foundStudent);
         if (foundStudent) {
+          if (foundStudent.currency) setCurrency(foundStudent.currency === 'PKR' ? 'Rs.' : `${foundStudent.currency}.`);
           setFormData((prevFormData) => ({
             ...prevFormData,
             slip_method: foundStudent?.slip_method || "Complex Jamia Ali",
@@ -282,7 +283,7 @@ function GenerateReceipt() {
       const response = await fetch("/portal/api/finance/slips", {
         method: 'PUT',
         headers: getAuthHeaders(),
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, currency }),
       });
 
       // Get the response as JSON

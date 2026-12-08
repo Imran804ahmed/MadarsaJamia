@@ -412,8 +412,37 @@ export default function Finances() {
             setStudents(response.data)
             console.log("response--->", response)
 
+            await applyLedgerTotals();
         } catch (error) {
             console.log(error)
+        }
+    }
+
+    // After cutover (Setup → "Ledger is the official source"), the top cards show posted-ledger
+    // PKR balances instead of summing slips. Before cutover nothing changes.
+    const [cardSource, setCardSource] = useState('legacy');
+    const applyLedgerTotals = async () => {
+        try {
+            const metaRes = await fetch('/portal/api/finance/ledger/meta', { headers: getAuthHeaders() });
+            if (!metaRes.ok) return;
+            const meta = (await metaRes.json()).data;
+            if (meta?.settings?.ledger_live !== '1') return;
+            const balRes = await fetch('/portal/api/finance/ledger/reports/balances?currency=PKR', { headers: getAuthHeaders() });
+            if (!balRes.ok) return;
+            const bal = (await balRes.json()).data;
+            const f = (minor) => new Intl.NumberFormat().format(minor / 100);
+            const forIdara = (legacyName) => {
+                const idara = meta.idaras.find((i) => i.legacy_name === legacyName);
+                if (!idara) return null;
+                const share = (code) => bal.accounts.filter((a) => code === '*' || a.code === code).reduce((t, a) => t + (a.by_idara[idara.id] || 0), 0);
+                return { Grand: f(share('*')), Faysal: f(share('1111')), Meezan: f(share('1112')), Cash: f(share('1101')) };
+            };
+            const c = forIdara('Complex Jamia Ali'); if (c) setComplexJamiaAliTotal(c);
+            const m = forIdara('Madarsa Jamia Ali'); if (m) setMadarsaJamiaAliTotal(m);
+            const w = forIdara('Fikreakhirat Welfare'); if (w) setFikreakhiratTotal(w);
+            setCardSource('ledger');
+        } catch {
+            // ledger not installed or not reachable: keep legacy totals
         }
     }
 
@@ -879,6 +908,12 @@ export default function Finances() {
                             </button>
                         </li>
                         <li>
+                            <button type="button" onClick={() => router.push('/Finances/Ledger')} className={styles.sidebarLink}>
+                                <span className={styles.navIcon}>L</span>
+                                <span>Finance Ledger &amp; Reports</span>
+                            </button>
+                        </li>
+                        <li>
                             <button type="button" onClick={handleLogout} className={`${styles.sidebarLink} ${styles.logoutLink}`}>
                                 <span className={styles.navIcon}>L</span>
                                 <span>Logout</span>
@@ -904,6 +939,9 @@ export default function Finances() {
                             <p className={styles.eyebrow}>Jamia Ali Madarsa</p>
                             <h1>Finance Dashboard</h1>
                             <p>Manage income, expenses, receipts, and payment records</p>
+                            <p style={{ fontSize: '0.8rem', marginTop: 4 }}>
+                                Balance cards: {cardSource === 'ledger' ? 'posted ledger (PKR)' : 'sum of slips'}
+                            </p>
                         </div>
                         <div className={styles.headerTools}>
                             <button className={styles.primaryButton} onClick={handleAddNewStudent}>

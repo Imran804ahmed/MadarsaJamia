@@ -119,7 +119,7 @@ function GenerateReceipt() {
     Feedback: "",
   });
 
-  // Currency shown alongside the amount on screen/printout only — never sent to the backend.
+  // Currency shown alongside the amount and stored with the slip (PKR when "Rs.").
   const [currency, setCurrency] = useState('Rs.');
 
   const [showReceipt, setShowReceipt] = useState(false); // New state to control when to display the receipt
@@ -267,7 +267,7 @@ function GenerateReceipt() {
       const response = await fetch("/portal/api/finance/slips", {
         method: "POST",
         headers: getAuthHeaders(),
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, currency }),
       });
 
       // Get the response as JSON
@@ -518,8 +518,11 @@ function GenerateReceipt() {
           book_no: '1',
         }));
       } else if (response.data && response.data.length > 0) {
-        const latestReceiptNo = Math.max(...response.data.map(item => item.receipt_no));
-        const latestBookNo = Math.max(...response.data.map(item => item.book_no));
+        // Range receipts ("2401 to 2413") and blanks made Math.max return NaN; take the highest
+        // number appearing in any receipt (range ends included) and the highest numeric book.
+        const numbersIn = (v) => (String(v ?? '').trim().match(/^\d+(\s*(to|&)\s*\d+)*$/i) ? String(v).match(/\d+/g).map(Number) : []);
+        const latestReceiptNo = Math.max(0, ...response.data.flatMap(item => numbersIn(item.receipt_no)));
+        const latestBookNo = Math.max(0, ...response.data.map(item => Number(item.book_no)).filter(Number.isFinite));
 
         const newReceiptNo = latestReceiptNo + 1;
         console.log("New Receipt No--->: ", newReceiptNo);
