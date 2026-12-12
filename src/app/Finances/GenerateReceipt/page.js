@@ -122,6 +122,21 @@ function GenerateReceipt() {
   // Currency shown alongside the amount and stored with the slip (PKR when "Rs.").
   const [currency, setCurrency] = useState('Rs.');
 
+  // Cash ⇄ bank transfer: saved as an OUT from "from" and an IN to "to" under one number (e.g. C-T3).
+  const isTransfer = formData.Pay_Mode === 'TRANSFER';
+  const [transfer, setTransfer] = useState({ from_method: 'Cash', to_method: 'FK Faysal Account (1482)', to_purpose: '', note: '' });
+  const transferAccounts = [
+    { value: 'Cash', label: 'Cash / نقد' },
+    { value: 'FK Faysal Account (1482)', label: 'Faysal Account (1482)' },
+    { value: 'Meezan Account (4157)', label: 'Meezan Account (4157)' },
+  ];
+  const accountLabel = (v) => transferAccounts.find((a) => a.value === v)?.label || v;
+  const handleTransferChange = (e) => setTransfer((t) => ({ ...t, [e.target.name]: e.target.value }));
+  // Purposes belong to one idara; clear the IN purpose when the idara changes.
+  useEffect(() => { setTransfer((t) => ({ ...t, to_purpose: '' })); }, [formData.slip_method]);
+  // Same account on both sides is only meaningful when the money changes purpose (fund), e.g. Construction → Land.
+  const transferSameAll = (t, outPurpose) => t.from_method === t.to_method && (!t.to_purpose || t.to_purpose === outPurpose);
+
   const [showReceipt, setShowReceipt] = useState(false); // New state to control when to display the receipt
 
   const handleSavePDF = async () => {
@@ -252,8 +267,56 @@ function GenerateReceipt() {
     setFormData({ ...formData, [name]: value });
   };
 
+  const handleTransferSubmit = async () => {
+    if (transferSameAll(transfer, formData.amount_purpose)) {
+      setPopupMessage('Choose a different "To" account, or a different IN purpose (e.g. Construction → Land).');
+      setPopupType('error');
+      setPopupVisible(true);
+      setTimeout(() => setPopupVisible(false), 3000);
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const response = await fetch("/portal/api/finance/slips", {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          Pay_Mode: 'TRANSFER',
+          slip_method: formData.slip_method,
+          slip_date: formData.slip_date,
+          sliper_amount: formData.sliper_amount,
+          sliper_name: formData.sliper_name,
+          sliper_phone: formData.sliper_phone,
+          amount_purpose: formData.amount_purpose,
+          amount_term: formData.amount_term,
+          signature: formData.signature,
+          currency,
+          ...transfer,
+        }),
+      });
+      const responseJson = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(responseJson?.message || responseJson?.error || 'Failed to save transfer');
+      const t = responseJson.data || {};
+      setPopupMessage(`Transfer ${t.number || ''} saved: ${accountLabel(transfer.from_method)} → ${accountLabel(transfer.to_method)}`);
+      setPopupType('success');
+      setPopupVisible(true);
+      setTimeout(() => {
+        setPopupVisible(false);
+        router.back();
+      }, 2000);
+    } catch (error) {
+      setPopupMessage(error.message || 'Something went wrong');
+      setPopupType('error');
+      setPopupVisible(true);
+      setTimeout(() => setPopupVisible(false), 3000);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isTransfer) return handleTransferSubmit();
     setIsSubmitting(true);
 
     const form = new FormData();
@@ -424,7 +487,8 @@ function GenerateReceipt() {
 
   const pay_mode_Array = [
     { value: "IN", label: "IN" },
-    { value: "OUT", label: "OUT" }
+    { value: "OUT", label: "OUT" },
+    { value: "TRANSFER", label: "Transfer (Cash ⇄ Bank)" }
 
   ];
 
@@ -432,6 +496,11 @@ function GenerateReceipt() {
   console.log("selectedPayMode--->", selectedPayMode);
 
   useEffect(() => {
+    // Transfers get their number (e.g. C-T3) from the server; no receipt/voucher number to suggest.
+    if (formData.Pay_Mode === 'TRANSFER') {
+      setShowReceipt(false);
+      return;
+    }
     // If Pay_Mode is 'OUT', reset receipt_no and book_no, otherwise fetch data
     if (formData.Pay_Mode === 'OUT') {
       fetchData(formData.slip_method, formData.Pay_Mode);
@@ -581,7 +650,7 @@ function GenerateReceipt() {
               <p className={styles.sectionKicker}>Receipt Form</p>
               <h2>Receipt Information</h2>
             </div>
-            <span className={styles.formStatus}>{formData.Pay_Mode || 'IN'} Receipt</span>
+            <span className={styles.formStatus}>{isTransfer ? 'Transfer' : `${formData.Pay_Mode || 'IN'} Receipt`}</span>
           </div>
 
           <div className={styles.formGrid}>
@@ -622,6 +691,24 @@ function GenerateReceipt() {
               </select>
             </div>
 
+            {isTransfer && (
+              <>
+                <div className={styles.DevInputField}>
+                  <label htmlFor="from_method" className={styles.InputLabel}>From (money leaves):</label>
+                  <select className={styles.InputField} name="from_method" value={transfer.from_method} onChange={handleTransferChange} required>
+                    {transferAccounts.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
+                  </select>
+                </div>
+                <div className={styles.DevInputField}>
+                  <label htmlFor="to_method" className={styles.InputLabel}>To (money arrives):</label>
+                  <select className={styles.InputField} name="to_method" value={transfer.to_method} onChange={handleTransferChange} required>
+                    {transferAccounts.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
+                  </select>
+                </div>
+              </>
+            )}
+
+            {!isTransfer && (<>
             <div className={styles.DevInputField}>
               <label htmlFor="receipt_no" className={styles.InputLabel} >Receipt Number:</label>
               <input
@@ -647,6 +734,7 @@ function GenerateReceipt() {
                 required
               />
             </div>
+            </>)}
 
             <div className={styles.DevInputField}>
               <label htmlFor="slip_date" className={styles.InputLabel}>Current Date:</label>
@@ -661,6 +749,7 @@ function GenerateReceipt() {
             </div>
 
 
+            {!isTransfer && (
             <div className={styles.DevInputField}>
               <label htmlFor="Person_gender" className={styles.InputLabel}>Gender:</label>
               <select
@@ -679,9 +768,10 @@ function GenerateReceipt() {
 
               </select>
             </div>
+            )}
 
             <div className={styles.DevInputField}>
-              <label htmlFor="sliper_name" className={styles.InputLabel}>Person Name:</label>
+              <label htmlFor="sliper_name" className={styles.InputLabel}>{isTransfer ? 'Deposited / carried by:' : 'Person Name:'}</label>
               <input
                 type="text"
                 className={styles.InputField}
@@ -737,8 +827,16 @@ function GenerateReceipt() {
 
 
 
+            {isTransfer && (
+              <div className={styles.DevInputField}>
+                <label htmlFor="note" className={styles.InputLabel}>Note (optional):</label>
+                <input type="text" className={styles.InputField} name="note" maxLength={60}
+                  placeholder="e.g. deposit slip no." value={transfer.note} onChange={handleTransferChange} />
+              </div>
+            )}
+
             <div className={styles.DevInputField}>
-              <label htmlFor="amount_purpose" className={styles.InputLabel}>Amount Purpose:</label>
+              <label htmlFor="amount_purpose" className={styles.InputLabel}>{isTransfer ? 'Amount Purpose (OUT – from):' : 'Amount Purpose:'}</label>
               <select
                 className={styles.InputField}
                 name="amount_purpose"
@@ -754,6 +852,20 @@ function GenerateReceipt() {
                 ))}
               </select>
             </div>
+
+            {isTransfer && (
+              <div className={styles.DevInputField}>
+                <label htmlFor="to_purpose" className={styles.InputLabel}>Amount Purpose (IN – to):</label>
+                <select className={styles.InputField} name="to_purpose" value={transfer.to_purpose} onChange={handleTransferChange}>
+                  <option value="">Same as OUT</option>
+                  {AmountPurposeArray[slip_picture].map((term) => (
+                    <option key={term.value} value={term.value}>
+                      {term.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className={styles.DevInputField}>
               <div style={{ display: 'flex' }}>
@@ -791,6 +903,7 @@ function GenerateReceipt() {
 
             </div>
 
+            {!isTransfer && (<>
             <div className={styles.DevInputField}>
               <label htmlFor="transac_method" className={styles.InputLabel}>Payment Method:</label>
               <select
@@ -807,6 +920,7 @@ function GenerateReceipt() {
                 <option value="Cheque">Cheque</option>
               </select>
             </div>
+            </>)}
 
             <div className={styles.DevInputField}>
               <label htmlFor="signature" className={styles.InputLabel}>Signature:</label>
@@ -819,7 +933,7 @@ function GenerateReceipt() {
               />
             </div>
 
-            {formData.Pay_Mode !== 'OUT' && (
+            {formData.Pay_Mode === 'IN' && (
             <div className={styles.DevInputField}>
               <label htmlFor="Feedback" className={styles.InputLabel}>Feedback:</label>
               <select
@@ -847,6 +961,11 @@ function GenerateReceipt() {
           </div>
 
           <div className={styles.formFooter}>
+            {isTransfer ? (
+              <p style={{ margin: 0, alignSelf: 'center', color: '#475569' }}>
+                {accountLabel(transfer.from_method)} se OUT aur {accountLabel(transfer.to_method)} mein IN — dono ek saath save honge.
+              </p>
+            ) : (
             <button
               type="button"
               className={styles.viewButton}
@@ -854,13 +973,14 @@ function GenerateReceipt() {
             >
               {showReceipt ? 'Hide Slip' : 'Preview Receipt'}
             </button>
+            )}
 
             <button
               type="submit"
               className={styles.submitButton}
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Creating...' : 'Create Slip'}
+              {isSubmitting ? (isTransfer ? 'Saving...' : 'Creating...') : (isTransfer ? 'Save Transfer' : 'Create Slip')}
             </button>
           </div>
 
@@ -868,7 +988,7 @@ function GenerateReceipt() {
         </form>
 
         {/* Display the receipt data after the form is submitted */}
-        {showReceipt && (
+        {showReceipt && !isTransfer && (
           // {showReceipt && (
           <section className={styles.previewSection}>
             <div className={styles.sectionHeader}>

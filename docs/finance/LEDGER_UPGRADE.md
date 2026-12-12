@@ -37,6 +37,7 @@ Dimensions on every journal line: account (chart of accounts), idara, fund, dona
 | Currency exchange | Destination (new currency) + 3950 | 3950 + source (old currency) |
 | Cheque cleared / presented | Bank, or 2160 | 1150, or Bank |
 | Opening balance | Asset balances you enter | 3100 Accumulated Fund (added automatically) |
+| Slip form "Transfer (Cash ⇄ Bank)" | Two linked slips `X-T{n}` (book `TRF`). OUT leg: Dr 3900 / Cr source, in the fund of its purpose. IN leg: Dr destination / Cr 3900, in the fund of its own purpose (same by default, e.g. Construction → Land if chosen) | Same purpose: 3900 nets to zero in the fund. Different purposes: money moves between the two funds. Income and expense are not touched. Amount, date and term edits apply to both legs; deleting one leg deletes both |
 
 Transfers never touch income or expense. Reversals are linked documents (`REV-…`) that offset the
 original exactly; the original stays on record.

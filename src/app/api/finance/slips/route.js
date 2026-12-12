@@ -6,6 +6,7 @@ import {
   ledgerInstalled, legacyUser, allowedLegacyNames, createLegacySlip,
   beforeLegacyUpdate, afterLegacyUpdate, beforeLegacyDelete,
 } from "../../../../../lib/finance/legacyGuard.mjs"
+import { createTransfer, isTransferSlip, transferPartner, TRANSFER_METHODS } from "../../../../../lib/finance/transfer.mjs"
 
 // Legacy finance slip endpoints (used by the existing Finances pages).
 // Before the ledger is installed they behave exactly as before. Once the fin_* tables exist they also
@@ -85,6 +86,18 @@ export async function POST(request) {
       transac_method = null, signature = null, Feedback = null, currency = null,
     } = body;
 
+    // Cash ⇄ bank transfer: two linked slips (OUT from the source, IN to the destination) in one go.
+    if (Pay_Mode === 'TRANSFER') {
+      const installed = await ledgerInstalled(db);
+      let user = null;
+      if (installed) user = await legacyUser(db, request, 'create');
+      else if (!await verifyAdminSession(request)) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+      }
+      const t = await createTransfer(db, { installed, user, body });
+      return NextResponse.json({ status: true, message: `Transfer ${t.number} saved`, data: t }, { status: 201 });
+    }
+
     if (!Pay_Mode || !slip_method || !sliper_name || !sliper_amount) {
       return NextResponse.json(
         { status: false, message: "Pay_Mode, slip_method, sliper_name, and sliper_amount are required." },
@@ -157,6 +170,26 @@ export async function PUT(request) {
 
     conn = await db.getConnection();
     await conn.beginTransaction();
+
+    // A transfer leg keeps its pair intact: shared values are copied to the other leg (each leg keeps its own purpose).
+    const [[current]] = await conn.query('SELECT * FROM finances_slip WHERE id = ? FOR UPDATE', [id]);
+    let partner = null;
+    if (isTransferSlip(current)) {
+      for (const k of ['slip_method', 'receipt_no', 'book_no']) delete fields[k];
+      partner = await transferPartner(conn, current, { lock: true });
+      if (fields.transac_method && !TRANSFER_METHODS[fields.transac_method]) {
+        await conn.rollback();
+        return NextResponse.json({ status: false, message: "A transfer can only use Cash, Faysal or Meezan." }, { status: 400 });
+      }
+      const legPurpose = fields.amount_purpose || current.amount_purpose;
+      if (fields.transac_method && partner && fields.transac_method === partner.transac_method && legPurpose === partner.amount_purpose) {
+        await conn.rollback();
+        return NextResponse.json({ status: false, message: "From and To of a transfer cannot be the same account with the same purpose." }, { status: 400 });
+      }
+      entries.length = 0;
+      entries.push(...Object.entries(fields).filter(([, v]) => v));
+    }
+
     let check = null;
     if (installed) {
       check = await beforeLegacyUpdate(conn, db, user, id, fields);
@@ -174,6 +207,16 @@ export async function PUT(request) {
       return NextResponse.json({ status: false, message: "No record found to update." }, { status: 404 });
     }
     if (installed) await afterLegacyUpdate(conn, db, user, id, check, fields);
+    if (partner) {
+      const shared = {};
+      for (const k of ['slip_date', 'sliper_name', 'sliper_phone', 'sliper_amount', 'amount_term', 'signature', 'currency']) if (fields[k]) shared[k] = fields[k];
+      const pairEntries = Object.entries(shared);
+      if (pairEntries.length) {
+        const pCheck = installed ? await beforeLegacyUpdate(conn, db, user, partner.id, shared) : null;
+        await conn.query(`UPDATE finances_slip SET ${pairEntries.map(([k]) => `${k} = ?`).join(", ")} WHERE id = ?`, [...pairEntries.map(([, v]) => v), partner.id]);
+        if (installed) await afterLegacyUpdate(conn, db, user, partner.id, pCheck, shared);
+      }
+    }
     await conn.commit();
     return NextResponse.json({ status: true, message: "Slip updated successfully", data: { id } }, { status: 200 });
   } catch (err) {
@@ -208,13 +251,17 @@ export async function DELETE(request) {
         return NextResponse.json({ success: false, error: 'No record found with the given id' });
       }
     }
-    const [result] = await conn.query('DELETE FROM finances_slip WHERE id = ?', [id]);
+    // Deleting either leg of a transfer deletes both, so the cash and bank cards stay consistent.
+    const [[current]] = await conn.query('SELECT * FROM finances_slip WHERE id = ? FOR UPDATE', [id]);
+    const partner = await transferPartner(conn, current, { lock: true });
+    if (partner && installed) await beforeLegacyDelete(conn, db, user, partner.id);
+    const [result] = await conn.query('DELETE FROM finances_slip WHERE id IN (?)', [partner ? [id, partner.id] : [id]]);
     if (result.affectedRows === 0) {
       await conn.rollback();
       return NextResponse.json({ success: false, error: 'No record found with the given id' });
     }
     await conn.commit();
-    return NextResponse.json({ success: true, affectedRows: result.affectedRows, id });
+    return NextResponse.json({ success: true, affectedRows: result.affectedRows, id, ...(partner ? { transfer_pair_id: partner.id } : {}) });
   } catch (error) {
     if (conn) await conn.rollback().catch(() => {});
     return finErrorResponse(error, 'success');

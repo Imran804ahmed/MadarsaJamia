@@ -13,6 +13,8 @@ import { backfill, compareTotals, lockBatches, syncLegacySlip } from '../../lib/
 import { balances, trialBalance, incomeExpense, financialPosition, fundMovement, register, generalLedger } from '../../lib/finance/reports.mjs';
 import { createStatement, setMatches, addItem, getReconciliation } from '../../lib/finance/recon.mjs';
 import { setPeriodStatus, updateSettings } from '../../lib/finance/admin.mjs';
+import { setSetting } from '../../lib/finance/core.mjs';
+import { createTransfer } from '../../lib/finance/transfer.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const i = process.argv.indexOf('--db');
@@ -324,6 +326,69 @@ await test('legacy slip edits re-sync before cutover and are blocked after lock'
   try { await conn2.beginTransaction(); const r = await syncLegacySlip(conn2, db, admin, s.id, { autopost: false }); await conn2.rollback(); ok(r.blocked, 'blocked after cutover'); } finally { conn2.release(); }
 });
 
+console.log('\nCash ⇄ bank transfers from the slip form');
+// Net of the 3900 lines of the given transfer legs (zero when both legs are posted).
+const viaNet = async (...slipIds) => {
+  const [[r]] = await db.query("SELECT COALESCE(SUM(l.debit_minor - l.credit_minor),0) b FROM fin_journal_line l JOIN fin_account a ON a.id = l.account_id JOIN fin_voucher v ON v.id = l.voucher_id WHERE a.code = '3900' AND v.legacy_slip_id IN (?)", [slipIds]);
+  return Number(r.b);
+};
+const trf = (u, extra = {}) => createTransfer(db, { installed: true, user: u, body: { slip_method: 'Complex Jamia Ali', from_method: 'Cash', to_method: 'FK Faysal Account (1482)', sliper_amount: '50,000', slip_date: '2026-11-20', sliper_name: 'Transfer Test', currency: 'Rs.', amount_purpose: 'Construction / تعمیرات', amount_term: 'Nafli-Sadqah / نفلی صدقہ', ...extra } });
+await test('transfer saves an OUT and an IN slip under one number and moves money between accounts only', async () => {
+  await setSetting(db, 'legacy_autopost', '1', admin);
+  // Auto-post only happens for confirmed mappings, as it would after Finance's review.
+  await db.query("UPDATE fin_legacy_map SET status = 'confirmed' WHERE field IN ('purpose','method') AND (raw_value IN ('Construction / تعمیرات', 'Land / زمین') OR field = 'method')");
+  try {
+    const cash0 = await accBal('1101', 'PKR', 'CJA'); const fk0 = await accBal('1111', 'PKR', 'CJA'); const ie0 = await ieSurplus();
+    const t = await trf(clerk);
+    ok(/^C-T\d+$/.test(t.number), 'transfer number format');
+    const [legs] = await db.query('SELECT Pay_mode, transac_method, sliper_amount, book_no, currency FROM finances_slip WHERE receipt_no = ? ORDER BY Pay_mode', [t.number]);
+    eq(legs.map((l) => `${l.Pay_mode}:${l.transac_method}`).join(','), 'IN:FK Faysal Account (1482),OUT:Cash', 'two legs');
+    ok(legs.every((l) => l.book_no === 'TRF' && l.currency === 'PKR'), 'book TRF, currency stored');
+    const [vs] = await db.query('SELECT status FROM fin_voucher WHERE legacy_slip_id IN (?,?)', [t.out_id, t.in_id]);
+    eq(vs.map((v) => v.status).join(','), 'posted,posted', 'both legs posted');
+    eq(await accBal('1101', 'PKR', 'CJA'), cash0 - 5000000, 'cash down');
+    eq(await accBal('1111', 'PKR', 'CJA'), fk0 + 5000000, 'Faysal up');
+    eq(await viaNet(t.out_id, t.in_id), 0, '3900 nets to zero');
+    eq(await ieSurplus(), ie0, 'income & expense unchanged');
+    const [legRows] = await db.query('SELECT amount_purpose, amount_term FROM finances_slip WHERE receipt_no = ?', [t.number]);
+    ok(legRows.every((l) => l.amount_purpose === 'Construction / تعمیرات' && l.amount_term === 'Nafli-Sadqah / نفلی صدقہ'), 'both legs keep the chosen purpose and term');
+    const [funds] = await db.query('SELECT DISTINCT l.fund_id FROM fin_journal_line l JOIN fin_voucher v ON v.id = l.voucher_id WHERE v.legacy_slip_id IN (?,?)', [t.out_id, t.in_id]);
+    eq(funds.map((f) => Number(f.fund_id)).join(','), String(F('CJA-CONST')), 'money stays in the Construction Fund');
+    const t2 = await trf(clerk, { from_method: 'FK Faysal Account (1482)', to_method: 'Meezan Account (4157)', sliper_amount: '1,000' });
+    eq(Number(t2.number.slice(3)), Number(t.number.slice(3)) + 1, 'next transfer number');
+  } finally { await setSetting(db, 'legacy_autopost', '0', admin); }
+});
+await test('transfer with a different IN purpose moves money from one fund to the other (Construction → Land)', async () => {
+  await setSetting(db, 'legacy_autopost', '1', admin);
+  try {
+    const c0 = await fundAvail('CJA', 'CJA-CONST'); const l0 = await fundAvail('CJA', 'CJA-LAND'); const ie0 = await ieSurplus();
+    const mz0 = await accBal('1112', 'PKR', 'CJA'); const cash0 = await accBal('1101', 'PKR', 'CJA');
+    const t = await trf(clerk, { to_method: 'Meezan Account (4157)', to_purpose: 'Land / زمین', sliper_amount: '20,000' });
+    const [legs] = await db.query('SELECT Pay_mode, amount_purpose FROM finances_slip WHERE receipt_no = ? ORDER BY Pay_mode', [t.number]);
+    eq(legs.map((l) => `${l.Pay_mode}:${l.amount_purpose}`).join(','), 'IN:Land / زمین,OUT:Construction / تعمیرات', 'each leg keeps its own purpose');
+    const [vs] = await db.query('SELECT status FROM fin_voucher WHERE legacy_slip_id IN (?,?)', [t.out_id, t.in_id]);
+    eq(vs.map((v) => v.status).join(','), 'posted,posted', 'both legs posted (no restricted-fund approval for a transfer)');
+    eq(await fundAvail('CJA', 'CJA-CONST'), c0 - 2000000, 'Construction Fund down');
+    eq(await fundAvail('CJA', 'CJA-LAND'), l0 + 2000000, 'Land Fund up');
+    eq(await accBal('1101', 'PKR', 'CJA'), cash0 - 2000000, 'cash down');
+    eq(await accBal('1112', 'PKR', 'CJA'), mz0 + 2000000, 'Meezan up');
+    eq(await viaNet(t.out_id, t.in_id), 0, '3900 nets to zero across the two funds');
+    eq(await ieSurplus(), ie0, 'income & expense unchanged');
+    // Same account, different purpose: only the fund changes.
+    const t2 = await trf(clerk, { to_method: 'Cash', to_purpose: 'Land / زمین', sliper_amount: '5,000' });
+    eq(await accBal('1101', 'PKR', 'CJA'), cash0 - 2000000, 'cash unchanged by a fund-only move');
+    eq(await fundAvail('CJA', 'CJA-LAND'), l0 + 2500000, 'Land Fund up again');
+    ok(/^C-T\d+$/.test(t2.number), 'numbered');
+  } finally { await setSetting(db, 'legacy_autopost', '0', admin); }
+});
+await test('transfer validation and permissions', async () => {
+  await rejects(trf(clerk, { to_method: 'Cash' }), /must be different/, 'same account');
+  await rejects(trf(clerk, { sliper_amount: '0' }), /greater than zero/, 'zero amount');
+  await rejects(trf(clerk, { from_method: 'Cheque' }), /comes from/, 'cheque not allowed');
+  await rejects(trf(nobody), null, 'non-finance role');
+  await rejects(trf(welfare), null, 'welfare-only role on Complex');
+});
+
 console.log('\nPhase 3 — reports reconcile with one ledger');
 await test('trial balance balances per currency', async () => {
   const tb = await trialBalance(db, { from: '2026-01-01', to: '2026-12-31' }, null);
@@ -363,7 +428,8 @@ await test('register totals match ledger movements on the same filters', async (
   eq(inPKR, Number(l.d), 'IN register = money debits');
 });
 await test('bank reconciliation shows outstanding items and an explained difference', async () => {
-  const bal = await accBal('1112');
+  // Balance as at the statement date, so later real slips in the cloned data do not count.
+  const bal = (await balances(db, { to: '2026-11-30' }, null)).accounts.find((x) => x.code === '1112' && x.currency === 'PKR')?.balance_minor || 0;
   const { id } = await createStatement(db, admin, { account_id: A('1112'), statement_date: '2026-11-30', closing_balance: String((bal - 2500000 + 120000) / 100) });
   let r = await getReconciliation(db, id);
   const matchIds = r.lines.filter((l) => !(l.debit_minor === 2500000 && l.voucher_type === 'CLR')).map((l) => l.line_id);
