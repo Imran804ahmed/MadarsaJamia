@@ -9,6 +9,7 @@ import { ShowFinPageTo } from '../../utils/constants';
 import { getAuthHeaders } from '../../utils/getAuthHeaders.js';
 // import { decryptValue } from '../../../../encryption';
 import { decryptValue } from '../../../../lib/encryption';
+import { superHeadOf, subHeadsOf, topLevelOptions } from '../../../../lib/finance/heads.mjs';
 
 // Fixed width/viewport used only while capturing the receipt/voucher for PDF/JPG
 // export, so downloaded files stay full quality regardless of the actual
@@ -125,6 +126,7 @@ function GenerateReceipt() {
             // sliper_phone: decryptValue(foundStudent?.sliper_phone) || "",
             // sliper_amount: decryptValue(foundStudent?.sliper_amount) || "",
             amount_purpose: foundStudent?.amount_purpose || "",
+            sub_head: foundStudent?.sub_head || "", // slip-only sub head of an IN slip
             amount_term: foundStudent?.amount_term || "",
             transac_method: foundStudent?.transac_method || "",
             // signature intentionally not loaded from the saved slip — it always reflects
@@ -268,6 +270,18 @@ function GenerateReceipt() {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
+
+  // Super head / sub head: amount_purpose stores the sub head when one is chosen, else the head itself.
+  // Transfer legs (book TRF) move money between super heads, so they get no sub head.
+  const purposeHead = superHeadOf(formData.slip_method, formData.amount_purpose);
+  // OUT must name a sub head; IN goes to the super head only (an old IN slip that still has a
+  // sub head shows it, so it can be cleared).
+  const isOutSlip = formData.Pay_mode === 'OUT';
+  const purposeIsSub = formData.amount_purpose !== purposeHead;
+  const purposeSubHeads = String(formData.book_no || '').trim() === 'TRF' || (!isOutSlip && !purposeIsSub)
+    ? [] : subHeadsOf(formData.slip_method, purposeHead);
+  const handleHeadChange = (e) => setFormData((f) => ({ ...f, amount_purpose: e.target.value }));
+  const handleSubHeadChange = (e) => setFormData((f) => ({ ...f, amount_purpose: e.target.value || purposeHead }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -612,18 +626,43 @@ function GenerateReceipt() {
                 <select
                   className={styles.InputField}
                   name="amount_purpose"
-                  value={formData.amount_purpose}
-                  onChange={handleChange}
+                  value={purposeHead}
+                  onChange={handleHeadChange}
                   required
                 >
                   <option value="" disabled>Select</option>
-                  {AmountPurposeArray[slip_picture].map((term) => (
+                  {topLevelOptions(formData.slip_method, AmountPurposeArray[slip_picture]).map((term) => (
                     <option key={term.value} value={term.value}>
-                      {term.label}
+                      {term.label}{subHeadsOf(formData.slip_method, term.value).length ? ' (Super Head)' : ''}
                     </option>
                   ))}
                 </select>
               </div>
+
+              {purposeSubHeads.length > 0 && (
+                <div className={styles.DevInputField}>
+                  <label htmlFor="sub_head" className={styles.InputLabel}>{isOutSlip ? 'Sub Head:' : 'Sub Head (old slip):'}</label>
+                  <select className={styles.InputField} name="purpose_sub_head" required={isOutSlip}
+                    value={purposeIsSub ? formData.amount_purpose : ''}
+                    onChange={handleSubHeadChange}>
+                    {isOutSlip
+                      ? <option value="" disabled>Select Sub Head</option>
+                      : <option value="">None – {purposeHead} only</option>}
+                    {purposeSubHeads.map((sub) => <option key={sub} value={sub}>{sub}</option>)}
+                  </select>
+                </div>
+              )}
+
+              {/* IN: optional sub head printed on the receipt only; the money stays on the super head. */}
+              {formData.Pay_mode === 'IN' && String(formData.book_no || '').trim() !== 'TRF' && subHeadsOf(formData.slip_method, purposeHead).length > 0 && (
+                <div className={styles.DevInputField}>
+                  <label htmlFor="sub_head" className={styles.InputLabel}>Sub Head (slip only):</label>
+                  <select className={styles.InputField} name="sub_head" value={formData.sub_head || ''} onChange={handleChange}>
+                    <option value="">None</option>
+                    {subHeadsOf(formData.slip_method, purposeHead).map((sub) => <option key={sub} value={sub}>{sub}</option>)}
+                  </select>
+                </div>
+              )}
 
               <div className={styles.DevInputField}>
                 <div style={{ display: 'flex' }}>
@@ -920,6 +959,7 @@ function GenerateReceipt() {
                             <p style={{ ...CommanTextHeading }}>Purpose:</p>
                             <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '90%', textAlign: 'center' }}>
                               {formData.amount_purpose ? formData.amount_purpose : '─'}
+                              {formData.Pay_mode === 'IN' && formData.sub_head ? ` – ${formData.sub_head}` : ''}
                             </p>
                             <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'مقصد'}</p>
                           </div>

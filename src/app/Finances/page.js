@@ -6,6 +6,7 @@ import SessionGuard from '../components/SessionGuard';
 import { ShowFinPageTo } from '../utils/constants'
 // import {decryptValue} from '../components/encryption';
 import { getAuthHeaders } from '../utils/getAuthHeaders.js';
+import { isSubHead, subHeadsOf, topLevelOptions } from '../../../lib/finance/heads.mjs';
 
 export default function Finances() {
     const router = useRouter();
@@ -472,7 +473,7 @@ export default function Finances() {
             const madarsaJamiaAliEntries = json.data.filter(entry => entry.slip_method === 'Madarsa Jamia Ali');
             const fikreakhiratEntries = json.data.filter(entry => entry.slip_method === 'Fikreakhirat Welfare');
             console.log("complexJamiaAliEntries---->", complexJamiaAliEntries)
-            if (selectedDept == 'Complex Jamia Ali' && complexJamiaAliEntries && selectedPayTerm) {
+            if (selectedDept == 'Complex Jamia Ali' && complexJamiaAliEntries && (selectedPayTerm || selectedPurpose)) {
 
                 // Calculate the total amounts for Pay_mode 'IN' and 'OUT'
                 const totalAmountIn = complexJamiaAliEntries.filter(entry => entry.Pay_mode === 'IN').reduce((total, entry) => {
@@ -494,7 +495,7 @@ export default function Finances() {
                     CURRENT: new Intl.NumberFormat().format(totalAmountIn - totalAmountOut)
                 });
             }
-            else if (selectedDept == 'Madarsa Jamia Ali' && madarsaJamiaAliEntries && selectedPayTerm) {
+            else if (selectedDept == 'Madarsa Jamia Ali' && madarsaJamiaAliEntries && (selectedPayTerm || selectedPurpose)) {
 
                 // Calculate the total amounts for Pay_mode 'IN' and 'OUT'
                 const totalAmountIn = madarsaJamiaAliEntries.filter(entry => entry.Pay_mode === 'IN').reduce((total, entry) => {
@@ -516,7 +517,7 @@ export default function Finances() {
                     CURRENT: new Intl.NumberFormat().format(totalAmountIn - totalAmountOut)
                 });
             }
-            else if (selectedDept == 'Fikreakhirat Welfare' && fikreakhiratEntries && selectedPayTerm) {
+            else if (selectedDept == 'Fikreakhirat Welfare' && fikreakhiratEntries && (selectedPayTerm || selectedPurpose)) {
 
                 // Calculate the total amounts for Pay_mode 'IN' and 'OUT'
                 const totalAmountIn = fikreakhiratEntries.filter(entry => entry.Pay_mode === 'IN').reduce((total, entry) => {
@@ -1044,9 +1045,10 @@ export default function Finances() {
 
                             </div> */}
 
-                                {complexJamiaAliTotalSubTotal && selectedDept == 'Complex Jamia Ali' && selectedPayTerm ?
+                                {complexJamiaAliTotalSubTotal && selectedDept == 'Complex Jamia Ali' && (selectedPayTerm || selectedPurpose) ?
 
-                                    <div className={styles.subTotalBoxes} style={{ padding: '10px 10px 0px 10px', }}>
+                                    // A Complex sub head is spending detail only: show just its Total OUT.
+                                    <div className={`${styles.subTotalBoxes} ${isSubHead(selectedDept, selectedPurpose) ? styles.outOnly : ''}`} style={{ padding: '10px 10px 0px 10px', }}>
 
 
                                         <div
@@ -1189,7 +1191,7 @@ export default function Finances() {
                                 </div>
 
 
-                                {madarsaJamiaAliSubTotal && selectedDept == 'Madarsa Jamia Ali' && selectedPayTerm ?
+                                {madarsaJamiaAliSubTotal && selectedDept == 'Madarsa Jamia Ali' && (selectedPayTerm || selectedPurpose) ?
 
                                     <div className={styles.subTotalBoxes} style={{ padding: '10px 10px 0px 10px', }}>
 
@@ -1337,7 +1339,7 @@ export default function Finances() {
                                 </div>
 
 
-                                {fikreakhiratSubTotal && selectedDept == 'Fikreakhirat Welfare' && selectedPayTerm ?
+                                {fikreakhiratSubTotal && selectedDept == 'Fikreakhirat Welfare' && (selectedPayTerm || selectedPurpose) ?
 
                                     <div className={styles.subTotalBoxes} style={{ padding: '10px 10px 0px 10px', }}>
 
@@ -1465,11 +1467,21 @@ export default function Finances() {
                             onChange={handlePurposeChange}
                         >
                             <option value="">Select Purpose</option>
-                            {selectedDept && AmountPurposeArray[selectedDept].map((term) => (
-                                <option key={term.value} value={term.value}>
-                                    {term.label}
-                                </option>
-                            ))}
+                            {/* Super heads first, each followed by its sub heads, then the other heads.
+                                A super head shows all its sub heads; picking a sub head narrows to it. */}
+                            {selectedDept && topLevelOptions(selectedDept, AmountPurposeArray[selectedDept])
+                                .map((term, i) => ({ term, i, subs: subHeadsOf(selectedDept, term.value) }))
+                                .sort((a, b) => (b.subs.length > 0) - (a.subs.length > 0) || a.i - b.i)
+                                .flatMap(({ term, subs }) => {
+                                return [
+                                    <option key={term.value} value={term.value}>
+                                        {subs.length ? `${term.label} (Super Head)` : term.label}
+                                    </option>,
+                                    ...subs.map((sub) => (
+                                        <option key={sub} value={sub}>{`   ↳ ${sub}`}</option>
+                                    )),
+                                ];
+                            })}
                         </select>
 
                         <select

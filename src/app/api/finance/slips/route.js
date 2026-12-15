@@ -7,6 +7,8 @@ import {
   beforeLegacyUpdate, afterLegacyUpdate, beforeLegacyDelete,
 } from "../../../../../lib/finance/legacyGuard.mjs"
 import { createTransfer, isTransferSlip, transferPartner, TRANSFER_METHODS } from "../../../../../lib/finance/transfer.mjs"
+import { purposesUnder, superHeadOf, newSlipPurposeError, slipSubHead } from "../../../../../lib/finance/heads.mjs"
+import { hasSubHeadColumn } from "../../../../../lib/finance/slipSubHead.mjs"
 
 // Legacy finance slip endpoints (used by the existing Finances pages).
 // Before the ledger is installed they behave exactly as before. Once the fin_* tables exist they also
@@ -57,7 +59,11 @@ export async function GET(request) {
     if (paytermFilter) { sql += " AND f.amount_term = ?"; queryParams.push(paytermFilter); }
     if (payModeFilter) { sql += " AND f.Pay_mode = ?"; queryParams.push(payModeFilter); }
     if (bankFilter) { sql += " AND f.transac_method = ?"; queryParams.push(bankFilter); }
-    if (purposeFilter) { sql += " AND f.amount_purpose = ?"; queryParams.push(purposeFilter); }
+    // A super head also brings its sub heads (Construction = Construction + Cement + Labour + ...).
+    if (purposeFilter) {
+      const purposes = purposesUnder(deptFilter, purposeFilter);
+      sql += ` AND f.amount_purpose IN (${purposes.map(() => '?').join(',')})`; queryParams.push(...purposes);
+    }
     if (yearFilter) {
       sql += " AND f.slip_date BETWEEN ? AND ?";
       queryParams.push(`${yearFilter}-01-01`, `${parseInt(yearFilter) + 1}-01-01`);
@@ -105,12 +111,19 @@ export async function POST(request) {
       );
     }
 
+    // Super head rules (Complex: IN to Construction only, OUT names a Sub Head).
+    const purposeError = newSlipPurposeError(slip_method, Pay_Mode, amount_purpose);
+    if (purposeError) return NextResponse.json({ status: false, message: purposeError }, { status: 400 });
+    // Slip-only sub head of an IN slip: stored for the receipt, never counted (lib/finance/slipSubHead.mjs).
+    const subHead = slipSubHead(slip_method, Pay_Mode, amount_purpose, body.sub_head);
+
     if (await ledgerInstalled(db)) {
       const user = await legacyUser(db, request, 'create');
       const created = await createLegacySlip(db, user, {
         slip_method, receipt_no, book_no, Pay_Mode, slip_date, sliper_name, sliper_phone, sliper_amount,
         amount_purpose, amount_term, transac_method, signature, Feedback, currency,
       });
+      if (subHead && await hasSubHeadColumn(db)) await db.query('UPDATE finances_slip SET sub_head = ? WHERE id = ?', [subHead, created.id]);
       return NextResponse.json(
         { status: true, message: "Slip created successfully", data: { id: created.id, receipt_no: created.receipt_no, book_no: created.book_no, ledger: created.ledger } },
         { status: 201 }
@@ -126,6 +139,7 @@ export async function POST(request) {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [slip_method, receipt_no, book_no, Pay_Mode, slip_date, sliper_name, sliper_phone, sliper_amount, amount_purpose, amount_term, transac_method, signature, Feedback]
     );
+    if (subHead && await hasSubHeadColumn(db)) await db.query('UPDATE finances_slip SET sub_head = ? WHERE id = ?', [subHead, result.insertId]);
     return NextResponse.json(
       { status: true, message: "Slip created successfully", data: { id: result.insertId } },
       { status: 201 }
@@ -182,7 +196,7 @@ export async function PUT(request) {
         return NextResponse.json({ status: false, message: "A transfer can only use Cash, Faysal or Meezan." }, { status: 400 });
       }
       const legPurpose = fields.amount_purpose || current.amount_purpose;
-      if (fields.transac_method && partner && fields.transac_method === partner.transac_method && legPurpose === partner.amount_purpose) {
+      if (fields.transac_method && partner && fields.transac_method === partner.transac_method && superHeadOf(current.slip_method, legPurpose) === superHeadOf(current.slip_method, partner.amount_purpose)) {
         await conn.rollback();
         return NextResponse.json({ status: false, message: "From and To of a transfer cannot be the same account with the same purpose." }, { status: 400 });
       }
@@ -207,6 +221,11 @@ export async function PUT(request) {
       return NextResponse.json({ status: false, message: "No record found to update." }, { status: 404 });
     }
     if (installed) await afterLegacyUpdate(conn, db, user, id, check, fields);
+    // Slip-only sub head (IN slips; not an accounting field). Sent as '' to clear it.
+    if (Object.prototype.hasOwnProperty.call(body, 'sub_head') && await hasSubHeadColumn(db)) {
+      const value = slipSubHead(current.slip_method, current.Pay_mode, fields.amount_purpose || current.amount_purpose, body.sub_head);
+      await conn.query('UPDATE finances_slip SET sub_head = ? WHERE id = ?', [value, id]);
+    }
     if (partner) {
       const shared = {};
       for (const k of ['slip_date', 'sliper_name', 'sliper_phone', 'sliper_amount', 'amount_term', 'signature', 'currency']) if (fields[k]) shared[k] = fields[k];

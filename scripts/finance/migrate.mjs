@@ -3,7 +3,7 @@
 //   node scripts/finance/migrate.mjs <command> [--db NAME] [--out FILE] [--yes]
 // Commands:
 //   status            show schema / batch / settings state
-//   apply             create fin_* tables (additive), add finances_slip.currency, seed starter config
+//   apply             create fin_* tables (additive), add finances_slip.currency and .sub_head, seed starter config
 //   dryrun            legacy-slip -> journal mapping report, no writes (use --out report.json)
 //   backfill          import every unlinked slip as one atomic batch (needs --yes)
 //   compare           legacy vs ledger totals by idara / C-D / payment option
@@ -12,6 +12,7 @@
 //   rollback          drop all fin_* tables (needs --yes); add --drop-currency-column to also drop finances_slip.currency
 // Connection: DATABASE_HOST / DATABASE_USER / DATABASE_PASSWORD / DATABASE_NAME from env or .env.local.
 import fs from 'node:fs';
+import { addSubHeadColumn } from '../../lib/finance/slipSubHead.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mysql from 'mysql2/promise';
@@ -53,6 +54,7 @@ export async function applySchema(db) {
   for (const stmt of sql.split(/;\s*\n/).map((s) => s.trim()).filter(Boolean)) await db.query(stmt);
   const [col] = await db.query("SHOW COLUMNS FROM finances_slip LIKE 'currency'");
   if (!col.length) await db.query('ALTER TABLE finances_slip ADD COLUMN currency CHAR(3) NULL DEFAULT NULL');
+  await addSubHeadColumn(db); // slip-only sub head (see lib/finance/slipSubHead.mjs)
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();

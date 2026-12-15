@@ -1218,3 +1218,13 @@
     min-height: 68px;
   }
 }
+
+/* Complex sub head filter: only the Total OUT box (the 2nd box keeps its red style) */
+.cardTop > div > div.subTotalBoxes.outOnly {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cardTop > div > div.subTotalBoxes.outOnly > div:nth-child(1),
+.cardTop > div > div.subTotalBoxes.outOnly > div:nth-child(3) {
+  display: none !important;
+}

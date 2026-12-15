@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import SessionGuard from '../../components/SessionGuard';
 import { ShowFinPageTo } from '../../utils/constants';
 import { getAuthHeaders } from '../../utils/getAuthHeaders.js';
+import { superHeadOf, subHeadsOf, topLevelOptions } from '../../../../lib/finance/heads.mjs';
 import { Inter, Lora, JameelNooriNastaleeqKasheeda } from 'next/font/google';
 
 // Fixed width/viewport used only while capturing the receipt/voucher for PDF/JPG
@@ -113,6 +114,7 @@ function GenerateReceipt() {
     sliper_phone: "",
     sliper_amount: "",
     amount_purpose: "",
+    sub_head: "", // slip-only sub head of an IN slip (printed, never counted)
     amount_term: "",
     transac_method: "",
     signature: "",
@@ -134,8 +136,16 @@ function GenerateReceipt() {
   const handleTransferChange = (e) => setTransfer((t) => ({ ...t, [e.target.name]: e.target.value }));
   // Purposes belong to one idara; clear the IN purpose when the idara changes.
   useEffect(() => { setTransfer((t) => ({ ...t, to_purpose: '' })); }, [formData.slip_method]);
-  // Same account on both sides is only meaningful when the money changes purpose (fund), e.g. Construction → Land.
-  const transferSameAll = (t, outPurpose) => t.from_method === t.to_method && (!t.to_purpose || t.to_purpose === outPurpose);
+  // Same account on both sides is only meaningful when the money changes purpose (fund), e.g. Madarsa General → Food.
+  // A transfer moves money between super heads, so a sub head (e.g. Cement) counts as its super head.
+  const transferSameAll = (t, outPurpose) => t.from_method === t.to_method
+    && (!t.to_purpose || t.to_purpose === superHeadOf(formData.slip_method, outPurpose));
+
+  // Super head / sub head: amount_purpose stores the sub head when one is chosen, else the head itself.
+  const purposeHead = superHeadOf(formData.slip_method, formData.amount_purpose);
+  const purposeSubHeads = subHeadsOf(formData.slip_method, purposeHead);
+  const handleHeadChange = (e) => setFormData((f) => ({ ...f, amount_purpose: e.target.value }));
+  const handleSubHeadChange = (e) => setFormData((f) => ({ ...f, amount_purpose: e.target.value || purposeHead }));
 
   const [showReceipt, setShowReceipt] = useState(false); // New state to control when to display the receipt
 
@@ -269,7 +279,7 @@ function GenerateReceipt() {
 
   const handleTransferSubmit = async () => {
     if (transferSameAll(transfer, formData.amount_purpose)) {
-      setPopupMessage('Choose a different "To" account, or a different IN purpose (e.g. Construction → Land).');
+      setPopupMessage('Choose a different "To" account, or a different IN purpose.');
       setPopupType('error');
       setPopupVisible(true);
       setTimeout(() => setPopupVisible(false), 3000);
@@ -287,7 +297,7 @@ function GenerateReceipt() {
           sliper_amount: formData.sliper_amount,
           sliper_name: formData.sliper_name,
           sliper_phone: formData.sliper_phone,
-          amount_purpose: formData.amount_purpose,
+          amount_purpose: purposeHead,
           amount_term: formData.amount_term,
           signature: formData.signature,
           currency,
@@ -528,6 +538,26 @@ function GenerateReceipt() {
       }));
     }
   }, [formData.slip_method]);
+
+  // Heads on offer for this idara (sub heads are chosen in the second dropdown).
+  const headOptions = topLevelOptions(formData.slip_method, AmountPurposeArray[slip_picture] || []);
+  // IN and transfers go to the super head only; only OUT names a sub head.
+  const subHeadMode = formData.Pay_Mode === 'OUT';
+
+  // Keep the purpose valid for the idara and pay mode: a purpose of another idara is cleared, a sub head
+  // becomes its super head when the slip is not OUT, and a single head on offer (Complex: Construction)
+  // is picked automatically.
+  useEffect(() => {
+    setFormData((f) => {
+      const head = superHeadOf(f.slip_method, f.amount_purpose);
+      let next = headOptions.some((o) => o.value === head) ? f.amount_purpose : '';
+      if (next && !subHeadMode) next = head;
+      if (!next && headOptions.length === 1) next = headOptions[0].value;
+      // The slip-only sub head belongs to IN slips of the same super head.
+      const subHead = formData.Pay_Mode === 'IN' && subHeadsOf(f.slip_method, superHeadOf(f.slip_method, next)).includes(f.sub_head) ? f.sub_head : '';
+      return next === f.amount_purpose && subHead === f.sub_head ? f : { ...f, amount_purpose: next, sub_head: subHead };
+    });
+  }, [formData.slip_method, formData.Pay_Mode]);
 
 
   useEffect(() => {
@@ -840,25 +870,49 @@ function GenerateReceipt() {
               <select
                 className={styles.InputField}
                 name="amount_purpose"
-                value={formData.amount_purpose}
-                onChange={handleChange}
+                value={purposeHead}
+                onChange={handleHeadChange}
                 required
               >
                 <option value="" disabled>Select</option>
-                {AmountPurposeArray[slip_picture].map((term) => (
+                {headOptions.map((term) => (
                   <option key={term.value} value={term.value}>
-                    {term.label}
+                    {term.label}{subHeadsOf(formData.slip_method, term.value).length ? ' (Super Head)' : ''}
                   </option>
                 ))}
               </select>
             </div>
+
+            {/* OUT spending of a super head must name its sub head (Cement, Labour, Land, ...). */}
+            {subHeadMode && purposeSubHeads.length > 0 && (
+              <div className={styles.DevInputField}>
+                <label htmlFor="sub_head" className={styles.InputLabel}>Sub Head:</label>
+                <select className={styles.InputField} name="sub_head" required
+                  value={formData.amount_purpose === purposeHead ? '' : formData.amount_purpose}
+                  onChange={handleSubHeadChange}>
+                  <option value="" disabled>Select Sub Head</option>
+                  {purposeSubHeads.map((sub) => <option key={sub} value={sub}>{sub}</option>)}
+                </select>
+              </div>
+            )}
+
+            {/* IN: optional sub head printed on the receipt only; the money stays on the super head. */}
+            {formData.Pay_Mode === 'IN' && purposeSubHeads.length > 0 && (
+              <div className={styles.DevInputField}>
+                <label htmlFor="sub_head" className={styles.InputLabel}>Sub Head (slip only):</label>
+                <select className={styles.InputField} name="sub_head" value={formData.sub_head} onChange={handleChange}>
+                  <option value="">None</option>
+                  {purposeSubHeads.map((sub) => <option key={sub} value={sub}>{sub}</option>)}
+                </select>
+              </div>
+            )}
 
             {isTransfer && (
               <div className={styles.DevInputField}>
                 <label htmlFor="to_purpose" className={styles.InputLabel}>Amount Purpose (IN – to):</label>
                 <select className={styles.InputField} name="to_purpose" value={transfer.to_purpose} onChange={handleTransferChange}>
                   <option value="">Same as OUT</option>
-                  {AmountPurposeArray[slip_picture].map((term) => (
+                  {headOptions.map((term) => (
                     <option key={term.value} value={term.value}>
                       {term.label}
                     </option>
@@ -1139,6 +1193,7 @@ function GenerateReceipt() {
                     <p style={{ ...CommanTextHeading }}>Purpose:</p>
                     <p style={{ ...CommanTextHeading, borderBottom: `2px solid ${accentColor}`, width: '90%', textAlign: 'center' }}>
                       {formData.amount_purpose ? formData.amount_purpose : '─'}
+                      {formData.Pay_Mode === 'IN' && formData.sub_head ? ` – ${formData.sub_head}` : ''}
                     </p>
                     <p style={{ ...CommanTextHeadingUrdu }}>{':' + 'مقصد'}</p>
                   </div>

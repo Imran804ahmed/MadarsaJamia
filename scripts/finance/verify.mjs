@@ -358,28 +358,36 @@ await test('transfer saves an OUT and an IN slip under one number and moves mone
     eq(Number(t2.number.slice(3)), Number(t.number.slice(3)) + 1, 'next transfer number');
   } finally { await setSetting(db, 'legacy_autopost', '0', admin); }
 });
-await test('transfer with a different IN purpose moves money from one fund to the other (Construction → Land)', async () => {
+await test('transfer with a different IN purpose moves money from one fund to the other (Madarsa General → Food)', async () => {
   await setSetting(db, 'legacy_autopost', '1', admin);
+  await db.query("UPDATE fin_legacy_map SET status = 'confirmed' WHERE field = 'purpose' AND raw_value IN ('Jamia Ali / مدرسہ اخراجات', 'Food / راشن')");
+  const mtrf = (extra) => trf(clerk, { slip_method: 'Madarsa Jamia Ali', amount_purpose: 'Jamia Ali / مدرسہ اخراجات', amount_term: 'Sadqah / صدقہ', ...extra });
   try {
-    const c0 = await fundAvail('CJA', 'CJA-CONST'); const l0 = await fundAvail('CJA', 'CJA-LAND'); const ie0 = await ieSurplus();
-    const mz0 = await accBal('1112', 'PKR', 'CJA'); const cash0 = await accBal('1101', 'PKR', 'CJA');
-    const t = await trf(clerk, { to_method: 'Meezan Account (4157)', to_purpose: 'Land / زمین', sliper_amount: '20,000' });
-    const [legs] = await db.query('SELECT Pay_mode, amount_purpose FROM finances_slip WHERE receipt_no = ? ORDER BY Pay_mode', [t.number]);
-    eq(legs.map((l) => `${l.Pay_mode}:${l.amount_purpose}`).join(','), 'IN:Land / زمین,OUT:Construction / تعمیرات', 'each leg keeps its own purpose');
+    const g0 = await fundAvail('MJA', 'MJA-GEN'); const f0 = await fundAvail('MJA', 'MJA-FOOD'); const ie0 = await ieSurplus();
+    const mz0 = await accBal('1112', 'PKR', 'MJA'); const cash0 = await accBal('1101', 'PKR', 'MJA');
+    const t = await mtrf({ to_method: 'Meezan Account (4157)', to_purpose: 'Food / راشن', sliper_amount: '20,000' });
+    ok(/^M-T\d+$/.test(t.number), 'Madarsa transfer number');
+    const [legs] = await db.query('SELECT Pay_mode, amount_purpose FROM finances_slip WHERE slip_method = ? AND receipt_no = ? ORDER BY Pay_mode', ['Madarsa Jamia Ali', t.number]);
+    eq(legs.map((l) => `${l.Pay_mode}:${l.amount_purpose}`).join(','), 'IN:Food / راشن,OUT:Jamia Ali / مدرسہ اخراجات', 'each leg keeps its own purpose');
     const [vs] = await db.query('SELECT status FROM fin_voucher WHERE legacy_slip_id IN (?,?)', [t.out_id, t.in_id]);
     eq(vs.map((v) => v.status).join(','), 'posted,posted', 'both legs posted (no restricted-fund approval for a transfer)');
-    eq(await fundAvail('CJA', 'CJA-CONST'), c0 - 2000000, 'Construction Fund down');
-    eq(await fundAvail('CJA', 'CJA-LAND'), l0 + 2000000, 'Land Fund up');
-    eq(await accBal('1101', 'PKR', 'CJA'), cash0 - 2000000, 'cash down');
-    eq(await accBal('1112', 'PKR', 'CJA'), mz0 + 2000000, 'Meezan up');
+    eq(await fundAvail('MJA', 'MJA-GEN'), g0 - 2000000, 'General Fund down');
+    eq(await fundAvail('MJA', 'MJA-FOOD'), f0 + 2000000, 'Food Fund up');
+    eq(await accBal('1101', 'PKR', 'MJA'), cash0 - 2000000, 'cash down');
+    eq(await accBal('1112', 'PKR', 'MJA'), mz0 + 2000000, 'Meezan up');
     eq(await viaNet(t.out_id, t.in_id), 0, '3900 nets to zero across the two funds');
     eq(await ieSurplus(), ie0, 'income & expense unchanged');
     // Same account, different purpose: only the fund changes.
-    const t2 = await trf(clerk, { to_method: 'Cash', to_purpose: 'Land / زمین', sliper_amount: '5,000' });
-    eq(await accBal('1101', 'PKR', 'CJA'), cash0 - 2000000, 'cash unchanged by a fund-only move');
-    eq(await fundAvail('CJA', 'CJA-LAND'), l0 + 2500000, 'Land Fund up again');
-    ok(/^C-T\d+$/.test(t2.number), 'numbered');
+    const t2 = await mtrf({ to_method: 'Cash', to_purpose: 'Food / راشن', sliper_amount: '5,000' });
+    eq(await accBal('1101', 'PKR', 'MJA'), cash0 - 2000000, 'cash unchanged by a fund-only move');
+    eq(await fundAvail('MJA', 'MJA-FOOD'), f0 + 2500000, 'Food Fund up again');
+    ok(/^M-T\d+$/.test(t2.number), 'numbered');
   } finally { await setSetting(db, 'legacy_autopost', '0', admin); }
+});
+await test('Complex has one super head: transfers use Construction only, never a sub head', async () => {
+  await rejects(trf(clerk, { to_purpose: 'Land / زمین' }), /without a Sub Head/, 'IN leg to a sub head');
+  await rejects(trf(clerk, { amount_purpose: 'Cement / سیمنٹ' }), /without a Sub Head/, 'OUT leg from a sub head');
+  await rejects(trf(clerk, { to_method: 'Cash', to_purpose: 'Construction / تعمیرات' }), /must be different/, 'same account, same super head');
 });
 await test('transfer validation and permissions', async () => {
   await rejects(trf(clerk, { to_method: 'Cash' }), /must be different/, 'same account');

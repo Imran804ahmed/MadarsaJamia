@@ -1,10 +1,13 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ShowFinPageTo } from '../../utils/constants';
 import SessionGuard from '../../components/SessionGuard';
 import { getAuthHeaders } from '../../utils/getAuthHeaders.js';
+import { superHeadOf, subHeadsOf } from '../../../../lib/finance/heads.mjs';
+
+const fmt = (n) => new Intl.NumberFormat().format(n);
 
 
 export default function GetSummaryLayout() {
@@ -42,36 +45,48 @@ function GetSummary() {
         const transacMethodsData = {};
 
         // Helper function to add or update the sum for the same purpose and term
-        function addToArray(transacMethod, Purpose, Term, amount, payMode) {
+        // Money is counted on the super head (Construction); a sub head (Cement, Labour, ...) is kept
+        // only as a detail breakdown under it and is never added to the totals a second time.
+        function addToArray(transacMethod, rawPurpose, Term, amount, payMode) {
           const numericAmount = parseFloat(String(amount).replace(/,/g, ''));
+          const Purpose = superHeadOf(dept, rawPurpose);
 
           // Check if the transac_method exists in the object, if not, initialize it
           if (!transacMethodsData[transacMethod]) {
             transacMethodsData[transacMethod] = [];
           }
 
-          const existingItem = transacMethodsData[transacMethod].find(
+          let row = transacMethodsData[transacMethod].find(
             item => item.Purpose === Purpose && item.Term === Term
           );
 
-          if (existingItem) {
+          if (row) {
             if (payMode === 'IN') {
-              existingItem['Total-IN'] = parseFloat(existingItem['Total-IN']) + numericAmount;
+              row['Total-IN'] = parseFloat(row['Total-IN']) + numericAmount;
             } else if (payMode === 'OUT') {
-              existingItem['Total-OUT'] = parseFloat(existingItem['Total-OUT']) + numericAmount;
+              row['Total-OUT'] = parseFloat(row['Total-OUT']) + numericAmount;
             }
-            existingItem.Remaining = existingItem['Total-IN'] - existingItem['Total-OUT'];
+            row.Remaining = row['Total-IN'] - row['Total-OUT'];
           } else {
             const initialTotalIN = payMode === 'IN' ? numericAmount : 0;
             const initialTotalOUT = payMode === 'OUT' ? numericAmount : 0;
 
-            transacMethodsData[transacMethod].push({
+            row = {
               Purpose,
               Term,
               'Total-IN': initialTotalIN,  // Formatted for display
               'Total-OUT': initialTotalOUT, // Formatted for display
               Remaining: initialTotalIN - initialTotalOUT // Formatted for display
-            });
+            };
+            // Not enumerable, so it does not become a table column.
+            Object.defineProperty(row, 'subHeads', { value: {}, enumerable: false });
+            transacMethodsData[transacMethod].push(row);
+          }
+
+          if (subHeadsOf(dept, Purpose).length && (payMode === 'IN' || payMode === 'OUT')) {
+            const label = rawPurpose === Purpose ? 'General' : rawPurpose;
+            const detail = row.subHeads[label] || (row.subHeads[label] = { IN: 0, OUT: 0 });
+            detail[payMode] += numericAmount;
           }
         }
 
@@ -314,8 +329,8 @@ function GetSummary() {
 
                   {/* Loop through the data for each transac_method */}
                   {reportData[transacMethod]?.map((item, rowIndex) => (
+                    <Fragment key={rowIndex}>
                     <tr
-                      key={rowIndex}
                       style={{
                         backgroundColor: rowIndex % 2 === 0 ? '#f2f2f2' : '#ffffff',
                       }}
@@ -331,10 +346,21 @@ function GetSummary() {
                             wordWrap: 'break-word',
                           }}
                         >
-                          {item[key]}
+                          {key === 'Purpose' && item.subHeads ? <b>{item[key]}</b> : item[key]}
                         </td>
                       ))}
                     </tr>
+                    {/* Sub head detail only: already included in the super head row above, not in the totals. */}
+                    {Object.entries(item.subHeads || {}).map(([sub, d]) => (
+                      <tr key={sub} style={{ color: '#555', fontSize: '12px', fontStyle: 'italic' }}>
+                        <td style={subCellStyle}>&nbsp;&nbsp;↳ {sub}</td>
+                        <td style={subCellStyle}></td>
+                        <td style={subCellStyle}>{fmt(d.IN)}</td>
+                        <td style={subCellStyle}>{fmt(d.OUT)}</td>
+                        <td style={subCellStyle}></td>
+                      </tr>
+                    ))}
+                    </Fragment>
                   ))}
 
                   {/* Total row */}
@@ -412,6 +438,13 @@ const containerStyle = {
   fontFamily: 'Segoe UI, sans-serif',
   fontSize: '14px',
   boxSizing: 'border-box',
+};
+
+const subCellStyle = {
+  padding: '3px 5px',
+  textAlign: 'left',
+  border: '1px solid #eee',
+  wordWrap: 'break-word',
 };
 
 const tableStyle = {
