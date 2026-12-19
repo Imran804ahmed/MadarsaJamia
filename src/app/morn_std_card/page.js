@@ -65,7 +65,7 @@ export default function MornStdCardLayout() {
   useEffect(() => {
     const minDelay = new Promise(resolve => setTimeout(resolve, 1200));
     Promise.all([
-      fetch('/portal/api/admin/page-settings').then(r => r.json()).catch(() => null),
+      fetch('/api/admin/page-settings').then(r => r.json()).catch(() => null),
       minDelay,
     ]).then(([data]) => {
       if (data && data.success) {
@@ -77,7 +77,7 @@ export default function MornStdCardLayout() {
 
   if (pageActive === null) return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f0f4f8' }}>
-      <img src="/portal/1203.gif" alt="Loading..." style={{ width: "50%", height: "50%", objectFit: 'contain' }} />
+      <img src="/1203.gif" alt="Loading..." style={{ width: "50%", height: "50%", objectFit: 'contain' }} />
     </div>
   );
   if (!pageActive) return <PageUnavailableScreen />;
@@ -141,7 +141,7 @@ function MornStdCard() {
     setStudent(null);
     setLoading(true);
     try {
-      const res = await fetch(`/portal/api/morn_std_card?roll_number=${encodeURIComponent(rollNumber)}&std_class=${selectedClass}`);
+      const res = await fetch(`/api/morn_std_card?roll_number=${encodeURIComponent(rollNumber)}&std_class=${selectedClass}`);
       const json = await res.json();
       if (json.success) {
         setPhotoError(false);
@@ -173,7 +173,7 @@ function MornStdCard() {
     setUploading(true);
     setPhotoMsg({ text: '', ok: false });
     try {
-      const res = await fetch('/portal/api/morn_std_card', { method: 'POST', body });
+      const res = await fetch('/api/morn_std_card', { method: 'POST', body });
       const json = await res.json();
       if (json.success) {
         setPhotoError(false);
@@ -239,7 +239,7 @@ function MornStdCard() {
   };
 
   const classEntry = student ? CLASSES.find(c => c.value === student.std_class) : null;
-  const photoSrc = student?.std_picture && !photoError ? `/portal${student.std_picture}` : getPhotoPlaceholder();
+  const photoSrc = student?.std_picture && !photoError ? `${student.std_picture}` : getPhotoPlaceholder();
   const card = student ? {
     roll_number: student.roll_number,
     std_name_urdu: student.std_name_urdu || '',
@@ -280,7 +280,7 @@ function MornStdCard() {
       {/* ── Search Panel ────────────────────────────────────── */}
       <section className={`${styles.panel} ${styles.noPrint}`}>
         <div className={styles.header}>
-          <img src="/portal/jamia_ali_logo.png" alt="Jamia Ali Logo" className={styles.logo} />
+          <img src="/jamia_ali_logo.png" alt="Jamia Ali Logo" className={styles.logo} />
           <h1 className={styles.title}>Student ID Card</h1>
           <p className={styles.subtitle}>Morning Students — apna darja aur roll number darj karein</p>
         </div>
@@ -331,7 +331,7 @@ function MornStdCard() {
             <div ref={captureRef} className={styles.cardsCapture}>
               <div className={cardStyles.cardsStack}>
                 <div data-card className={cardStyles.idCard}>
-                  <img src="/portal/FormTopImg-01.jpg" alt="Form Top" className={cardStyles.bannerImg} />
+                  <img src="/FormTopImg-01.jpg" alt="Form Top" className={cardStyles.bannerImg} />
                   <h3 className={cardStyles.cardTitle}>Student ID Card</h3>
                   <div className={cardStyles.infoBlock}>
                     {infoRows([

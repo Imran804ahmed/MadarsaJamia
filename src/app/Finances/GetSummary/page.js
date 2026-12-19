@@ -31,7 +31,7 @@ function GetSummary() {
   useEffect(() => {
     const fetchSummary = async () => {
       try {
-        const data = await fetch(`/portal/api/finance/slips?dept=${dept}`, { headers: getAuthHeaders() });
+        const data = await fetch(`/api/finance/slips?dept=${dept}`, { headers: getAuthHeaders() });
         const response = await data.json();
         console.log("response.data---->", response.data);
         setStudentMarks(response?.data);

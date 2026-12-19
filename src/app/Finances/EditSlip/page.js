@@ -103,7 +103,7 @@ function GenerateReceipt() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const data = await fetch('/portal/api/finance/slips', { headers: getAuthHeaders() });
+        const data = await fetch('/api/finance/slips', { headers: getAuthHeaders() });
         const response = await data.json();
         console.log('------>', response.data);
 
@@ -294,7 +294,7 @@ function GenerateReceipt() {
     });
 
     try {
-      const response = await fetch("/portal/api/finance/slips", {
+      const response = await fetch("/api/finance/slips", {
         method: 'PUT',
         headers: getAuthHeaders(),
         body: JSON.stringify({ ...formData, currency }),
@@ -821,7 +821,7 @@ function GenerateReceipt() {
                           <h2 style={voucherInstNameStyle}>Jamia Ali Madarsa</h2>
                           <p style={voucherInstSubStyle}>{formData.slip_method}</p>
                         </div>
-                        <img src="/portal/jamia_ali_white_logo.png" alt="Jamia Ali Logo" style={voucherLogoStyle} />
+                        <img src="/jamia_ali_white_logo.png" alt="Jamia Ali Logo" style={voucherLogoStyle} />
                       </div>
                       <div style={voucherTitleRowStyle}>
                         <h3 style={voucherTitleStyle}>PAYMENT VOUCHER</h3>
@@ -871,7 +871,7 @@ function GenerateReceipt() {
                 ) : (
                   <div id="receiptSheet" style={{
                     ...containerStyle,
-                    backgroundImage: `url(/portal/${slip_picture}.jpg)`,
+                    backgroundImage: `url(/${slip_picture}.jpg)`,
                     backgroundRepeat: 'no-repeat',
                     // backgroundSize: 'cover',
                     backgroundSize: '100%',

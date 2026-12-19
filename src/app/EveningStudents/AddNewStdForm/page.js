@@ -137,7 +137,7 @@ export default function AddEveningStudent() {
     }
 
     try {
-      const response = await fetch('/portal/api/even_stds', {
+      const response = await fetch('/api/even_stds', {
         method: 'POST',
         headers: getAuthHeadersFormData(),
         body: form,
@@ -192,9 +192,9 @@ export default function AddEveningStudent() {
       <div className={styles.pageWrapper}>
         <div className={styles.header}>
           <div className={styles.breadcrumb}>
-            <a href="/portal/dashboard" className={styles.breadcrumbLink}>Dashboard</a>
+            <a href="/dashboard" className={styles.breadcrumbLink}>Dashboard</a>
             <span className={styles.breadcrumbSeparator}>/</span>
-            <a href="/portal/EveningStudents" className={styles.breadcrumbLink}>Evening Students</a>
+            <a href="/EveningStudents" className={styles.breadcrumbLink}>Evening Students</a>
             <span className={styles.breadcrumbSeparator}>/</span>
             <span className={styles.breadcrumbCurrent}>Add Student</span>
           </div>

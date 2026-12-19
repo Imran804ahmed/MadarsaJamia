@@ -87,7 +87,7 @@ function GenerateCard() {
     if (!id) return;
     const loadStudent = async () => {
       try {
-        const res = await fetch(`/portal/api/even_stds?id=${encodeURIComponent(id)}`, { headers: getAuthHeaders() });
+        const res = await fetch(`/api/even_stds?id=${encodeURIComponent(id)}`, { headers: getAuthHeaders() });
         const result = await res.json();
         const fresh = result.data && result.data[0];
         if (fresh) {
@@ -192,7 +192,7 @@ function GenerateCard() {
 
       // Submit the form data to the backend
       try {
-        const response = await fetch('/portal/api/even_stds', {
+        const response = await fetch('/api/even_stds', {
           method: 'PUT',
           headers: getAuthHeadersFormData(),
           body: formDataToSend,
@@ -282,7 +282,7 @@ function GenerateCard() {
             <>
               <div id="cardFront" className={styles.idCard}>
                 <img
-                  src="/portal/FormTopImg-01.jpg"
+                  src="/FormTopImg-01.jpg"
                   alt="Form Top"
                   className={styles.bannerImg}
                 />
@@ -294,7 +294,7 @@ function GenerateCard() {
                       aria-label="student"
                       className={styles.studentPhoto}
                       data-card-photo
-                      style={{ backgroundImage: `url("${formData.std_picture ? `/portal${formData.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}")` }}
+                      style={{ backgroundImage: `url("${formData.std_picture ? `${formData.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}")` }}
                     />
                     {formData.roll_number && (
                       <span className={styles.rollBadge}>#{formData.roll_number}</span>
@@ -401,7 +401,7 @@ function GenerateCard() {
             <>
               <div id="cardFront" className={styles.idCard}>
                 <img
-                  src="/portal/FormTopImg-01.jpg"
+                  src="/FormTopImg-01.jpg"
                   alt="Form Top"
                   className={styles.bannerImg}
                 />
@@ -445,7 +445,7 @@ function GenerateCard() {
                       aria-label="student"
                       className={styles.studentPhoto}
                       data-card-photo
-                      style={{ backgroundImage: `url("${student.std_picture ? `/portal${student.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}")` }}
+                      style={{ backgroundImage: `url("${student.std_picture ? `${student.std_picture}` : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAfx2vNtYzU3olCPcwiDoejPcys0ZO5kGxxs0UD6xsaV3MpdUATBQLbmfPCl9KBdUIvzE&usqp=CAU'}")` }}
                     />
                     {formData.roll_number && (
                       <span className={styles.rollBadge}>#{formData.roll_number}</span>

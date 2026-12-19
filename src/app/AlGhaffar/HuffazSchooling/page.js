@@ -25,7 +25,7 @@ export default function HuffazSchoolingPage() {
             if (selectedResident) params.set('resident', selectedResident);
             if (selectedHafizStatus) params.set('hafiz_status', selectedHafizStatus);
             if (selectedYear) params.set('year', selectedYear);
-            const res = await fetch(`/portal/api/huffaz_schooling_stds?${params.toString()}`, { headers: getAuthHeaders() });
+            const res = await fetch(`/api/huffaz_schooling_stds?${params.toString()}`, { headers: getAuthHeaders() });
             const json = await res.json();
             setStudents(json.data ?? []);
         } catch (err) {
@@ -56,7 +56,7 @@ export default function HuffazSchoolingPage() {
         setSearchQuery('');
         try {
             setLoading(true);
-            const res = await fetch('/portal/api/huffaz_schooling_stds', { headers: getAuthHeaders() });
+            const res = await fetch('/api/huffaz_schooling_stds', { headers: getAuthHeaders() });
             const json = await res.json();
             setStudents(json.data ?? []);
         } catch (err) {
@@ -69,7 +69,7 @@ export default function HuffazSchoolingPage() {
     const handleDelete = async (student) => {
         if (!confirm(`Are you sure you want to delete student ID: ${student.roll_number}?`)) return;
         try {
-            const response = await fetch('/portal/api/huffaz_schooling_stds', {
+            const response = await fetch('/api/huffaz_schooling_stds', {
                 method: 'DELETE',
                 headers: getAuthHeaders(),
                 body: JSON.stringify({ roll_number: student.roll_number }),

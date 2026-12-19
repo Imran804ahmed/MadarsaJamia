@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 const INACTIVITY_TIMEOUT = 10 * 60 * 1000;
 const SESSION_REVALIDATE_INTERVAL = 10 * 60 * 1000; // periodic re-check so a tab left open still catches the 12h server-side session expiry
-const SESSION_API_PATH = "/portal/api/session";
+const SESSION_API_PATH = "/api/session";
 const SESSION_GUARD_ON_STATUS = 1;
 const SESSION_GUARD_OFF_STATUS = 0;
 const PERMISSION_REDIRECT_DELAY = 10;
@@ -309,7 +309,7 @@ export default function SessionGuard({ children, userRoll }) {
     if (checking) {
         return (
             <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <img src="/portal/1203.gif" alt="Loading..." style={{ width: "50%", height: "50%" }} />
+                <img src="/1203.gif" alt="Loading..." style={{ width: "50%", height: "50%" }} />
             </div>
         );
     }

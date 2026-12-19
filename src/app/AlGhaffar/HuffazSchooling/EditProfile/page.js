@@ -54,7 +54,7 @@ function EditProfile() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await fetch('/portal/api/huffaz_schooling_stds', { headers: getAuthHeaders() });
+        const res = await fetch('/api/huffaz_schooling_stds', { headers: getAuthHeaders() });
         const json = await res.json();
         const found = (json.data ?? []).find(s => String(s.roll_number) === String(std_Id));
         setStudent(found);
@@ -150,7 +150,7 @@ function EditProfile() {
     }
 
     try {
-      const res = await fetch('/portal/api/huffaz_schooling_stds', {
+      const res = await fetch('/api/huffaz_schooling_stds', {
         method: 'PUT',
         headers: getAuthHeadersFormData(),
         body: fd,
@@ -189,11 +189,11 @@ function EditProfile() {
       <div className={styles.pageWrapper}>
         <div className={styles.header}>
           <div className={styles.breadcrumb}>
-            <a href="/portal/dashboard" className={styles.breadcrumbLink}>Dashboard</a>
+            <a href="/dashboard" className={styles.breadcrumbLink}>Dashboard</a>
             <span className={styles.breadcrumbSeparator}>/</span>
-            <a href="/portal/AlGhaffar" className={styles.breadcrumbLink}>Al-Ghaffar Branch</a>
+            <a href="/AlGhaffar" className={styles.breadcrumbLink}>Al-Ghaffar Branch</a>
             <span className={styles.breadcrumbSeparator}>/</span>
-            <a href="/portal/AlGhaffar/HuffazSchooling" className={styles.breadcrumbLink}>Huffaz Schooling</a>
+            <a href="/AlGhaffar/HuffazSchooling" className={styles.breadcrumbLink}>Huffaz Schooling</a>
             <span className={styles.breadcrumbSeparator}>/</span>
             <span className={styles.breadcrumbCurrent}>Edit Student</span>
           </div>
@@ -208,7 +208,7 @@ function EditProfile() {
               <div className={styles.profileImageWrapper}>
                 {previewImage || formData.stdpicture ? (
                   <img
-                    src={previewImage ? previewImage : `/portal${formData.stdpicture}`}
+                    src={previewImage ? previewImage : `${formData.stdpicture}`}
                     alt="Preview"
                     className={styles.profileImage}
                   />

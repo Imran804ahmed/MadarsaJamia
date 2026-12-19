@@ -125,7 +125,7 @@ export default function EditProfile() {
     }
 
     try {
-      const response = await fetch('/portal/api/users', {
+      const response = await fetch('/api/users', {
         method: 'POST',
         headers: getAuthHeadersFormData(),
         body: form,
@@ -180,9 +180,9 @@ export default function EditProfile() {
       <div className={styles.pageWrapper}>
         <div className={styles.header}>
           <div className={styles.breadcrumb}>
-            <a href="/portal/dashboard" className={styles.breadcrumbLink}>Dashboard</a>
+            <a href="/dashboard" className={styles.breadcrumbLink}>Dashboard</a>
             <span className={styles.breadcrumbSeparator}>/</span>
-            <a href="/portal/HifzStudents" className={styles.breadcrumbLink}>Hifz Students</a>
+            <a href="/HifzStudents" className={styles.breadcrumbLink}>Hifz Students</a>
             <span className={styles.breadcrumbSeparator}>/</span>
             <span className={styles.breadcrumbCurrent}>Add Student</span>
           </div>

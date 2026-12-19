@@ -96,7 +96,7 @@ export default function HuffazSchoolingAddStudent() {
         }
 
         try {
-            const response = await fetch('/portal/api/huffaz_schooling_stds', {
+            const response = await fetch('/api/huffaz_schooling_stds', {
                 method: 'POST',
                 headers: getAuthHeadersFormData(),
                 body: form,
@@ -139,11 +139,11 @@ export default function HuffazSchoolingAddStudent() {
             <div className={styles.pageWrapper}>
                 <div className={styles.header}>
                     <div className={styles.breadcrumb}>
-                        <a href="/portal/dashboard" className={styles.breadcrumbLink}>Dashboard</a>
+                        <a href="/dashboard" className={styles.breadcrumbLink}>Dashboard</a>
                         <span className={styles.breadcrumbSeparator}>/</span>
-                        <a href="/portal/AlGhaffar" className={styles.breadcrumbLink}>Al-Ghaffar Branch</a>
+                        <a href="/AlGhaffar" className={styles.breadcrumbLink}>Al-Ghaffar Branch</a>
                         <span className={styles.breadcrumbSeparator}>/</span>
-                        <a href="/portal/AlGhaffar/HuffazSchooling" className={styles.breadcrumbLink}>Huffaz Schooling</a>
+                        <a href="/AlGhaffar/HuffazSchooling" className={styles.breadcrumbLink}>Huffaz Schooling</a>
                         <span className={styles.breadcrumbSeparator}>/</span>
                         <span className={styles.breadcrumbCurrent}>Add Student</span>
                     </div>

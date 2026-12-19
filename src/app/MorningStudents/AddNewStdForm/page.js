@@ -137,7 +137,7 @@ export default function AddMorningStudent() {
     }
 
     try {
-      const response = await fetch('/portal/api/morn_stds', {
+      const response = await fetch('/api/morn_stds', {
         method: 'POST',
         headers: getAuthHeadersFormData(),
         body: form,
@@ -192,9 +192,9 @@ export default function AddMorningStudent() {
       <div className={styles.pageWrapper}>
         <div className={styles.header}>
           <div className={styles.breadcrumb}>
-            <a href="/portal/dashboard" className={styles.breadcrumbLink}>Dashboard</a>
+            <a href="/dashboard" className={styles.breadcrumbLink}>Dashboard</a>
             <span className={styles.breadcrumbSeparator}>/</span>
-            <a href="/portal/MorningStudents" className={styles.breadcrumbLink}>Morning Students</a>
+            <a href="/MorningStudents" className={styles.breadcrumbLink}>Morning Students</a>
             <span className={styles.breadcrumbSeparator}>/</span>
             <span className={styles.breadcrumbCurrent}>Add Student</span>
           </div>

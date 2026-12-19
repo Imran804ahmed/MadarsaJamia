@@ -180,10 +180,10 @@ function ViewProfile() {
     const fetchAll = async () => {
       try {
         const [marksRes, yakRes, sahRes, shashRes] = await Promise.all([
-          fetch(`/portal/api/morn_stds_table?std_class=${parsed.std_class}&roll_number=${parsed.roll_number}`, { headers: getAuthHeaders() }),
-          fetch(`/portal/api/morn_class_settings?std_class=${parsed.std_class}&exam_type=yak`, { headers: getAuthHeaders() }),
-          fetch(`/portal/api/morn_class_settings?std_class=${parsed.std_class}&exam_type=sah`, { headers: getAuthHeaders() }),
-          fetch(`/portal/api/morn_class_settings?std_class=${parsed.std_class}&exam_type=shash`, { headers: getAuthHeaders() }),
+          fetch(`/api/morn_stds_table?std_class=${parsed.std_class}&roll_number=${parsed.roll_number}`, { headers: getAuthHeaders() }),
+          fetch(`/api/morn_class_settings?std_class=${parsed.std_class}&exam_type=yak`, { headers: getAuthHeaders() }),
+          fetch(`/api/morn_class_settings?std_class=${parsed.std_class}&exam_type=sah`, { headers: getAuthHeaders() }),
+          fetch(`/api/morn_class_settings?std_class=${parsed.std_class}&exam_type=shash`, { headers: getAuthHeaders() }),
         ]);
         const [marksJson, yakJson, sahJson, shashJson] = await Promise.all([
           marksRes.json(), yakRes.json(), sahRes.json(), shashRes.json(),
@@ -233,8 +233,8 @@ function ViewProfile() {
     }
 
     const fontFiles = [
-      { family: 'Jameel', url: '/portal/fonts/Jameel%20Noori%20Nastaleeq%20Regular.ttf' },
-      { family: 'Faiz', url: '/portal/fonts/Faiz%20Lahori%20Nastaleeq%20Regular.ttf' },
+      { family: 'Jameel', url: '/fonts/Jameel%20Noori%20Nastaleeq%20Regular.ttf' },
+      { family: 'Faiz', url: '/fonts/Faiz%20Lahori%20Nastaleeq%20Regular.ttf' },
     ];
 
     const encoded = await Promise.all(
@@ -421,7 +421,7 @@ function ViewProfile() {
                 <span className={styles.logoTopInstName}>Jamia Ali Madarsa</span>
                 <span className={styles.logoTopInstSub}>Islamic Educational Institution</span>
               </div>
-              <img src="/portal/jamia_ali_logo.png" alt="Jamia Ali Logo" className={styles.logoTopImage} />
+              <img src="/jamia_ali_logo.png" alt="Jamia Ali Logo" className={styles.logoTopImage} />
             </div>
             <div className={styles.reportHeader}>
               <div className={styles.headerDecoration}></div>
@@ -444,7 +444,7 @@ function ViewProfile() {
               <div className={styles.summaryContent}>
                 <div className={styles.profileImageWrapper}>
                   {student.std_picture ? (
-                    <img src={`/portal${student.std_picture}`} alt="Student" className={styles.profileImage} />
+                    <img src={`${student.std_picture}`} alt="Student" className={styles.profileImage} />
                   ) : (
                     <img
                       src="https://ui-avatars.com/api/?name=Student&background=f8fafc&color=0f3d66&size=160&bold=true"
@@ -705,7 +705,7 @@ function ViewProfile() {
                   <h1 className={styles.simpleInstName}>Jamia Ali Madarsa</h1>
                   <p className={styles.simpleInstSub}>Islamic Educational Institution — Morning Student</p>
                 </div>
-                <img src="/portal/jamia_ali_logo.png" alt="Jamia Ali Logo" className={styles.simpleLogoImage} />
+                <img src="/jamia_ali_logo.png" alt="Jamia Ali Logo" className={styles.simpleLogoImage} />
               </div>
               <div className={styles.simpleTitleRow}>
                 <span className={styles.simpleReportTitle}>YEARLY REPORT</span>
@@ -720,7 +720,7 @@ function ViewProfile() {
                 <div className={styles.simpleStudentRow}>
                   <div className={styles.simpleProfileImgWrapper}>
                     {student.std_picture ? (
-                      <img src={`/portal${student.std_picture}`} alt="Student" className={styles.simpleProfileImage} />
+                      <img src={`${student.std_picture}`} alt="Student" className={styles.simpleProfileImage} />
                     ) : (
                       <img
                         src="https://ui-avatars.com/api/?name=Student&background=ffffff&color=000000&size=160&bold=true"

@@ -228,7 +228,7 @@ export default function AddUserProfile() {
 
     // Send FormData instead of JSON
     try {
-      const response = await fetch('/portal/api/morn_stds', {
+      const response = await fetch('/api/morn_stds', {
         method: 'POST',
         headers: getAuthHeadersFormData(),
         body: form, // Automatically sets content-type to multipart/form-data

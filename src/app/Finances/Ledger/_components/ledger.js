@@ -7,7 +7,7 @@ import { ShowFinPageTo } from '../../../utils/constants';
 import { getAuthHeaders } from '../../../utils/getAuthHeaders.js';
 import s from '../Ledger.module.css';
 
-export const API = '/portal/api/finance/ledger';
+export const API = '/api/finance/ledger';
 export const CURRENCIES = ['PKR', 'USD', 'AED', 'SAR', 'GBP', 'EUR'];
 export const TYPE_LABELS = { IN: 'Official Receipt', OUT: 'Payment Voucher', TRF: 'Transfer', JV: 'Journal', OB: 'Opening Balance', REV: 'Reversal', CLR: 'Cheque Clearing' };
 

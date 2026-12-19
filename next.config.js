@@ -26,7 +26,7 @@
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  basePath: '/portal',          // important for jamiaali.com/portal
+  // basePath removed: app is served at the domain root (portal.fikreakhirat.com)
   output: 'standalone',
   reactStrictMode: false,           // creates a self-contained server bundle
   // assetPrefix is usually NOT needed if basePath is set

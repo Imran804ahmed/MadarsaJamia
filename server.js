@@ -26,6 +26,6 @@ const HOST = '127.0.0.1';
 
 app.prepare().then(() => {
   createServer((req, res) => handle(req, res)).listen(PORT, HOST, () => {
-    console.log(`> Ready on http://${HOST}:${PORT}/portal`);
+    console.log(`> Ready on http://${HOST}:${PORT}`);
   });
 });

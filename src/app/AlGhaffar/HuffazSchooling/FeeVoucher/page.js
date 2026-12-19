@@ -89,7 +89,7 @@ function FeeVoucher() {
         try {
             const params = new URLSearchParams({ roll_number: roll });
             if (year) params.set('year', year);
-            const res = await fetch(`/portal/api/huffaz_schooling_fees?${params}`, { headers: getAuthHeaders() });
+            const res = await fetch(`/api/huffaz_schooling_fees?${params}`, { headers: getAuthHeaders() });
             const json = await res.json();
             setFeeHistory(json.data ?? []);
         } catch (err) { console.error(err); }
@@ -100,7 +100,7 @@ function FeeVoucher() {
         setLoadingStudent(true);
         try {
             const res = await fetch(
-                `/portal/api/huffaz_schooling_stds?roll_number=${encodeURIComponent(roll)}`,
+                `/api/huffaz_schooling_stds?roll_number=${encodeURIComponent(roll)}`,
                 { headers: getAuthHeaders() }
             );
             const json = await res.json();
@@ -170,7 +170,7 @@ function FeeVoucher() {
         if (!confirm('کیا آپ واقعی یہ ریکارڈ حذف کرنا چاہتے ہیں؟')) return;
         setDeletingId(id);
         try {
-            const res = await fetch('/portal/api/huffaz_schooling_fees', {
+            const res = await fetch('/api/huffaz_schooling_fees', {
                 method: 'DELETE',
                 headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id }),
@@ -218,7 +218,7 @@ function FeeVoucher() {
         e.preventDefault();
         setIsUpdating(true);
         try {
-            const res = await fetch('/portal/api/huffaz_schooling_fees', {
+            const res = await fetch('/api/huffaz_schooling_fees', {
                 method: 'PUT',
                 headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: editRecord.id, ...editForm }),
@@ -265,7 +265,7 @@ function FeeVoucher() {
                 std_fname: student.std_fname,
                 ...form,
             };
-            const res = await fetch('/portal/api/huffaz_schooling_fees', {
+            const res = await fetch('/api/huffaz_schooling_fees', {
                 method: 'POST',
                 headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
@@ -423,7 +423,7 @@ function FeeVoucher() {
                 <div style={{ position: 'fixed', left: '-9999px', top: 0, zIndex: -1 }}>
                     <div id="historyVoucherSheet" className={styles.voucherSheet} style={{ width: '340px' }}>
                         <div className={styles.voucherHeader}>
-                            <img src="/portal/jamia_ali_white_logo.png" alt="Jamia Ali Logo" className={styles.voucherLogo} />
+                            <img src="/jamia_ali_white_logo.png" alt="Jamia Ali Logo" className={styles.voucherLogo} />
                             <div className={styles.voucherDivider}></div>
                             <p className={styles.voucherInstitution}>Al-Ghaffar Jamia Sub Branch</p>
                             <p className={styles.voucherBranch}>Huffaz Schooling System — جامعہ الغفار</p>
@@ -501,7 +501,7 @@ function FeeVoucher() {
 
                         {/* Report Header */}
                         <div style={{ background: 'linear-gradient(135deg, #042f20 0%, #064e3b 50%, #0f766e 100%)', padding: '28px 36px 22px', display: 'flex', alignItems: 'center', gap: '20px' }}>
-                            <img src="/portal/jamia_ali_white_logo.png" alt="Logo" style={{ height: '52px', width: 'auto', filter: 'brightness(0) invert(1)' }} />
+                            <img src="/jamia_ali_white_logo.png" alt="Logo" style={{ height: '52px', width: 'auto', filter: 'brightness(0) invert(1)' }} />
                             <div style={{ flex: 1 }}>
                                 <div style={{ color: 'rgba(255,255,255,0.65)', fontSize: '10px', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '4px' }}>Al-Ghaffar Jamia Sub Branch — Huffaz Schooling System</div>
                                 <div style={{ color: '#fff', fontSize: '20px', fontWeight: 900, lineHeight: 1.2 }}>Fee Payment Report / فیس ادائیگی رپورٹ</div>
@@ -934,7 +934,7 @@ function FeeVoucher() {
                                         {/* Header */}
                                         <div className={styles.voucherHeader}>
                                             <img
-                                                src="/portal/jamia_ali_white_logo.png"
+                                                src="/jamia_ali_white_logo.png"
                                                 alt="Jamia Ali Logo"
                                                 className={styles.voucherLogo}
                                             />

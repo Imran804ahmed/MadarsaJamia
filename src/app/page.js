@@ -42,7 +42,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const res = await fetch('/portal/api/login', {
+      const res = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -97,7 +97,7 @@ export default function LoginPage() {
           <div className={styles.cardHeader}>
             <div className={styles.logoWrapper}>
               <img
-                src="/portal/favicon.png"
+                src="/favicon.png"
                 alt="Jamia Ali Madarsa logo"
                 className={styles.logo}
               />

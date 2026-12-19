@@ -98,7 +98,7 @@ export default function EvenStdResultLayout() {
   useEffect(() => {
     const minDelay = new Promise(resolve => setTimeout(resolve, 1200));
     Promise.all([
-      fetch('/portal/api/admin/page-settings').then(r => r.json()).catch(() => null),
+      fetch('/api/admin/page-settings').then(r => r.json()).catch(() => null),
       minDelay,
     ]).then(([data]) => {
       if (data && data.success) {
@@ -111,7 +111,7 @@ export default function EvenStdResultLayout() {
 
   if (pageActive === null) return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f0f4f8' }}>
-      <img src="/portal/1203.gif" alt="Loading..." style={{  width: "50%", height: "50%", objectFit: 'contain' }} />
+      <img src="/1203.gif" alt="Loading..." style={{  width: "50%", height: "50%", objectFit: 'contain' }} />
     </div>
   );
   if (!pageActive) return <PageUnavailableScreen />;
@@ -143,8 +143,8 @@ function EvenStdResult({ examType }) {
     setLoading(true);
     try {
       const [stdRes, settRes] = await Promise.all([
-        fetch(`/portal/api/even_std_result?roll_number=${rollNumber}&std_class=${selectedClass}`),
-        fetch(`/portal/api/even_class_settings?std_class=${selectedClass}&exam_type=${examType}`),
+        fetch(`/api/even_std_result?roll_number=${rollNumber}&std_class=${selectedClass}`),
+        fetch(`/api/even_class_settings?std_class=${selectedClass}&exam_type=${examType}`),
       ]);
       const json = await stdRes.json();
       const settJson = await settRes.json();
@@ -168,8 +168,8 @@ function EvenStdResult({ examType }) {
     if (!fontLoadPromise) {
       fontLoadPromise = (async () => {
         const fontFiles = [
-          { family: 'Jameel', url: '/portal/fonts/Jameel%20Noori%20Nastaleeq%20Regular.ttf' },
-          { family: 'Faiz', url: '/portal/fonts/Faiz%20Lahori%20Nastaleeq%20Regular.ttf' },
+          { family: 'Jameel', url: '/fonts/Jameel%20Noori%20Nastaleeq%20Regular.ttf' },
+          { family: 'Faiz', url: '/fonts/Faiz%20Lahori%20Nastaleeq%20Regular.ttf' },
         ];
         const encoded = await Promise.all(fontFiles.map(async ({ family, url }) => {
           const res = await fetch(url);
@@ -246,7 +246,7 @@ function EvenStdResult({ examType }) {
       {/* ── Search Card ─────────────────────────────────────── */}
       <div className={styles.searchCard}>
         <div className={styles.searchHeader}>
-          <img src="/portal/jamia_ali_logo.png" alt="Jamia Ali Logo" className={styles.searchLogo} />
+          <img src="/jamia_ali_logo.png" alt="Jamia Ali Logo" className={styles.searchLogo} />
           <div className={styles.searchTitleBlock}>
             <h1 className={styles.searchTitle}>Jamia Ali Madarsa</h1>
             <p className={styles.searchSubtitle}>Islamic Educational Institution — Evening Students</p>
@@ -319,7 +319,7 @@ function EvenStdResult({ examType }) {
                   <span className={styles.reportInstName}>Jamia Ali Madarsa</span>
                   <span className={styles.reportInstSub}>Islamic Educational Institution</span>
                 </div>
-                <img src="/portal/jamia_ali_white_logo.png" alt="Logo" className={styles.reportLogo} />
+                <img src="/jamia_ali_white_logo.png" alt="Logo" className={styles.reportLogo} />
               </div>
               <div className={styles.reportTitleRow}>
                 <span className={styles.reportTitle} lang="ur" dir="rtl">{EXAM_LABELS[examType]?.title || EXAM_LABELS.yak.title}</span>
@@ -332,7 +332,7 @@ function EvenStdResult({ examType }) {
               <div className={styles.studentPhoto}>
                 {student.std_picture && !photoError ? (
                   <img
-                    src={`/portal${student.std_picture}`}
+                    src={`${student.std_picture}`}
                     alt="Student"
                     className={styles.photoImg}
                     onError={() => setPhotoError(true)}

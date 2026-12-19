@@ -6,11 +6,11 @@ import SessionGuard from "../../components/SessionGuard";
 import { ShowAdminPageTo } from '../../utils/constants';
 
 const PAGE_URLS = {
-    RequestForm:   '/portal/request',
-    MornStdResult: '/portal/morn_std_result',
-    EvenStdResult: '/portal/even_std_result',
-    EvenStdCard:   '/portal/even_std_card',
-    MornStdCard:   '/portal/morn_std_card',
+    RequestForm:   '/request',
+    MornStdResult: '/morn_std_result',
+    EvenStdResult: '/even_std_result',
+    EvenStdCard:   '/even_std_card',
+    MornStdCard:   '/morn_std_card',
 };
 
 // Exam periods available for MornStdResult / EvenStdResult — controls which result shows on the respective portal page
@@ -58,7 +58,7 @@ export default function PageAccessPage() {
     const fetchPages = async () => {
         setLoading(true);
         try {
-            const res = await fetch('/portal/api/admin/page-settings');
+            const res = await fetch('/api/admin/page-settings');
             const data = await res.json();
             const ALLOWED = ['RequestForm', 'MornStdResult', 'EvenStdResult', 'EvenStdCard', 'MornStdCard'];
             if (data.success) setPages(data.data.filter(p => ALLOWED.includes(p.page_name)));
@@ -75,7 +75,7 @@ export default function PageAccessPage() {
         setError('');
         setSuccess('');
         try {
-            const res = await fetch('/portal/api/admin/page-settings', {
+            const res = await fetch('/api/admin/page-settings', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ page_name, is_active: newActive }),
@@ -100,7 +100,7 @@ export default function PageAccessPage() {
         const prevPages = pages;
         setPages(prev => prev.map(p => p.page_name === page_name ? { ...p, result_exam_type } : p));
         try {
-            const res = await fetch('/portal/api/admin/page-settings', {
+            const res = await fetch('/api/admin/page-settings', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ page_name, result_exam_type }),

@@ -86,7 +86,7 @@ function EditProfile() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const data = await fetch('/portal/api/users', { headers: getAuthHeaders() });
+        const data = await fetch('/api/users', { headers: getAuthHeaders() });
         const response = await data.json();
         setStudents(response.data);
 
@@ -231,7 +231,7 @@ function EditProfile() {
     }
 
     try {
-      const response = await fetch('/portal/api/users', {
+      const response = await fetch('/api/users', {
         method: 'PUT',
         headers: getAuthHeadersFormData(),
         body: formDataToSend,
@@ -325,9 +325,9 @@ function EditProfile() {
       <div className={styles.pageWrapper}>
         <div className={styles.header}>
           <div className={styles.breadcrumb}>
-            <a href="/portal/dashboard" className={styles.breadcrumbLink}>Dashboard</a>
+            <a href="/dashboard" className={styles.breadcrumbLink}>Dashboard</a>
             <span className={styles.breadcrumbSeparator}>/</span>
-            <a href="/portal/HifzStudents" className={styles.breadcrumbLink}>Hifz Students</a>
+            <a href="/HifzStudents" className={styles.breadcrumbLink}>Hifz Students</a>
             <span className={styles.breadcrumbSeparator}>/</span>
             <span className={styles.breadcrumbCurrent}>Edit Student</span>
           </div>
@@ -342,7 +342,7 @@ function EditProfile() {
               <div className={styles.profileImageWrapper}>
                 {previewImage || formData.stdpicture ? (
                   <img
-                    src={previewImage ? previewImage : `/portal${formData.stdpicture}`}
+                    src={previewImage ? previewImage : `${formData.stdpicture}`}
                     alt="Preview"
                     className={styles.profileImage}
                   />

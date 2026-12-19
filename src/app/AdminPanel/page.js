@@ -162,7 +162,7 @@ function AdminPanelInner() {
     const fetchUsers = async () => {
         setLoading(true);
         try {
-            const res = await fetch('/portal/api/admin/users');
+            const res = await fetch('/api/admin/users');
             const data = await res.json();
             if (data.success) setUsers(data.data);
         } catch {
@@ -202,7 +202,7 @@ function AdminPanelInner() {
         }
         setSubmitting(true);
         try {
-            const res = await fetch('/portal/api/admin/users', {
+            const res = await fetch('/api/admin/users', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ ...formData, session_status: Number(formData.session_status) }),
@@ -258,7 +258,7 @@ function AdminPanelInner() {
             if (editData.password.trim()) payload.password = editData.password.trim();
             // if password was cleared entirely, keep existing (don't send blank)
 
-            const res = await fetch('/portal/api/admin/users', {
+            const res = await fetch('/api/admin/users', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
@@ -297,7 +297,7 @@ function AdminPanelInner() {
         setError('');
         setSuccess('');
         try {
-            const res = await fetch('/portal/api/admin/users', {
+            const res = await fetch('/api/admin/users', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id, is_active: newActive }),
@@ -323,7 +323,7 @@ function AdminPanelInner() {
         setError('');
         setSuccess('');
         try {
-            const res = await fetch('/portal/api/admin/users', {
+            const res = await fetch('/api/admin/users', {
                 method: 'DELETE',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id }),
@@ -340,7 +340,7 @@ function AdminPanelInner() {
         }
     };
 
-    const getSubjApi = (session) => session === 'evening' ? '/portal/api/even_class_settings' : '/portal/api/morn_class_settings';
+    const getSubjApi = (session) => session === 'evening' ? '/api/even_class_settings' : '/api/morn_class_settings';
 
     const loadSubjSettings = async (cls, exam, session = subjSession) => {
         setSubjLoading(true);

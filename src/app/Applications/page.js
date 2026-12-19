@@ -54,7 +54,7 @@ export default function ApplicationsPage() {
     const fetchApplications = async () => {
         setLoading(true);
         try {
-            const res = await fetch('/portal/api/applications', { headers: getAuthHeaders() });
+            const res = await fetch('/api/applications', { headers: getAuthHeaders() });
             const data = await res.json();
             if (data.success) setApplications(data.data);
         } catch (err) {
@@ -66,7 +66,7 @@ export default function ApplicationsPage() {
 
     const handleDelete = async (id) => {
         try {
-            const res = await fetch('/portal/api/applications', {
+            const res = await fetch('/api/applications', {
                 method: 'DELETE',
                 headers: getAuthHeaders(),
                 body: JSON.stringify({ id }),
@@ -86,7 +86,7 @@ export default function ApplicationsPage() {
     const handleStatusChange = async (id, status) => {
         setStatusUpdating(id);
         try {
-            const res = await fetch('/portal/api/applications', {
+            const res = await fetch('/api/applications', {
                 method: 'PUT',
                 headers: getAuthHeaders(),
                 body: JSON.stringify({ id, status }),
@@ -203,7 +203,7 @@ export default function ApplicationsPage() {
                         <div className={styles.headerRight}>
                             <button
                                 className={styles.newRequestBtn}
-                                onClick={() => window.open('/portal/request', '_blank')}
+                                onClick={() => window.open('/request', '_blank')}
                             >
                                 + New Request / نئی درخواست
                             </button>

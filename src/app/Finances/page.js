@@ -424,11 +424,11 @@ export default function Finances() {
     const [cardSource, setCardSource] = useState('legacy');
     const applyLedgerTotals = async () => {
         try {
-            const metaRes = await fetch('/portal/api/finance/ledger/meta', { headers: getAuthHeaders() });
+            const metaRes = await fetch('/api/finance/ledger/meta', { headers: getAuthHeaders() });
             if (!metaRes.ok) return;
             const meta = (await metaRes.json()).data;
             if (meta?.settings?.ledger_live !== '1') return;
-            const balRes = await fetch('/portal/api/finance/ledger/reports/balances?currency=PKR', { headers: getAuthHeaders() });
+            const balRes = await fetch('/api/finance/ledger/reports/balances?currency=PKR', { headers: getAuthHeaders() });
             if (!balRes.ok) return;
             const bal = (await balRes.json()).data;
             const f = (minor) => new Intl.NumberFormat().format(minor / 100);
@@ -1550,7 +1550,7 @@ export default function Finances() {
 
                             <div className={styles.loader}>
                                 <img
-                                    src="/portal/1203.gif"
+                                    src="/1203.gif"
                                     // src="https://miro.medium.com/v2/resize:fit:1400/0*4Gzjgh9Y7Gu8KEtZ.gif"
                                     alt="Loading..."
                                     style={{ width: '50%', height: '50%' }} // Adjust size as needed

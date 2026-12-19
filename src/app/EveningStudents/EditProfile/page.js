@@ -54,7 +54,7 @@ function EditProfile() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const data = await fetch('/portal/api/even_stds', { headers: getAuthHeaders() });
+        const data = await fetch('/api/even_stds', { headers: getAuthHeaders() });
         const response = await data.json();
         setStudents(response.data);
 
@@ -64,10 +64,10 @@ function EditProfile() {
         if (foundStudent) {
           try {
             const [marksResp, yakResp, sahResp, shashResp] = await Promise.all([
-              fetch(`/portal/api/even_stds_table?std_class=${foundStudent.std_class}&roll_number=${foundStudent.roll_number}`, { headers: getAuthHeaders() }),
-              fetch(`/portal/api/even_class_settings?std_class=${foundStudent.std_class}&exam_type=yak`, { headers: getAuthHeaders() }),
-              fetch(`/portal/api/even_class_settings?std_class=${foundStudent.std_class}&exam_type=sah`, { headers: getAuthHeaders() }),
-              fetch(`/portal/api/even_class_settings?std_class=${foundStudent.std_class}&exam_type=shash`, { headers: getAuthHeaders() }),
+              fetch(`/api/even_stds_table?std_class=${foundStudent.std_class}&roll_number=${foundStudent.roll_number}`, { headers: getAuthHeaders() }),
+              fetch(`/api/even_class_settings?std_class=${foundStudent.std_class}&exam_type=yak`, { headers: getAuthHeaders() }),
+              fetch(`/api/even_class_settings?std_class=${foundStudent.std_class}&exam_type=sah`, { headers: getAuthHeaders() }),
+              fetch(`/api/even_class_settings?std_class=${foundStudent.std_class}&exam_type=shash`, { headers: getAuthHeaders() }),
             ]);
             const [settYak, settSah, settShash] = await Promise.all([yakResp.json(), sahResp.json(), shashResp.json()]);
             setSkippedByExam({
@@ -308,7 +308,7 @@ function EditProfile() {
     });
 
     try {
-      const response = await fetch('/portal/api/even_stds', { method: 'PUT', headers: getAuthHeadersFormData(), body: formDataToSend });
+      const response = await fetch('/api/even_stds', { method: 'PUT', headers: getAuthHeadersFormData(), body: formDataToSend });
       if (response.ok) {
         setPopupMessage('Form submitted successfully!');
         setPopupType('success');
@@ -334,7 +334,7 @@ function EditProfile() {
     });
 
     try {
-      const response = await fetch('/portal/api/even_stds_table', {
+      const response = await fetch('/api/even_stds_table', {
         method: 'PUT',
         headers: getAuthHeaders(),
         body: JSON.stringify(subjectData),
@@ -382,9 +382,9 @@ function EditProfile() {
       <div className={styles.pageWrapper}>
         <div className={styles.header}>
           <div className={styles.breadcrumb}>
-            <a href="/portal/dashboard" className={styles.breadcrumbLink}>Dashboard</a>
+            <a href="/dashboard" className={styles.breadcrumbLink}>Dashboard</a>
             <span className={styles.breadcrumbSeparator}>/</span>
-            <a href="/portal/EveningStudents" className={styles.breadcrumbLink}>Evening Students</a>
+            <a href="/EveningStudents" className={styles.breadcrumbLink}>Evening Students</a>
             <span className={styles.breadcrumbSeparator}>/</span>
             <span className={styles.breadcrumbCurrent}>Edit Student</span>
           </div>
@@ -399,7 +399,7 @@ function EditProfile() {
               <div className={styles.profileImageWrapper}>
                 {previewImage || formData.stdpicture ? (
                   <img
-                    src={previewImage ? previewImage : `/portal${formData.stdpicture}`}
+                    src={previewImage ? previewImage : `${formData.stdpicture}`}
                     alt="Preview"
                     className={styles.profileImage}
                   />

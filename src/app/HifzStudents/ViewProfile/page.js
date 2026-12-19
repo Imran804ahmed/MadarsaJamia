@@ -37,7 +37,7 @@ function ViewProfile() {
     // showing the stale snapshot that was cached when "View" was clicked.
     const fetchLatest = async () => {
       try {
-        const res = await fetch('/portal/api/users', { headers: getAuthHeaders() });
+        const res = await fetch('/api/users', { headers: getAuthHeaders() });
         const response = await res.json();
         const fresh = (response.data || []).find((s) => String(s.id) == String(id));
         if (fresh) {
@@ -235,7 +235,7 @@ function ViewProfile() {
               <span className={styles.logoTopInstName}>Jamia Ali Madarsa</span>
               <span className={styles.logoTopInstSub}>Islamic Educational Institution</span>
             </div>
-            <img src="/portal/jamia_ali_logo.png" alt="Jamia Ali Logo" className={styles.logoTopImage} />
+            <img src="/jamia_ali_logo.png" alt="Jamia Ali Logo" className={styles.logoTopImage} />
           </div>
           {/* Header */}
           <div className={styles.reportHeader}>
@@ -257,7 +257,7 @@ function ViewProfile() {
               <div className={styles.profileImageWrapper}>
                 {student.std_picture ? (
                   <img
-                    src={`/portal${student.std_picture}`}
+                    src={`${student.std_picture}`}
                     alt="Student"
                     className={styles.profileImage}
                   />

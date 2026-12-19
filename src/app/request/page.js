@@ -56,7 +56,7 @@ export default function ApplyPage() {
     const [pageActive, setPageActive] = useState(null);
 
     useEffect(() => {
-        fetch('/portal/api/admin/page-settings')
+        fetch('/api/admin/page-settings')
             .then(r => r.json())
             .then(data => {
                 if (data.success) {
@@ -88,7 +88,7 @@ export default function ApplyPage() {
         setLoading(true);
         setError('');
         try {
-            const res = await fetch('/portal/api/applications', {
+            const res = await fetch('/api/applications', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData),
@@ -117,7 +117,7 @@ export default function ApplyPage() {
 
     if (pageActive === null) return (
         <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f0f4f8' }}>
-            <img src="/portal/1203.gif" alt="Loading..." style={{ width: "50%", height: "50%", objectFit: 'contain' }} />
+            <img src="/1203.gif" alt="Loading..." style={{ width: "50%", height: "50%", objectFit: 'contain' }} />
         </div>
     );
     if (!pageActive) return <PageUnavailableScreen />;

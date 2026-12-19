@@ -125,7 +125,7 @@ const getPhotoPlaceholder = () => {
 // Resolves to the photo URL if it loads, otherwise to the placeholder
 const resolvePhoto = (picture) => new Promise((resolve) => {
   if (!picture) return resolve(getPhotoPlaceholder());
-  const src = `/portal${picture}`;
+  const src = `${picture}`;
   const img = new Image();
   img.onload = () => resolve(src);
   img.onerror = () => resolve(getPhotoPlaceholder());
@@ -186,8 +186,8 @@ function CombinedResult() {
       return;
     }
     const fontFiles = [
-      { family: 'Jameel', url: '/portal/fonts/Jameel%20Noori%20Nastaleeq%20Regular.ttf' },
-      { family: 'Faiz', url: '/portal/fonts/Faiz%20Lahori%20Nastaleeq%20Regular.ttf' },
+      { family: 'Jameel', url: '/fonts/Jameel%20Noori%20Nastaleeq%20Regular.ttf' },
+      { family: 'Faiz', url: '/fonts/Faiz%20Lahori%20Nastaleeq%20Regular.ttf' },
     ];
     const encoded = await Promise.all(
       fontFiles.map(async ({ family, url }) => {
@@ -363,7 +363,7 @@ function CombinedResult() {
     setEdits({}); setRowStatus({}); setVisibleSubjs({}); setSkippedSubjs({}); setSubjectNames({}); setSubjectMaxMarks({});
     const load = async () => {
       try {
-        const res = await fetch(`/portal/api/morn_class_settings?std_class=${selectedClass}&exam_type=${selectedExam}`, { headers: getAuthHeaders() });
+        const res = await fetch(`/api/morn_class_settings?std_class=${selectedClass}&exam_type=${selectedExam}`, { headers: getAuthHeaders() });
         const json = await res.json();
         if (json.success && json.data) {
           setSkippedSubjs(json.data.skipped_subjs ?? {});
@@ -379,7 +379,7 @@ function CombinedResult() {
     setVisibleSubjs({}); setSkippedSubjs({}); setSubjectNames({}); setSubjectMaxMarks({});
     const load = async () => {
       try {
-        const res = await fetch(`/portal/api/morn_class_settings?std_class=${selectedClass}&exam_type=${selectedExam}`, { headers: getAuthHeaders() });
+        const res = await fetch(`/api/morn_class_settings?std_class=${selectedClass}&exam_type=${selectedExam}`, { headers: getAuthHeaders() });
         const json = await res.json();
         if (json.success && json.data) {
           setSkippedSubjs(json.data.skipped_subjs ?? {});
@@ -395,7 +395,7 @@ function CombinedResult() {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/portal/api/morn_combined_result?std_class=${selectedClass}`, { headers: getAuthHeaders() });
+        const res = await fetch(`/api/morn_combined_result?std_class=${selectedClass}`, { headers: getAuthHeaders() });
         const json = await res.json();
         setStudents(json.success ? (json.data ?? []) : []);
       } catch (err) {
@@ -484,7 +484,7 @@ function CombinedResult() {
     }
     setSavingRows((prev) => new Set([...prev, rollNumber]));
     try {
-      const res = await fetch('/portal/api/morn_combined_result', {
+      const res = await fetch('/api/morn_combined_result', {
         method: 'PUT', headers: getAuthHeaders(), body: JSON.stringify(payload),
       });
       const json = await res.json();
@@ -515,7 +515,7 @@ function CombinedResult() {
     const rollNumber = student.roll_number;
     setDeletingRows((prev) => new Set([...prev, rollNumber]));
     try {
-      const res = await fetch(`/portal/api/morn_combined_result?roll_number=${rollNumber}&std_class=${selectedClass}`, { method: 'DELETE', headers: getAuthHeaders() });
+      const res = await fetch(`/api/morn_combined_result?roll_number=${rollNumber}&std_class=${selectedClass}`, { method: 'DELETE', headers: getAuthHeaders() });
       const json = await res.json();
       if (json.success) {
         setStudents((prev) => prev.filter((s) => s.roll_number !== rollNumber));
@@ -724,7 +724,7 @@ function CombinedResult() {
           {/* Export / print header — hidden on screen, shown during export */}
           <div className={styles.printHeader}>
             <div className={styles.printHeaderLogoRow}>
-              <img src="/portal/jamia_ali_logo.png" alt="Jamia Ali Logo" className={styles.printHeaderLogo} />
+              <img src="/jamia_ali_logo.png" alt="Jamia Ali Logo" className={styles.printHeaderLogo} />
 
             </div>
 
@@ -964,7 +964,7 @@ function CombinedResult() {
               return (
                 <div key={card.roll_number} data-card-pair style={{ display: 'flex', gap: '20px' }}>
                   <div data-card className={cardStyles.idCard}>
-                    <img src="/portal/FormTopImg-01.jpg" alt="" className={cardStyles.bannerImg} />
+                    <img src="/FormTopImg-01.jpg" alt="" className={cardStyles.bannerImg} />
                     <h3 className={cardStyles.cardTitle}>Student ID Card</h3>
                     <div className={cardStyles.infoBlock}>
                       {infoRows([

@@ -287,7 +287,7 @@ function GenerateReceipt() {
     }
     setIsSubmitting(true);
     try {
-      const response = await fetch("/portal/api/finance/slips", {
+      const response = await fetch("/api/finance/slips", {
         method: "POST",
         headers: getAuthHeaders(),
         body: JSON.stringify({
@@ -337,7 +337,7 @@ function GenerateReceipt() {
     });
 
     try {
-      const response = await fetch("/portal/api/finance/slips", {
+      const response = await fetch("/api/finance/slips", {
         method: "POST",
         headers: getAuthHeaders(),
         body: JSON.stringify({ ...formData, currency }),
@@ -588,7 +588,7 @@ function GenerateReceipt() {
 
   const fetchData = async (search1, search2) => {
     try {
-      const data = await fetch(`/portal/api/finance/slips?dept=${search1}&payMode=${search2}`, { headers: getAuthHeaders() });
+      const data = await fetch(`/api/finance/slips?dept=${search1}&payMode=${search2}`, { headers: getAuthHeaders() });
       const response = await data.json();
       console.log("response.data---->", response.data)
 
@@ -1061,7 +1061,7 @@ function GenerateReceipt() {
                   <h2 style={voucherInstNameStyle}>Jamia Ali Madarsa</h2>
                   <p style={voucherInstSubStyle}>{formData.slip_method}</p>
                 </div>
-                <img src="/portal/jamia_ali_white_logo.png" alt="Jamia Ali Logo" style={voucherLogoStyle} />
+                <img src="/jamia_ali_white_logo.png" alt="Jamia Ali Logo" style={voucherLogoStyle} />
               </div>
               <div style={voucherTitleRowStyle}>
                 <h3 style={voucherTitleStyle}>PAYMENT VOUCHER</h3>
@@ -1120,7 +1120,7 @@ function GenerateReceipt() {
           ) : (
           <div id="receiptSheet" style={{
             ...containerStyle,
-            backgroundImage: `url(/portal/${slip_picture}.jpg)`,
+            backgroundImage: `url(/${slip_picture}.jpg)`,
             backgroundRepeat: 'no-repeat',
             backgroundSize: '100%',
             padding: '13% 3% 1% 3%',
