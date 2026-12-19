@@ -36,7 +36,7 @@ function isRateLimited(ip) {
 
 function getClientIP(request) {
   return (
-    request.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
+    request.headers.get('x-forwarded-for')?.split(',').pop().trim() ||
     request.headers.get('x-real-ip') ||
     '0.0.0.0'
   );

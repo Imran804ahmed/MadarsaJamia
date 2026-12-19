@@ -1,5 +1,7 @@
 import { createConnection } from "../../../../lib/db.js"
 import { NextResponse } from "next/server"
+import { verifyAdminSession } from "../../../../lib/verifyAdminSession.js"
+import { ShowApplicationsPageTo } from "../../utils/constants";
 
 /* ── Rate Limiter (in-memory) ─────────────────────────────────────────────── */
 const rateLimitMap = new Map();
@@ -17,30 +19,10 @@ function isRateLimited(ip) {
 
 function getClientIP(request) {
   return (
-    request.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
+    request.headers.get('x-forwarded-for')?.split(',').pop().trim() ||
     request.headers.get('x-real-ip') ||
     '0.0.0.0'
   );
-}
-
-/* ── Admin Session Verifier ───────────────────────────────────────────────── */
-async function verifyAdminSession(request) {
-  const email_id  = request.headers.get('x-email-id');
-  const session_id = request.headers.get('x-session-id');
-  if (!email_id || !session_id) return false;
-  try {
-    const db = await createConnection();
-    const [rows] = await db.execute(
-      `SELECT s.session_id FROM sessions s
-       JOIN login l ON l.email_id = s.user_email
-       WHERE s.user_email = ? AND s.session_id = ? AND l.is_active = 1
-       LIMIT 1`,
-      [email_id, session_id]
-    );
-    return rows.length > 0;
-  } catch {
-    return false;
-  }
 }
 
 /*
@@ -74,7 +56,7 @@ async function verifyAdminSession(request) {
 */
 
 export async function GET(request) {
-  if (!await verifyAdminSession(request)) {
+  if (!await verifyAdminSession(request, ShowApplicationsPageTo)) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
   try {
@@ -186,7 +168,7 @@ export async function POST(request) {
 }
 
 export async function DELETE(request) {
-  if (!await verifyAdminSession(request)) {
+  if (!await verifyAdminSession(request, ShowApplicationsPageTo)) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
   try {
@@ -212,7 +194,7 @@ export async function DELETE(request) {
 }
 
 export async function PUT(request) {
-  if (!await verifyAdminSession(request)) {
+  if (!await verifyAdminSession(request, ShowApplicationsPageTo)) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
   try {

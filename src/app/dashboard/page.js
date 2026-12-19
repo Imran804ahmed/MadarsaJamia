@@ -1,5 +1,6 @@
 'use client';
 import styles from './DashboardPage.module.css';
+import { endSession } from '../utils/endSession';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import SessionGuard from "../components/SessionGuard";
@@ -119,7 +120,7 @@ export default function DashboardPage() {
         // document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
 
         // Redirect to login page
-        ['token', 'session_id', 'user_email', 'userDetails'].forEach(k => localStorage.removeItem(k));
+        endSession();
         router.push("/");
     };
 

@@ -8,7 +8,7 @@ import SessionGuard from '../../components/SessionGuard';
 import { ShowFinPageTo } from '../../utils/constants';
 import { getAuthHeaders } from '../../utils/getAuthHeaders.js';
 // import { decryptValue } from '../../../../encryption';
-import { decryptValue } from '../../../../lib/encryption';
+// decryptValue is server-only (lib/encryption.js) and must not be imported into a client page.
 import { superHeadOf, subHeadsOf, topLevelOptions } from '../../../../lib/finance/heads.mjs';
 
 // Fixed width/viewport used only while capturing the receipt/voucher for PDF/JPG

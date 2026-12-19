@@ -2,7 +2,6 @@ import crypto from "crypto";
 
 
 const ALGORITHM = "aes-256-cbc";
-// const SECRET = '9f3d8c7a2e1b4c6d9a0f3e8b7c2d1a6f4e9b8c7d5a3f1e2c6b9d0a7e4f3c2b1';
 const SECRET = process.env.APP_ENCRYPTION_SECRET;
 
 if (!SECRET) {
@@ -18,7 +17,6 @@ function generateKey(secretKey) {
 export function encryptValue(value) {
     if (value === null || value === undefined) return value;
 
-    console.log("SECRET---->", SECRET)
     const key = generateKey(SECRET);
     const iv = crypto.randomBytes(16);
 

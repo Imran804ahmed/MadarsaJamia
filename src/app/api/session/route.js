@@ -1,104 +1,75 @@
 import { createConnection } from "../../../../lib/db.js";
 import { NextResponse } from "next/server";
+import { SESSION_ABSOLUTE_HOURS, SESSION_IDLE_MINUTES } from "../../../../lib/session.mjs";
 
-const SESSION_LIFETIME_MS = 12 * 60 * 60 * 1000; // 12 hours
-
+// Session check used by SessionGuard. The session is looked up by email AND session id together,
+// and the stored session id is never returned.
 export async function POST(request) {
   try {
-    // We only need email_id and session_id for checking
-    const { email_id, session_id } = await request.json();
-
-    if (!email_id || !session_id) {
-      return NextResponse.json(
-        { error: "email_id and session_id are required" },
-        { status: 400 }
-      );
+    const { email_id, session_id } = await request.json().catch(() => ({}));
+    if (!email_id || !session_id || typeof email_id !== "string" || typeof session_id !== "string") {
+      return NextResponse.json({ error: "email_id and session_id are required" }, { status: 400 });
     }
 
     const db = await createConnection();
-
-    const user_email = email_id; // or rename your function param to user_email
-
-    const [rows] = await db.execute(
-      `
-  SELECT s.session_id, s.user_email, s.created_at, s.session_status, s.user_roll,
-         l.is_active
-  FROM sessions s
-  JOIN login l ON l.email_id = s.user_email
-  WHERE s.user_email = ?
-  ORDER BY s.created_at DESC
-  LIMIT 1
-  `,
-      [user_email]
+    const [rows] = await db.query(
+      `SELECT s.created_at, l.session_status, l.user_roll, l.is_active,
+              LEAST(s.expires_at, DATE_ADD(s.created_at, INTERVAL ${SESSION_ABSOLUTE_HOURS} HOUR)) AS ends_at,
+              TIMESTAMPDIFF(SECOND, NOW(),
+                LEAST(s.expires_at, DATE_ADD(s.created_at, INTERVAL ${SESSION_ABSOLUTE_HOURS} HOUR))) AS remaining
+         FROM sessions s JOIN login l ON l.email_id = s.user_email
+        WHERE s.user_email = ? AND s.session_id = ?
+        LIMIT 1`,
+      [email_id, session_id]
     );
 
     if (rows.length === 0) {
       return NextResponse.json(
-        {
-          correct_user: false,
-          timeout: true,
-          message: "Invalid session or user mismatch",
-        },
+        { correct_user: false, timeout: true, message: "Invalid session" },
         { status: 401 }
       );
     }
 
-    // Kick out deactivated users immediately
-    if (rows[0].is_active === 0) {
+    const session = rows[0];
+    if (session.is_active === 0) {
       return NextResponse.json(
-        {
-          correct_user: false,
-          timeout: false,
-          message: "Account deactivated",
-        },
+        { correct_user: false, timeout: false, message: "Account deactivated" },
         { status: 403 }
       );
     }
 
-    const session = rows[0];
-    const session_status = session.session_status; // Retrieve session_status from the row
+    const remainingSeconds = Math.max(0, Number(session.remaining) || 0);
+    const timeout = remainingSeconds <= 0;
 
-
-    const session_New_id = session.session_id;
-
-
-    const session_ID = session.session_id == session_id // Retrieve session_status from the row
-    console.log("session_ID--->", session_ID)
-
-    const userRoll = rows[0];
-    const user_roll = userRoll.user_roll; // Retrieve session_status from the row
-
-    // 2) Check expiration strictly: created_at + 1 minute
-    const now = new Date();
-    const createdAt = new Date(session.created_at); // from DB
-
-    const ageMs = now.getTime() - createdAt.getTime();
-    const timeout = ageMs >= SESSION_LIFETIME_MS;
-
-    const remainingMs = Math.max(0, SESSION_LIFETIME_MS - ageMs);
-    const remainingSeconds = Math.floor(remainingMs / 1000);
+    // An open page counts as activity: extend the idle deadline (never past the absolute limit).
+    if (!timeout) {
+      await db.query(
+        `UPDATE sessions
+            SET expires_at = LEAST(DATE_ADD(created_at, INTERVAL ${SESSION_ABSOLUTE_HOURS} HOUR),
+                                   DATE_ADD(NOW(), INTERVAL ${SESSION_IDLE_MINUTES} MINUTE))
+          WHERE user_email = ? AND session_id = ?`,
+        [email_id, session_id]
+      );
+    }
 
     return NextResponse.json(
       {
         correct_user: true,
-        timeout, // true if expired
-        session_ID, // Include session_status in the response
-        session_status, // Include session_status in the response
-        user_roll, // Include user_roll in the response
+        timeout,
+        session_ID: true,
+        session_status: session.session_status,
+        user_roll: session.user_roll,
         remainingSeconds,
         session_info: {
           email_id,
-          session_New_id,
-          created_at: createdAt.toISOString(),
-          expires_at: new Date(
-            createdAt.getTime() + SESSION_LIFETIME_MS
-          ).toISOString(),
+          created_at: new Date(session.created_at).toISOString(),
+          expires_at: new Date(session.ends_at).toISOString(),
         },
       },
       { status: timeout ? 402 : 200 }
     );
   } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error("session check error:", error);
+    return NextResponse.json({ error: "Something went wrong." }, { status: 500 });
   }
 }

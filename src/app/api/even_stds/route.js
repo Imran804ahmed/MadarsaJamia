@@ -4,11 +4,13 @@ import { writeFile } from 'fs/promises';
 import path from 'path';
 import { randomUUID } from 'crypto';
 import { verifyAdminSession } from "../../../../lib/verifyAdminSession.js"
+import { saveUploadedImage, deleteUpload } from "../../../../lib/upload.mjs";
+import { ShowEvennPageTo } from "../../utils/constants";
 const fs = require('fs');
 // export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
-  if (!await verifyAdminSession(request)) {
+  if (!await verifyAdminSession(request, ShowEvennPageTo)) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
   try {
@@ -66,7 +68,7 @@ export async function GET(request) {
 
 
 export async function POST(request) {
-  if (!await verifyAdminSession(request)) {
+  if (!await verifyAdminSession(request, ShowEvennPageTo)) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
   try {
@@ -101,11 +103,7 @@ export async function POST(request) {
     let picturePath = '';
     const file = formData.get('std_picture');
     if (file && typeof file === 'object' && file.size > 0) {
-      const buffer = Buffer.from(await file.arrayBuffer());
-      const fileName = `${randomUUID()}_${file.name}`;
-      const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-      await writeFile(path.join(uploadDir, fileName), buffer);
-      picturePath = `/uploads/${fileName}`;
+      picturePath = await saveUploadedImage(file);
     }
 
     // Logic for getting the last roll number and incrementing it based on the std_class
@@ -199,7 +197,7 @@ export async function POST(request) {
 
 
 export async function DELETE(request) {
-  if (!await verifyAdminSession(request)) {
+  if (!await verifyAdminSession(request, ShowEvennPageTo)) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
   try {
@@ -271,7 +269,7 @@ export async function DELETE(request) {
 
 
 export async function PUT(request) {
-  if (!await verifyAdminSession(request)) {
+  if (!await verifyAdminSession(request, ShowEvennPageTo)) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
   try {
@@ -331,14 +329,10 @@ export async function PUT(request) {
     const roll_number = payload.roll_number;
 
     // If file uploaded, save it
+    delete payload.std_picture; // only a picture saved by the server below may be stored
     let newPicturePath;
     if (incomingFile && incomingFile.size > 0) {
-      const buffer = Buffer.from(await incomingFile.arrayBuffer());
-      const fileName = `${randomUUID()}_${incomingFile.name}`;
-      const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-      await fs.promises.mkdir(uploadDir, { recursive: true });  // Ensure the upload directory exists
-      await writeFile(path.join(uploadDir, fileName), buffer);  // Save the file
-      newPicturePath = `/uploads/${fileName}`;
+      newPicturePath = await saveUploadedImage(incomingFile);
       payload.std_picture = newPicturePath;
     }
 
@@ -388,10 +382,7 @@ export async function PUT(request) {
 
     // Delete old file if replaced
     if (oldPicturePath && payload.std_picture && oldPicturePath !== payload.std_picture) {
-      if (typeof oldPicturePath === 'string' && oldPicturePath.startsWith('/uploads/')) {
-        const fullOldPath = path.join(process.cwd(), 'public', oldPicturePath);
-        fs.promises.unlink(fullOldPath).catch(() => { });
-      }
+      await deleteUpload(oldPicturePath);
     }
 
     return NextResponse.json({

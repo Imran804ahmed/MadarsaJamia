@@ -1,36 +1,34 @@
 import twilio from 'twilio';
+import { NextResponse } from 'next/server';
+import { requireSession } from '../../../../lib/verifyAdminSession.js';
+import { ShowAdminPageTo } from '../../utils/constants';
 
-// Your Twilio credentials (It's best to use environment variables)
-// const accountSid = process.env.TWILIO_ACCOUNT_SID;
-// const authToken = process.env.TWILIO_AUTH_TOKEN;
-const accountSid = 'AC1ec26dd3af9e515355834c73fefb9e83';
-const authToken = 'c388015d6beb22a7d19061b4d048dd5b';
-const client = twilio(accountSid, authToken);
+// Test WhatsApp sender. Admin only. Credentials come from the environment:
+//   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM (e.g. +14155238886)
+export async function POST(request) {
+    const auth = await requireSession(request, ShowAdminPageTo);
+    if (auth.response) return auth.response;
 
-// Export the named handler for the POST request
-export async function POST(req, res) {
-    // Extract phone number from the request body
-    const { phone } = await req.json();  // For Next.js 13+ you use .json() for body parsing
+    const { TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM } = process.env;
+    if (!TWILIO_ACCOUNT_SID || !TWILIO_AUTH_TOKEN || !TWILIO_WHATSAPP_FROM) {
+        return NextResponse.json({ success: false, message: 'WhatsApp is not configured.' }, { status: 503 });
+    }
+
+    const { phone } = await request.json().catch(() => ({}));
+    if (typeof phone !== 'string' || !/^\+\d{8,15}$/.test(phone)) {
+        return NextResponse.json({ success: false, message: 'Phone must be in +923001234567 format.' }, { status: 400 });
+    }
 
     try {
-        // Send WhatsApp message with a simple hello message
-        const message = await client.messages.create({
-            from: 'whatsapp:+14155238886', // Your Twilio WhatsApp number
-            body: 'Hello, this is a test message from Twilio!', // Message content
-            to: `whatsapp:${phone}`, // The phone number to send the message to
+        const client = twilio(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN);
+        await client.messages.create({
+            from: `whatsapp:${TWILIO_WHATSAPP_FROM}`,
+            body: 'Hello, this is a test message from Twilio!',
+            to: `whatsapp:${phone}`,
         });
-
-        // Return success response
-        return new Response(
-            JSON.stringify({ success: true, message: 'Message sent!' }),
-            { status: 200 }
-        );
+        return NextResponse.json({ success: true, message: 'Message sent!' });
     } catch (error) {
-        // Return error response if something goes wrong
-        return new Response(
-            JSON.stringify({ success: false, message: error.message }),
-            { status: 500 }
-        );
+        console.error('whatsapp error:', error);
+        return NextResponse.json({ success: false, message: 'Message could not be sent.' }, { status: 500 });
     }
 }
-

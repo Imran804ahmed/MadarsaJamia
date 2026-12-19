@@ -4,12 +4,14 @@ import { writeFile } from 'fs/promises';
 import path from 'path';
 import { randomUUID } from 'crypto';
 import { verifyAdminSession } from "../../../../lib/verifyAdminSession.js";
+import { saveUploadedImage, deleteUpload } from "../../../../lib/upload.mjs";
+import { ShowAlGhaffarPageTo } from "../../utils/constants";
 
 const fs = require('fs');
 export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
-    if (!await verifyAdminSession(request)) {
+    if (!await verifyAdminSession(request, ShowAlGhaffarPageTo)) {
         return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
     try {
@@ -50,7 +52,7 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-    if (!await verifyAdminSession(request)) {
+    if (!await verifyAdminSession(request, ShowAlGhaffarPageTo)) {
         return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
     try {
@@ -69,12 +71,7 @@ export async function POST(request) {
         let picturePath = '';
         const file = formData.get('std_picture');
         if (file && typeof file === 'object' && file.size > 0) {
-            const buffer = Buffer.from(await file.arrayBuffer());
-            const fileName = `${randomUUID()}_${file.name}`;
-            const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-            await fs.promises.mkdir(uploadDir, { recursive: true });
-            await writeFile(path.join(uploadDir, fileName), buffer);
-            picturePath = `/uploads/${fileName}`;
+            picturePath = await saveUploadedImage(file);
         }
 
         // Add column if it doesn't exist yet (production safe)
@@ -131,7 +128,7 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
-    if (!await verifyAdminSession(request)) {
+    if (!await verifyAdminSession(request, ShowAlGhaffarPageTo)) {
         return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
     try {
@@ -155,16 +152,9 @@ export async function PUT(request) {
         let picturePath = existingRows[0].std_picture || '';
         const file = formData.get('std_picture');
         if (file && typeof file === 'object' && file.size > 0) {
-            if (picturePath && picturePath.startsWith('/uploads/')) {
-                const oldPath = path.join(process.cwd(), 'public', picturePath);
-                fs.promises.unlink(oldPath).catch(() => {});
-            }
-            const buffer = Buffer.from(await file.arrayBuffer());
-            const fileName = `${randomUUID()}_${file.name}`;
-            const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-            await fs.promises.mkdir(uploadDir, { recursive: true });
-            await writeFile(path.join(uploadDir, fileName), buffer);
-            picturePath = `/uploads/${fileName}`;
+            const oldPicture = picturePath;
+            picturePath = await saveUploadedImage(file); // validate + save the new one first
+            await deleteUpload(oldPicture);
         }
 
         const sql = `
@@ -223,7 +213,7 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
-    if (!await verifyAdminSession(request)) {
+    if (!await verifyAdminSession(request, ShowAlGhaffarPageTo)) {
         return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
     try {
@@ -245,10 +235,7 @@ export async function DELETE(request) {
         }
 
         const picturePath = existingRows[0].std_picture;
-        if (picturePath && picturePath.startsWith('/uploads/')) {
-            const fullPath = path.join(process.cwd(), 'public', picturePath);
-            fs.promises.unlink(fullPath).catch(() => {});
-        }
+        await deleteUpload(picturePath);
 
         const [result] = await db.execute(
             'DELETE FROM huffaz_schooling_stds WHERE roll_number = ?',

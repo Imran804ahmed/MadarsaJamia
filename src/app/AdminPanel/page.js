@@ -1,5 +1,6 @@
 'use client';
 import styles from './AdminPanel.module.css';
+import { endSession } from '../utils/endSession';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, useEffect, Suspense } from 'react';
 import SessionGuard from "../components/SessionGuard";
@@ -162,7 +163,7 @@ function AdminPanelInner() {
     const fetchUsers = async () => {
         setLoading(true);
         try {
-            const res = await fetch('/api/admin/users');
+            const res = await fetch('/api/admin/users', { headers: getAuthHeaders() });
             const data = await res.json();
             if (data.success) setUsers(data.data);
         } catch {
@@ -204,7 +205,7 @@ function AdminPanelInner() {
         try {
             const res = await fetch('/api/admin/users', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders(),
                 body: JSON.stringify({ ...formData, session_status: Number(formData.session_status) }),
             });
             const data = await res.json();
@@ -260,7 +261,7 @@ function AdminPanelInner() {
 
             const res = await fetch('/api/admin/users', {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders(),
                 body: JSON.stringify(payload),
             });
             const data = await res.json();
@@ -299,7 +300,7 @@ function AdminPanelInner() {
         try {
             const res = await fetch('/api/admin/users', {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders(),
                 body: JSON.stringify({ id, is_active: newActive }),
             });
             const data = await res.json();
@@ -325,7 +326,7 @@ function AdminPanelInner() {
         try {
             const res = await fetch('/api/admin/users', {
                 method: 'DELETE',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders(),
                 body: JSON.stringify({ id }),
             });
             const data = await res.json();
@@ -394,7 +395,7 @@ function AdminPanelInner() {
 
 
     const handleLogout = () => {
-        ['token', 'session_id', 'user_email', 'userDetails'].forEach(k => localStorage.removeItem(k));
+        endSession();
         router.push('/');
     };
 

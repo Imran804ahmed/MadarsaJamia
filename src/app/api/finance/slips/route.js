@@ -1,6 +1,7 @@
 import { createConnection } from "../../../../../lib/db.js"
 import { NextResponse } from "next/server"
 import { verifyAdminSession } from "../../../../../lib/verifyAdminSession.js"
+import { ShowFinPageTo } from "../../../utils/constants";
 import { FinError } from "../../../../../lib/finance/core.mjs"
 import {
   ledgerInstalled, legacyUser, allowedLegacyNames, createLegacySlip,
@@ -31,7 +32,7 @@ export async function GET(request) {
     if (await ledgerInstalled(db)) {
       const user = await legacyUser(db, request, 'view');
       allowedNames = await allowedLegacyNames(db, user);
-    } else if (!await verifyAdminSession(request)) {
+    } else if (!await verifyAdminSession(request, ShowFinPageTo)) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
   } catch (err) {
@@ -97,7 +98,7 @@ export async function POST(request) {
       const installed = await ledgerInstalled(db);
       let user = null;
       if (installed) user = await legacyUser(db, request, 'create');
-      else if (!await verifyAdminSession(request)) {
+      else if (!await verifyAdminSession(request, ShowFinPageTo)) {
         return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
       }
       const t = await createTransfer(db, { installed, user, body });
@@ -130,7 +131,7 @@ export async function POST(request) {
       );
     }
 
-    if (!await verifyAdminSession(request)) {
+    if (!await verifyAdminSession(request, ShowFinPageTo)) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
     const [result] = await db.execute(
@@ -170,7 +171,7 @@ export async function PUT(request) {
     const installed = await ledgerInstalled(db);
     let user = null;
     if (installed) user = await legacyUser(db, request, 'create');
-    else if (!await verifyAdminSession(request)) {
+    else if (!await verifyAdminSession(request, ShowFinPageTo)) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -257,7 +258,7 @@ export async function DELETE(request) {
     const installed = await ledgerInstalled(db);
     let user = null;
     if (installed) user = await legacyUser(db, request, 'view');
-    else if (!await verifyAdminSession(request)) {
+    else if (!await verifyAdminSession(request, ShowFinPageTo)) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
 

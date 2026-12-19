@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { endSession } from '../utils/endSession';
 import { useRouter } from "next/navigation";
 
 const INACTIVITY_TIMEOUT = 10 * 60 * 1000;
@@ -138,7 +139,7 @@ export default function SessionGuard({ children, userRoll }) {
     }, []);
 
     const doRedirectToLogin = useCallback(() => {
-        ['token', 'session_id', 'user_email', 'userDetails'].forEach(k => localStorage.removeItem(k));
+        endSession();
         router.push("/");
     }, [router]);
 
@@ -205,7 +206,7 @@ export default function SessionGuard({ children, userRoll }) {
     // once the server-side session lifetime (12h) elapses, without waiting for
     // the next page load/navigation.
     useEffect(() => {
-        if (checking || !isAuthorized || !isSessionGuardEnabled) return undefined;
+        if (checking || !isAuthorized) return undefined;
 
         const interval = setInterval(async () => {
             try {
@@ -231,7 +232,7 @@ export default function SessionGuard({ children, userRoll }) {
         }, SESSION_REVALIDATE_INTERVAL);
 
         return () => clearInterval(interval);
-    }, [checking, isAuthorized, isSessionGuardEnabled, redirectToLogin]);
+    }, [checking, isAuthorized, redirectToLogin]);
 
     useEffect(() => {
         if (!checking) return undefined;
@@ -256,6 +257,8 @@ export default function SessionGuard({ children, userRoll }) {
                 const data = await response.json().catch(() => ({}));
 
                 if (!data.correct_user) { redirectToLogin(); return; }
+                // The server enforces the session limits for every user, guard on or off.
+                if (data.timeout) { redirectToLogin("Session expired. Please login again."); return; }
 
                 const sessionStatus = Number(data.session_status);
 

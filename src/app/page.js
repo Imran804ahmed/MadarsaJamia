@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { endSession } from './utils/endSession';
 import { useRouter } from 'next/navigation';
 import styles from './LoginPage.module.css';
 
@@ -14,7 +15,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    ['token', 'session_id', 'user_email', 'userDetails'].forEach(k => localStorage.removeItem(k));
+    endSession();
   }, []);
 
   const validateFields = () => {
@@ -62,7 +63,6 @@ export default function LoginPage() {
       }
 
       const data = await res.json();
-      console.log('API Response---->:', data);
 
       if (data.token) {
         localStorage.setItem('token', data.token);

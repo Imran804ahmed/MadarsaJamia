@@ -1,9 +1,11 @@
 'use client';
 import styles from './PageAccess.module.css';
+import { endSession } from '../../utils/endSession';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import SessionGuard from "../../components/SessionGuard";
 import { ShowAdminPageTo } from '../../utils/constants';
+import { getAuthHeaders } from '../../utils/getAuthHeaders.js';
 
 const PAGE_URLS = {
     RequestForm:   '/request',
@@ -77,7 +79,7 @@ export default function PageAccessPage() {
         try {
             const res = await fetch('/api/admin/page-settings', {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders(),
                 body: JSON.stringify({ page_name, is_active: newActive }),
             });
             const data = await res.json();
@@ -102,7 +104,7 @@ export default function PageAccessPage() {
         try {
             const res = await fetch('/api/admin/page-settings', {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders(),
                 body: JSON.stringify({ page_name, result_exam_type }),
             });
             const data = await res.json();
@@ -119,7 +121,7 @@ export default function PageAccessPage() {
     };
 
     const handleLogout = () => {
-        ['token', 'session_id', 'user_email', 'userDetails'].forEach(k => localStorage.removeItem(k));
+        endSession();
         router.push('/');
     };
 

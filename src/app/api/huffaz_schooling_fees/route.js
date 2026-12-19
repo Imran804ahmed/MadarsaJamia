@@ -1,11 +1,12 @@
 import { createConnection } from "../../../../lib/db.js";
 import { NextResponse } from "next/server";
 import { verifyAdminSession } from "../../../../lib/verifyAdminSession.js";
+import { ShowAlGhaffarPageTo } from "../../utils/constants";
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
-    if (!await verifyAdminSession(request)) {
+    if (!await verifyAdminSession(request, ShowAlGhaffarPageTo)) {
         return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
     try {
@@ -37,7 +38,7 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-    if (!await verifyAdminSession(request)) {
+    if (!await verifyAdminSession(request, ShowAlGhaffarPageTo)) {
         return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
     try {
@@ -134,7 +135,7 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
-    if (!await verifyAdminSession(request)) {
+    if (!await verifyAdminSession(request, ShowAlGhaffarPageTo)) {
         return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
     try {
@@ -178,7 +179,7 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
-    if (!await verifyAdminSession(request)) {
+    if (!await verifyAdminSession(request, ShowAlGhaffarPageTo)) {
         return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
     try {

@@ -1,5 +1,7 @@
 import { createConnection } from "../../../../../lib/db.js";
 import { NextResponse } from "next/server";
+import { requireSession } from "../../../../../lib/verifyAdminSession.js";
+import { ShowAdminPageTo } from "../../../utils/constants";
 
 export const dynamic = 'force-dynamic';
 
@@ -55,7 +57,10 @@ export async function GET() {
   }
 }
 
+// Public pages read the settings (GET stays open); changing them requires an admin session.
 export async function PUT(request) {
+  const auth = await requireSession(request, ShowAdminPageTo);
+  if (auth.response) return auth.response;
   try {
     const { page_name, is_active, result_exam_type } = await request.json();
 

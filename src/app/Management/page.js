@@ -1,5 +1,6 @@
 'use client';
 import styles from './Management.module.css';
+import { endSession } from '../utils/endSession';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import SessionGuard from "../components/SessionGuard";
@@ -27,7 +28,7 @@ export default function ManagementPage() {
     }, []);
 
     const handleLogout = () => {
-        ['token', 'session_id', 'user_email', 'userDetails'].forEach(k => localStorage.removeItem(k));
+        endSession();
         router.push('/');
     };
 

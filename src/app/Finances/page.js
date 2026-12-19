@@ -1,5 +1,6 @@
 ﻿'use client';
 import { useMemo, useState, useEffect } from 'react';
+import { endSession } from '../utils/endSession';
 import styles from './Finances.module.css';
 import { useRouter } from 'next/navigation';
 import SessionGuard from '../components/SessionGuard';
@@ -710,7 +711,7 @@ export default function Finances() {
         setSelectedPayTerm(e.target.value);
     };
     const handleLogout = () => {
-        ['token', 'session_id', 'user_email', 'userDetails'].forEach(k => localStorage.removeItem(k));
+        endSession();
         router.push("/");
     };
     const [isOpen, setIsOpen] = useState(false);
